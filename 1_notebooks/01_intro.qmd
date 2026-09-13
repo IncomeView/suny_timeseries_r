@@ -1,0 +1,13 @@
+---
+title: "Introdução ao R para Séries Temporais"
+format: html
+---
+
+```{r}
+library(forecast)
+library(tidyverse)
+
+ts_data <- AirPassengers
+autoplot(ts_data)
+```
+
