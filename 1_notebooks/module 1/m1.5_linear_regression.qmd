@@ -1,0 +1,150 @@
+---
+title: "Module 1 — Simple Linear Regression"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Plotar dados de séries temporais.  
+- Ajustar um modelo de regressão linear simples.  
+- Interpretar coeficientes (inclinação e intercepto).  
+- Visualizar a linha ajustada sobre os dados.  
+
+Trecho do curso:  
+> “A ideia por trás da regressão linear é comparar o ponto observado com o ponto previsto pela linha.”
+
+---
+
+# 2. O dataset CO2
+
+O curso utiliza o conjunto de dados `co2`, que contém medições de dióxido de carbono ao longo do tempo.
+
+```{r}
+data(co2)
+plot(co2, main = "co2 atmospheric concentration")
+```
+
+O gráfico mostra:
+
+- tendência crescente  
+- comportamento oscilatório  
+- padrão sazonal  
+
+---
+
+# 3. Ajustando o modelo linear
+
+O modelo linear simples é:
+
+$$
+y_t = \beta_0 + \beta_1 t + \varepsilon_t
+$$
+
+onde:
+
+- $y_t$ é a concentração de CO₂  
+- $t$ é o tempo  
+- $\beta_0$ é o intercepto  
+- $\beta_1$ é a inclinação  
+- $\varepsilon_t$ é o erro  
+
+```{r}
+model = lm(co2 ~ time(co2))
+summary(model)
+```
+
+O `summary()` retorna:
+
+- estimativas de $\beta_0$ e $\beta_1$  
+- erros padrão  
+- estatísticas t  
+- valores p  
+- $R^2$  
+
+---
+
+# 4. Interpretando os coeficientes
+
+Se o modelo retornar, por exemplo:
+
+- $\beta_0 \approx -2000$  
+- $\beta_1 \approx 1.3$
+
+Isso significa:
+
+- a inclinação indica aumento médio de **1.3 unidades de CO₂ por unidade de tempo**  
+- o intercepto não tem interpretação física (tempo zero não existe no dataset)
+
+---
+
+# 5. Plotando a linha ajustada
+
+```{r}
+plot(CO2, main = "CO2 with fitted linear trend")
+abline(model, col = "red", lwd = 2)
+```
+
+A linha vermelha representa:
+
+$$
+\hat{y}_t = \hat{\beta}_0 + \hat{\beta}_1 t
+$$
+
+---
+
+# 6. Avaliando o ajuste
+
+A regressão linear simples **não captura**:
+
+- sazonalidade  
+- ciclos  
+- curvatura  
+- autocorrelação  
+
+Mas é útil como primeira aproximação.
+
+---
+
+# 7. Exercícios guiados
+
+## Exercício 1 — Interprete a inclinação
+
+Explique o que significa $\beta_1$ no contexto do dataset.
+
+## Exercício 2 — Ajuste um modelo polinomial
+
+```{r}
+model2 = lm(co2 ~ poly(time(co2), 2))
+plot(time(co2), co2, main = "CO2 with polynomial fit")
+lines(time(co2), predict(model2), col = "blue", lwd = 2, type = "l")
+```
+
+Compare com o modelo linear.
+
+## Exercício 3 — Use outro dataset
+
+```{r}
+data(airquality)
+model3 = lm(Ozone ~ Temp, data = airquality)
+summary(model3)
+```
+
+---
+
+# 8. Notas para gravação da aula
+
+- Explicar que regressão linear é o “modelo mais simples possível”.  
+- Mostrar que o intercepto pode não ter interpretação física.  
+- Comentar sobre limitações do modelo para séries temporais.  
+- Introduzir a ideia de resíduos para a próxima aula.  
+

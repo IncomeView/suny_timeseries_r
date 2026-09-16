@@ -17,6 +17,7 @@ renv/cache/
 *.html
 *.pdf
 *.docx
+*_files/
 
 # Python
 __pycache__/
@@ -24,3 +25,5 @@ __pycache__/
 
 # Sistema
 .DS_Store
+
+1_notebooks/ipynb_lab

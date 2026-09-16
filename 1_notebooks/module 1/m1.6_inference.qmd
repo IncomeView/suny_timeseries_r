@@ -1,0 +1,173 @@
+---
+title: "Module 1 — Basic Inference with Sleep Data"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Visualizar dados do estudo clássico de Gossett sobre sono.  
+- Separar grupos experimentais.  
+- Realizar um **teste t pareado**.  
+- Interpretar resultados estatísticos.  
+- Desenvolver intuição gráfica para inferência.  
+
+Trecho do curso:  
+> “Aprender a realizar um teste de hipótese simples.”
+
+---
+
+# 2. O dataset `sleep`
+
+O conjunto de dados contém:
+
+- 10 indivíduos  
+- 2 medicamentos soporíferos  
+- variável `extra`: horas extras de sono  
+- variável `group`: qual medicamento foi administrado  
+- variável `ID`: identificação do paciente  
+
+```{r}
+data(sleep)
+head(sleep)
+```
+
+---
+
+# 3. Visualização inicial
+
+```{r}
+plot(extra ~ group, data = sleep,
+     main = "Extra sleep by drug group",
+     xlab = "Drug group",
+     ylab = "Extra sleep (hours)")
+```
+
+O gráfico sugere que o **grupo 2** produz mais sono extra.
+
+---
+
+# 4. Separando os grupos
+
+```{r}
+extra.1 = sleep$extra[sleep$group == 1]
+extra.2 = sleep$extra[sleep$group == 2]
+```
+
+Cada vetor contém 10 observações correspondentes ao mesmo paciente.
+
+---
+
+# 5. Teste t pareado
+
+O teste t pareado compara:
+
+$$
+H_0: \mu_1 = \mu_2
+$$
+
+contra
+
+$$
+H_1: \mu_1 \neq \mu_2
+$$
+
+onde:
+
+- $\mu_1$ = média do grupo 1  
+- $\mu_2$ = média do grupo 2  
+
+```{r}
+t.test(extra.1, extra.2, paired = TRUE)
+```
+
+O teste pareado é apropriado porque:
+
+- os mesmos indivíduos recebem ambos os medicamentos  
+- as observações são emparelhadas  
+
+---
+
+# 6. Interpretação do teste
+
+O resultado inclui:
+
+- estatística t  
+- graus de liberdade  
+- valor-p  
+- intervalo de confiança  
+- diferença média entre os grupos  
+
+Se o valor-p for pequeno (tipicamente $< 0.05$):
+
+$$
+\text{Rejeitamos } H_0
+$$
+
+e concluímos que os medicamentos produzem efeitos diferentes.
+
+---
+
+# 7. Visualização da diferença
+
+```{r}
+plot(extra.2 - extra.1,
+     main = "Difference: Drug 2 minus Drug 1",
+     ylab = "Extra sleep difference (hours)",
+     xlab = "Patient ID")
+abline(h = 0, col = "red", lwd = 2)
+```
+
+Se a maioria das diferenças estiver acima de zero:
+
+$$
+\text{Drug 2 > Drug 1}
+$$
+
+---
+
+# 8. Exercícios guiados
+
+## Exercício 1 — Teste não pareado
+
+```{r}
+t.test(extra.1, extra.2, paired = FALSE)
+```
+
+Compare com o teste pareado.
+
+## Exercício 2 — Histograma das diferenças
+
+```{r}
+diffs = extra.2 - extra.1
+hist(diffs, main = "Histogram of paired differences",
+     xlab = "Difference (Drug 2 - Drug 1)")
+```
+
+## Exercício 3 — QQ-plot das diferenças
+
+```{r}
+qqnorm(diffs)
+qqline(diffs, col = "red")
+```
+
+Avalie normalidade.
+
+---
+
+# 9. Notas para gravação da aula
+
+- Explicar por que o teste é pareado.  
+- Mostrar diferença entre teste pareado e não pareado.  
+- Comentar sobre valor-p e interpretação.  
+- Relacionar gráficos com conclusões estatísticas.  
+

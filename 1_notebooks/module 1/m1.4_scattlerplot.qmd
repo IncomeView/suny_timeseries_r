@@ -1,0 +1,161 @@
+---
+title: "Module 1 — Scatterplot in R"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Gerar dados simulados com distribuição normal.  
+- Criar gráficos de dispersão (scatterplots).  
+- Adicionar título, rótulos e cores.  
+- Interpretar relações entre duas variáveis.  
+
+Trecho do curso:  
+> “O objetivo desta videoaula é obter um gráfico de dispersão para um dado bivariado no R.”
+
+---
+
+# 2. Gerando dados simulados
+
+O curso utiliza `rnorm()` para gerar pontuações de testes.
+
+```{r}
+set.seed(2016)   # Correção do erro mencionado no vídeo
+
+Test_1_scores = round(rnorm(50, 78, 10))
+Test_2_scores = round(rnorm(50, 70, 14))
+```
+
+Cada vetor contém 50 valores simulados.
+
+Matematicamente, os dados vêm de:
+
+$$
+X \sim N(\mu_1, \sigma_1^2), \qquad
+Y \sim N(\mu_2, \sigma_2^2)
+$$
+
+onde:
+
+- $\mu_1 = 78$, $\sigma_1 = 10$  
+- $\mu_2 = 70$, $\sigma_2 = 14$
+
+---
+
+# 3. Visualizando os dados
+
+```{r}
+Test_1_scores
+Test_2_scores
+```
+
+Esses dados representam:
+
+- eixo x → pontuação do Teste 1  
+- eixo y → pontuação do Teste 2  
+
+Cada par $(x_i, y_i)$ representa um aluno.
+
+---
+
+# 4. Scatterplot básico
+
+```{r}
+plot(Test_2_scores ~ Test_1_scores)
+```
+
+O gráfico mostra a relação entre as duas variáveis.
+
+---
+
+# 5. Scatterplot com título e rótulos
+
+```{r}
+plot(
+  Test_2_scores ~ Test_1_scores,
+  main = "Test scores for two exams (50 students)",
+  xlab = "Test 1 scores",
+  ylab = "Test 2 scores"
+)
+```
+
+---
+
+# 6. Adicionando cor aos pontos
+
+```{r}
+plot(
+  Test_2_scores ~ Test_1_scores,
+  main = "Test scores for two exams (50 students)",
+  xlab = "Test 1 scores",
+  ylab = "Test 2 scores",
+  col = "blue"
+)
+```
+
+---
+
+# 7. Interpretação estatística
+
+O scatterplot permite observar:
+
+- tendência linear  
+- dispersão dos pontos  
+- possíveis outliers  
+
+Se houver relação linear, esperamos algo como:
+
+$$
+Y \approx \beta_0 + \beta_1 X
+$$
+
+onde:
+
+- $\beta_1$ indica inclinação (força da relação)  
+- $\beta_0$ é o intercepto  
+
+---
+
+# 8. Exercícios guiados
+
+## Exercício 1 — Mude a cor dos pontos
+
+```{r}
+plot(Test_2_scores ~ Test_1_scores, col = "red")
+```
+
+## Exercício 2 — Adicione grade ao gráfico
+
+```{r}
+plot(Test_2_scores ~ Test_1_scores)
+grid()
+```
+
+## Exercício 3 — Teste diferentes seeds
+
+```{r}
+set.seed(999)
+plot(round(rnorm(50, 78, 10)) ~ round(rnorm(50, 70, 14)))
+```
+
+Observe como os dados mudam.
+
+---
+
+# 9. Notas para gravação da aula
+
+- Explicar que cada ponto representa um aluno.  
+- Mostrar como interpretar tendência visual.  
+- Comentar sobre dispersão e variabilidade.  
+- Demonstrar como alterar estética do gráfico.  
+

@@ -1,0 +1,125 @@
+---
+title: "Module 1 — Setup do Ambiente R"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    mathjax: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+
+
+# Introdução
+
+Este notebook corresponde à primeira parte do **Module 1** do curso *Practical Time Series Analysis*.  
+O objetivo é configurar o ambiente R, revisar comandos básicos e garantir que o projeto SUNY está funcionando com `renv`.
+
+---
+
+# 1. Ambiente R e renv
+
+
+O projeto SUNY utiliza **renv** para isolamento de pacotes.  
+Ao abrir o R dentro do diretório do projeto, o renv é ativado automaticamente.
+
+```{r}
+renv::status()
+```
+
+---
+
+# 2. Instalação de pacotes
+
+O curso utiliza diversos pacotes, incluindo `faraway`, que contém datasets usados nos exercícios.
+
+```{r}
+install.packages("faraway")
+library(faraway)
+```
+
+---
+
+# 3. Carregando datasets
+
+O dataset `worldcup` contém informações sobre jogadores da Copa de 2010.
+
+```{r}
+data(worldcup)
+head(worldcup)
+str(worldcup)
+```
+
+---
+
+# 4. Estatísticas descritivas
+
+A média do tempo jogado pelos jogadores é:
+
+```{r}
+mean(worldcup$Time)
+round(mean(worldcup$Time), 3)
+```
+
+---
+
+# 5. Visualização rápida
+
+Visualizar dados é essencial em séries temporais.  
+Aqui, apenas exploramos a distribuição da variável `Time`.
+
+```{r}
+hist(worldcup$Time,
+     main = "Distribuição do Tempo Jogado",
+     xlab = "Minutos",
+     col = "steelblue")
+```
+
+---
+
+# 6. Fórmulas importantes (LaTeX)
+
+O curso introduz conceitos fundamentais como autocovariância e autocorrelação.
+
+Autocovariância:
+
+$$
+\gamma(k) = \text{Cov}(X_t, X_{t+k})
+$$
+
+Autocorrelação:
+
+$$
+\rho(k) = \frac{\gamma(k)}{\gamma(0)}
+$$
+
+---
+
+# 7. Checklist do módulo
+
+- Instalar R ✔️  
+- Instalar pacotes ✔️  
+- Carregar datasets ✔️  
+- Executar funções básicas ✔️  
+- Visualizar dados ✔️  
+- Preparar ambiente para séries temporais ✔️  
+
+---
+
+# 8. Próximos passos
+
+O próximo notebook será:
+
+**m1.2_review_stats.qmd**  
+Com revisão de:
+
+- média, mediana, quartis  
+- variância e desvio padrão  
+- correlação  
+- gráficos básicos  
+
+---

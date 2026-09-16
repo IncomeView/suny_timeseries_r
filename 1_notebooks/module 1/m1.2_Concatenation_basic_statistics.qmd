@@ -1,0 +1,137 @@
+---
+title: "Module 1 — Concatenation & Basic Statistics"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Usar o operador de concatenação `c()` no R.  
+- Criar vetores numéricos.  
+- Calcular o **resumo de cinco números**.  
+- Calcular **média** e **desvio padrão**.  
+
+Esses códigos são exatamente os utilizados na videoaula do curso.
+
+---
+
+# 2. Comentários e concatenação
+
+```{r}
+# We are commenting
+
+# c() for entering dataset in R
+
+# data = {35, 8, 10, 23, 42}
+
+data.1 = c(35, 8, 10, 23, 42)
+
+data.1
+
+print(data.1)
+
+data.1 = c(35, 8, 10,     23,     42)
+
+print(data.1)
+```
+
+## Aqui há um erro proposital (falta vírgula)
+data.1 = c(35, 8, 10,     23     42)
+
+
+## Explicação
+
+O operador `c()` cria vetores:
+
+$$
+\text{data.1} = (35,\ 8,\ 10,\ 23,\ 42)
+$$
+
+- Espaços não importam.  
+- **Vírgulas são obrigatórias**.  
+- Se faltar vírgula, o R retorna erro: *unexpected numeric constant*.
+
+---
+
+# 3. Resumo de cinco números
+
+```{r}
+data.1 = c(35, 8, 10, 23, 42)
+
+summary(data.1)
+```
+
+O resumo clássico é:
+
+$$
+(\min,\ Q_1,\ \text{mediana},\ Q_3,\ \max)
+$$
+
+O `summary()` também inclui a média.
+
+---
+
+# 4. Média
+
+```{r}
+mean(data.1)
+
+sum(data.1)/5
+```
+
+A média amostral é:
+
+$$
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+$$
+
+---
+
+# 5. Desvio padrão
+
+```{r}
+sd(data.1)
+```
+
+O desvio padrão amostral é:
+
+$$
+s = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
+$$
+
+---
+
+# 6. Exercícios guiados
+
+## Exercício 1 — Crie seu vetor
+
+```{r}
+my.data = c(12, 5, 9, 20, 17, 3, 11)
+summary(my.data)
+mean(my.data)
+sd(my.data)
+```
+
+## Exercício 2 — Erro proposital
+my.data = c(12, 5, 9 20, 17, 3, 11)
+
+Observe o erro e interprete.
+
+---
+
+# 7. Notas para gravação da aula
+
+- Mostrar que espaços não afetam o `c()`.  
+- Demonstrar erro quando falta vírgula.  
+- Explicar diferença entre média e mediana.  
+- Explicar que `summary()` retorna seis valores (inclui a média).  
+

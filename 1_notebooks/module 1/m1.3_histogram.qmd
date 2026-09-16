@@ -1,0 +1,170 @@
+---
+title: "Module 1 — Histogram in R"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Criar histogramas no R.  
+- Alterar rótulos e títulos.  
+- Trabalhar com frequência vs densidade.  
+- Mudar cores e estilos.  
+- Adicionar curvas de densidade suave.  
+- Ajustar o número de "breaks" (bins).  
+
+Trecho do curso:  
+> “Aprenderemos como obter um histograma… impor densidade suave… mudar cores e largura da linha.”
+
+---
+
+# 2. Conjunto de dados
+
+```{r}
+small.size.dataset = c(
+  91,49,76,112,97,42,70,100,8,112,95,90,78,62,56,
+  94,65,58,109,70,109,91,71,76,68,62,134,57,83,66
+)
+```
+
+Este conjunto possui 30 observações.
+
+---
+
+# 3. Histograma básico
+
+```{r}
+hist(small.size.dataset)
+```
+
+O histograma mostra a distribuição dos valores.  
+Por padrão, o eixo y representa **frequência**.
+
+---
+
+# 4. Alterando o rótulo do eixo x
+
+```{r}
+hist(small.size.dataset, xlab = "My data points")
+```
+
+---
+
+# 5. Alterando o título
+
+```{r}
+hist(
+  small.size.dataset,
+  xlab = "My data points",
+  main = "Histogram of my data"
+)
+```
+
+---
+
+# 6. Frequência vs densidade
+
+Por padrão, o histograma usa frequência.  
+Para usar densidade, definimos `freq = FALSE`.
+
+```{r}
+hist(small.size.dataset, freq = FALSE)
+```
+
+Matematicamente, a densidade satisfaz:
+
+$$
+\int_{-\infty}^{\infty} f(x)\,dx = 1
+$$
+
+---
+
+# 7. Mudando a cor
+
+```{r}
+hist(small.size.dataset, freq = FALSE, col = "green")
+```
+
+---
+
+# 8. Adicionando curva de densidade suave
+
+```{r}
+hist(small.size.dataset, freq = FALSE, col = "green")
+lines(density(small.size.dataset))
+```
+
+Com cor e espessura:
+
+```{r}
+hist(small.size.dataset, freq = FALSE, col = "green")
+lines(density(small.size.dataset), col = "red", lwd = 5)
+```
+
+A curva de densidade é uma estimativa de:
+
+$$
+\hat{f}(x) = \frac{1}{nh} \sum_{i=1}^{n} K\left( \frac{x - x_i}{h} \right)
+$$
+
+onde $K$ é o kernel e $h$ é o bandwidth.
+
+---
+
+# 9. Ajustando número de breaks
+
+```{r}
+hist(
+  small.size.dataset,
+  freq = FALSE,
+  col = "green",
+  breaks = 10
+)
+lines(density(small.size.dataset), col = "red", lwd = 5)
+```
+
+Mais breaks → bins menores → mais detalhes.  
+Menos breaks → bins maiores → visão mais geral.
+
+---
+
+# 10. Exercícios guiados
+
+## Exercício 1 — Crie um histograma com 20 breaks
+
+```{r}
+hist(small.size.dataset, breaks = 20, col = "blue")
+```
+
+## Exercício 2 — Compare frequência e densidade
+
+```{r}
+hist(small.size.dataset, freq = TRUE)
+hist(small.size.dataset, freq = FALSE)
+```
+
+## Exercício 3 — Teste diferentes cores
+
+```{r}
+hist(small.size.dataset, col = "orange")
+hist(small.size.dataset, col = "purple")
+```
+
+---
+
+# 11. Notas para gravação da aula
+
+- Mostrar diferença entre frequência e densidade.  
+- Explicar o papel dos breaks.  
+- Demonstrar como adicionar a curva de densidade.  
+- Comentar sobre interpretação visual da distribuição.  
+
