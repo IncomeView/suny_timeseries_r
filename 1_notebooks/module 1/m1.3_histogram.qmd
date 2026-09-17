@@ -142,7 +142,7 @@ Menos breaks → bins maiores → visão mais geral.
 ## Exercício 1 — Crie um histograma com 20 breaks
 
 ```{r}
-hist(small.size.dataset, breaks = 20, col = "blue")
+hist(small.size.dataset, breaks = 10, col = "blue")
 ```
 
 ## Exercício 2 — Compare frequência e densidade

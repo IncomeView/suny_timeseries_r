@@ -30,15 +30,21 @@ Esses códigos são exatamente os utilizados na videoaula do curso.
 # We are commenting
 
 # c() for entering dataset in R
+```
 
+```{r}
 # data = {35, 8, 10, 23, 42}
 
 data.1 = c(35, 8, 10, 23, 42)
 
 data.1
+```
 
+```{r}
 print(data.1)
+```
 
+```{r}
 data.1 = c(35, 8, 10,     23,     42)
 
 print(data.1)
@@ -117,8 +123,8 @@ $$
 ```{r}
 my.data = c(12, 5, 9, 20, 17, 3, 11)
 summary(my.data)
-mean(my.data)
-sd(my.data)
+paste("Média: ", mean(my.data))  
+paste("Desvio padrão: ", sd(my.data))
 ```
 
 ## Exercício 2 — Erro proposital
