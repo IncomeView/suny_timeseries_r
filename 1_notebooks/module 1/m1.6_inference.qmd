@@ -63,20 +63,25 @@ extra.1 = sleep$extra[sleep$group == 1]
 extra.2 = sleep$extra[sleep$group == 2]
 ```
 
+```{r}
+print(extra.1)
+print(extra.2)
+```
+
 Cada vetor contém 10 observações correspondentes ao mesmo paciente.
 
 ---
 
 # 5. Teste t pareado
 
-O teste t pareado compara:
-
+O teste t pareado compara:  
+Hipotese nula: (não ha diferença entre os medicamentos)
 $$
 H_0: \mu_1 = \mu_2
 $$
 
-contra
-
+contra:  
+Hipotese alternativa: (há diferença entre os medicamentos)
 $$
 H_1: \mu_1 \neq \mu_2
 $$
@@ -93,7 +98,37 @@ t.test(extra.1, extra.2, paired = TRUE)
 O teste pareado é apropriado porque:
 
 - os mesmos indivíduos recebem ambos os medicamentos  
-- as observações são emparelhadas  
+- as observações são emparelhadas com o correspondente no outro grupo  
+
+$$
+\substack{\text{média das} \\ \text{diferenças}} \Rightarrow \quad \text(t) = \frac{\bar{d}-0}{s_d/\sqrt{n}} = frac{-1.58 - 0}{1.229995483/\sqrt{10}} = -4.062127683
+$$
+
+onde:  
+- $\bar{d} \equiv \text{média das diferenças de | } g.1 - g.2$  
+- $s_d \equiv \text{desvio padrão das diferenças}$  
+- $n \equiv \text{número de pares}$  
+
+**p.value $\equiv$ Probabilidade dos dados extremos sob a hipótese nula.**
+
+$$
+2 \times p\cdot t(4.0621, 9) \\ 2 \times P(T_9 < -4.0621) = 0.002833
+$$
+
+onde:  
+- $p<\alpha \Rightarrow\quad$ Rejeitamos $H_0$  
+- $p>\alpha \Rightarrow\quad$ Não rejeitamos $H_0$
+
+**Intervalo de confiança**  
+
+$\equiv$ Estimativa $\pm$ tabela valor $\cdot$ estimativa de erro padrão  
+$\equiv \bar{d} \pm t \frac{\alpha}{2} \cdot \frac{S}{\sqrt{n}}$  
+$\equiv -1.58 \pm 2.262 \cdot \frac{1.229995483}{\sqrt{10}}$
+$=(-2.4598858, -0.7001142)$
+
+onde:
+- utilizamos $qt(0.975, 9)$ para o valor crítico da distribuição t com 9 graus de liberdade.  
+- Erro padrão é apenas uma notação para o desvio padrão de uma distribuição de amostragem.
 
 ---
 
@@ -171,3 +206,19 @@ Avalie normalidade.
 - Comentar sobre valor-p e interpretação.  
 - Relacionar gráficos com conclusões estatísticas.  
 
+
+## Reviewing Basic Statistics IV
+
+**Measuring Linear Association with the Correlation Function**
+
+```{r}
+pairs(trees, pch = 21, bg = c("red"))
+```
+
+**Girth, Height and Volume for Black Cherry Trees**
+
+Covariancia:
+
+```{r}
+cov(trees)
+```

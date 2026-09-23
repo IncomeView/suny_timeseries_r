@@ -1,0 +1,269 @@
+---
+title: "Module 2.1 — Time Plots"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Produzir gráficos temporais significativos.
+- Interpretar tendências em séries temporais.
+- Identificar sazonalidade.
+- Observar possíveis mudanças de variância.
+- Desenvolver intuição visual sobre séries temporais.
+
+Trecho do curso:
+
+> "The first step in time series analysis is basically to produce the time plot."
+
+---
+
+# 2. O pacote `astsa`
+
+Utilizaremos alguns conjuntos de dados clássicos disponíveis no pacote `astsa`.
+
+```{r}
+library(astsa)
+```
+
+Os conjuntos de dados utilizados nesta aula são:
+
+- `jj` : ganhos trimestrais da Johnson & Johnson
+- `flu` : mortes mensais por pneumonia e influenza nos EUA
+- `gtemp_both` : desvios da temperatura média global (terra + oceano)
+- `gtemp_land` : desvios da temperatura média global (terra)
+- `star` : magnitude de uma estrela observada por 600 dias consecutivos
+
+---
+
+# 3. Johnson & Johnson (`jj`)
+
+Documentação:
+
+```{r}
+help(jj)
+```
+
+O conjunto de dados contém:
+
+- ganhos trimestrais por ação
+- período de 1960 a 1980
+- frequência trimestral
+
+## Gráfico temporal
+
+```{r}
+plot(jj,
+     type = "o",
+     main = "Johnson & Johnson Quarterly Earnings per Share",
+     xlab = "Year",
+     ylab = "Earnings")
+```
+
+### Interpretação
+
+Observamos:
+
+- tendência crescente ao longo do tempo;
+- comportamento sazonal;
+- aumento da variabilidade à medida que o tempo avança.
+
+A série apresenta sinais de não estacionariedade.
+
+---
+
+# 4. Pneumonia e Influenza (`flu`)
+
+Documentação:
+
+```{r}
+help(flu)
+```
+
+O conjunto de dados contém:
+
+- mortes mensais por pneumonia e influenza
+- período de 1968 a 1978
+- número de mortes por 10.000 habitantes
+
+## Gráfico temporal
+
+```{r}
+plot(flu,
+     type = "o",
+     main = "Monthly Pneumonia and Influenza Deaths",
+     xlab = "Year",
+     ylab = "Deaths per 10,000")
+```
+
+### Interpretação
+
+Observamos:
+
+- padrão sazonal recorrente;
+- picos regulares;
+- ausência de comportamento puramente aleatório.
+
+A presença de periodicidade sugere não estacionariedade.
+
+---
+
+# 5. Temperatura Global (`gtemp_both`)
+
+Documentação:
+
+```{r}
+help(gtemp_both)
+```
+
+O conjunto de dados contém:
+
+- desvios da temperatura média global
+- terra e oceano combinados
+- período histórico de observação
+
+## Gráfico temporal
+
+```{r}
+plot(gtemp_both,
+     type = "l",
+     main = "Global Temperature Deviations (Land and Ocean)",
+     xlab = "Year",
+     ylab = "Temperature Deviation")
+```
+
+### Interpretação
+
+Observamos:
+
+- crescimento gradual das anomalias de temperatura;
+- tendência positiva de longo prazo.
+
+O comportamento sugere mudança sistemática da média.
+
+---
+
+# 6. Temperatura Global da Terra (`gtemp_land`)
+
+## Gráfico temporal
+
+```{r}
+plot(gtemp_land,
+     type = "l",
+     main = "Global Land Temperature Deviations",
+     xlab = "Year",
+     ylab = "Temperature Deviation")
+```
+
+### Interpretação
+
+Comparando com `gtemp_both`:
+
+- a tendência continua presente;
+- as oscilações tendem a ser mais intensas;
+- existe um comportamento de longo prazo semelhante.
+
+---
+
+# 7. Magnitude Estelar (`star`)
+
+Documentação:
+
+```{r}
+help(star)
+```
+
+O conjunto de dados contém:
+
+- magnitude observada de uma estrela;
+- medições em 600 dias consecutivos.
+
+## Gráfico temporal
+
+```{r}
+plot(star,
+     type = "l",
+     main = "Variable Star",
+     xlab = "Day",
+     ylab = "Magnitude")
+```
+
+### Interpretação
+
+Observamos:
+
+- comportamento periódico;
+- ciclos repetidos ao longo do tempo;
+- forte evidência de sazonalidade.
+
+---
+
+# 8. O que aprendemos com gráficos temporais?
+
+Um gráfico temporal frequentemente permite identificar:
+
+- tendência;
+- sazonalidade;
+- mudanças de variância;
+- possíveis quebras estruturais;
+- padrões periódicos.
+
+Antes de construir modelos estatísticos ou de aprendizado de máquina, devemos sempre começar pela inspeção visual da série temporal.
+
+---
+
+# 9. Exercícios guiados
+
+## Exercício 1 — Comparando séries
+
+Faça os gráficos das séries:
+
+```{r}
+plot(jj)
+plot(flu)
+```
+
+Quais apresentam sazonalidade?
+
+---
+
+## Exercício 2 — Tendência
+
+Observe:
+
+```{r}
+plot(gtemp_both)
+```
+
+Existe uma tendência clara?
+
+---
+
+## Exercício 3 — Periodicidade
+
+Observe:
+
+```{r}
+plot(star)
+```
+
+Existe evidência visual de comportamento periódico?
+
+---
+
+# 10. Notas para gravação da aula
+
+- Explicar que o gráfico temporal é o primeiro passo de qualquer análise.
+- Discutir a diferença entre tendência e sazonalidade.
+- Mostrar exemplos em diferentes áreas do conhecimento.
+- Destacar que padrões visuais ajudam na escolha do modelo.
+- Preparar a transição para o conceito de estacionariedade.

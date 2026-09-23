@@ -1,0 +1,347 @@
+---
+title: "Module 2 — Autocovariance Coefficients"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Revisar a covariância amostral.
+- Definir coeficientes de autocovariância.
+- Estimar coeficientes de autocovariância.
+- Utilizar a rotina `acf()` para calcular autocovariâncias.
+- Interpretar autocovariâncias em diferentes defasagens.
+
+Trecho do curso:
+
+> "We will estimate autocovariance coefficients at different lags."
+
+---
+
+# 2. Revisão: Covariância amostral
+
+Considere dois conjuntos de dados:
+
+$$
+x_1,x_2,\ldots,x_n
+$$
+
+e
+
+$$
+y_1,y_2,\ldots,y_n
+$$
+
+A covariância amostral é dada por:
+
+$$
+S_{xy}
+=
+\frac{1}{n-1}
+\sum_{i=1}^{n}
+(x_i-\bar x)(y_i-\bar y)
+$$
+
+onde:
+
+- $\bar x$ é a média amostral de $X$
+- $\bar y$ é a média amostral de $Y$
+
+---
+
+## Exemplo em R
+
+```{r}
+x = c(1,2,3,4,5)
+y = c(2,3,4,5,6)
+
+cov(x,y)
+```
+
+A covariância mede a tendência de duas variáveis variarem juntas.
+
+---
+
+# 3. Coeficientes de autocovariância
+
+Em séries temporais estamos interessados em medir a dependência linear entre observações separadas por uma defasagem.
+
+Lembre-se da definição:
+
+$$
+\gamma_k
+=
+Cov(X_t,X_{t+k})
+$$
+
+onde:
+
+- $k$ é a defasagem;
+- $X_t$ e $X_{t+k}$ pertencem ao mesmo processo estocástico.
+
+---
+
+## Defasagens
+
+Exemplos:
+
+$$
+\gamma_1
+=
+Cov(X_t,X_{t+1})
+$$
+
+$$
+\gamma_2
+=
+Cov(X_t,X_{t+2})
+$$
+
+$$
+\gamma_5
+=
+Cov(X_t,X_{t+5})
+$$
+
+Cada valor descreve a dependência linear entre observações separadas por $k$ períodos.
+
+---
+
+# 4. Estimando a autocovariância
+
+Na prática não observamos o processo estocástico.
+
+Observamos apenas uma realização, ou seja, uma série temporal.
+
+Por isso utilizamos uma estimativa:
+
+$$
+C_k
+=
+\frac{1}{n}
+\sum_{t=1}^{n-k}
+(x_t-\bar x)
+(x_{t+k}-\bar x)
+$$
+
+onde:
+
+- $\bar x$ é a média da série;
+- $k$ é a defasagem;
+- $n$ é o tamanho da série.
+
+Trecho do curso:
+
+> "Normally we don't have the stochastic process; we have only one realization."
+
+---
+
+# 5. Processo puramente aleatório
+
+Vamos gerar um processo puramente aleatório usando a distribuição normal padrão.
+
+```{r}
+set.seed(123)
+
+purely_random_process =
+ts(rnorm(100))
+```
+
+Vamos visualizar os primeiros valores.
+
+```{r}
+purely_random_process[1:10]
+```
+
+---
+
+# 6. Visualizando o processo
+
+```{r}
+plot(purely_random_process,
+     main="Purely Random Process",
+     xlab="Time",
+     ylab="Value")
+```
+
+### Interpretação
+
+Não observamos:
+
+- tendência;
+- sazonalidade;
+- padrão evidente.
+
+A série parece ser composta apenas por ruído.
+
+---
+
+# 7. Calculando coeficientes de autocovariância
+
+A rotina `acf()` permite calcular autocovariâncias diretamente.
+
+Utilizamos:
+
+```{r}
+acf(purely_random_process,
+    type = "covariance")
+```
+
+O gráfico mostra os coeficientes de autocovariância para diversas defasagens.
+
+---
+
+# 8. Obtendo os valores numéricos
+
+Também podemos capturar os coeficientes.
+
+```{r}
+cov_result =
+acf(purely_random_process,
+    type = "covariance",
+    plot = FALSE)
+
+cov_result$acf[1:10]
+```
+
+---
+
+# 9. Interpretando os coeficientes
+
+A primeira autocovariância é:
+
+$$
+C_0
+$$
+
+que representa a variância da série:
+
+$$
+C_0 = Var(X_t)
+$$
+
+As demais autocovariâncias medem a dependência linear nas diferentes defasagens.
+
+Por exemplo:
+
+$$
+C_1
+$$
+
+mede a associação entre:
+
+$$
+X_t
+\quad \text{e} \quad
+X_{t+1}
+$$
+
+---
+
+# 10. O que esperamos de um processo aleatório?
+
+Como os dados foram gerados independentemente:
+
+```{r}
+set.seed(123)
+purely_random_process =
+ts(rnorm(100))
+```
+
+esperamos:
+
+$$
+C_k \approx 0
+$$
+
+para:
+
+$$
+k > 0
+$$
+
+Pequenos valores diferentes de zero podem surgir devido à variabilidade amostral.
+
+Trecho do curso:
+
+> "There is no special pattern in this time series."
+
+---
+
+# 11. Relação com a próxima aula
+
+Os coeficientes de autocovariância dependem das unidades da série.
+
+Por isso normalmente utilizamos uma versão padronizada:
+
+$$
+\rho_k
+=
+\frac{\gamma_k}{\gamma_0}
+$$
+
+Essa quantidade é chamada de coeficiente de autocorrelação.
+
+Ela será o foco da próxima aula.
+
+---
+
+# 12. Exercícios guiados
+
+## Exercício 1 — Novo processo aleatório
+
+Gere uma nova série:
+
+```{r}
+x = ts(rnorm(200))
+plot(x)
+```
+
+Visualmente ela parece possuir algum padrão?
+
+---
+
+## Exercício 2 — Autocovariâncias
+
+Calcule:
+
+```{r}
+acf(x,
+    type="covariance")
+```
+
+Os coeficientes são próximos de zero?
+
+---
+
+## Exercício 3 — Valores numéricos
+
+Obtenha os coeficientes:
+
+```{r}
+acf(x,
+    type="covariance",
+    plot=FALSE)$acf
+```
+
+Quais defasagens possuem maiores valores absolutos?
+
+---
+
+# 13. Notas para gravação da aula
+
+- Relembrar covariância amostral.
+- Explicar a ideia de defasagem.
+- Mostrar a passagem de $\gamma_k$ para $C_k$.
+- Explicar por que precisamos estimar autocovariâncias.
+- Introduzir a ideia de padronização que leva à ACF.
+- Preparar a transição para autocorrelação.

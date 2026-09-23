@@ -1,0 +1,242 @@
+---
+title: "Module 2 — Introdução à Séries Temporais"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Definir uma série temporal.  
+- Visualizar séries temporais reais do pacote `astsa`.  
+- Entender estacionariedade.  
+- Calcular autocovariância e autocorrelação.  
+- Simular Random Walks.  
+- Aplicar o operador de diferença.  
+- Simular processos MA(q).  
+
+Trecho do PDF:  
+> “Time series is a data set collected through time.”  
+
+---
+
+# 2. O pacote `astsa`
+
+O pacote **astsa** contém dados e scripts que acompanham o livro *Time Series Analysis and Its Applications*.
+
+Trecho do PDF:  
+> “Package by Robert H. Shumway and David S. Stoffer… Contains data sets and scripts to accompany the book.”
+
+```{r}
+library(astsa)
+```
+
+---
+
+# 3. Exemplos de séries temporais
+
+Carregando séries clássicas:
+
+```{r}
+data(jj)
+data(flu)
+data(globtemp)
+data(globtempl)
+data(star)
+```
+
+## 3.1 Visualização
+
+```{r}
+par(mfrow = c(2,2))
+plot(jj, main="Johnson & Johnson (jj)")
+plot(flu, main="Pneumonia & Influenza (flu)")
+plot(globtemp, main="Land-Ocean Temp (globtemp)")
+plot(star, main="Variable Star (star)")
+par(mfrow = c(1,1))
+```
+
+Trecho do PDF:  
+> “The magnitude of a star taken at midnight for 600 consecutive days.”
+
+---
+
+# 4. Estacionariedade
+
+Uma série temporal é **(fracamente) estacionária** quando:
+
+- não há tendência  
+- não há mudança sistemática na variância  
+- não há periodicidade forte  
+
+Trecho do PDF:  
+> “No systematic change in mean… No periodic fluctuations.”
+
+```{r}
+plot(globtemp, main="Possível não estacionariedade")
+abline(h = mean(globtemp), col="red", lwd=2)
+```
+
+---
+
+# 5. Autocovariância
+
+A autocovariância mede dependência linear entre valores separados por lag $k$:
+
+$$
+\gamma_k = \text{Cov}(X_t, X_{t+k})
+$$
+
+Trecho do PDF:  
+> “γ(s,t) = Cov(X_s, X_t).”
+
+```{r}
+acf(jj, type="covariance", main="Autocovariância de jj")
+```
+
+---
+
+# 6. Autocorrelação (ACF)
+
+A autocorrelação é definida como:
+
+$$
+\rho_k = \frac{\gamma_k}{\gamma_0}
+$$
+
+Trecho do PDF:  
+> “It plots autocorrelation coefficients at different lags: Correlogram.”
+
+```{r}
+acf(jj, main="Autocorrelação de jj")
+```
+
+---
+
+# 7. Random Walk
+
+Modelo:
+
+$$
+X_t = X_{t-1} + Z_t,\quad Z_t \sim N(0,1)
+$$
+
+Trecho do PDF:  
+> “Xt = Xt−1 + Zt… White noise (residual).”
+
+## 7.1 Simulação
+
+```{r}
+set.seed(123)
+n = 1000
+Z = rnorm(n)
+X = numeric(n)
+X[1] = 0
+for(t in 2:n){
+  X[t] = X[t-1] + Z[t]
+}
+X_ts = ts(X)
+
+par(mfrow=c(1,2))
+plot(X_ts, main="Random Walk")
+acf(X_ts, main="ACF do Random Walk")
+par(mfrow=c(1,1))
+```
+
+## 7.2 Removendo tendência (diferenciação)
+
+Trecho do PDF:  
+> “Xt − Xt−1 = Zt… Purely random process.”
+
+```{r}
+dX = diff(X_ts)
+
+par(mfrow=c(1,2))
+plot(dX, main="Série Diferenciada")
+acf(dX, main="ACF da Série Diferenciada")
+par(mfrow=c(1,1))
+```
+
+---
+
+# 8. Processos de Média Móvel (MA)
+
+Modelo MA(q):
+
+$$
+X_t = Z_t + \theta_1 Z_{t-1} + \dots + \theta_q Z_{t-q}
+$$
+
+Trecho do PDF:  
+> “Stock price is linear combination of the noises… MA(2).”
+
+## 8.1 Simulação MA(2)
+
+```{r}
+set.seed(123)
+n = 500
+Z = rnorm(n)
+X_ma = numeric(n)
+
+X_ma[1] = Z[1]
+X_ma[2] = Z[2] + 0.7*Z[1]
+
+for(t in 3:n){
+  X_ma[t] = Z[t] + 0.7*Z[t-1] + 0.2*Z[t-2]
+}
+
+X_ma_ts = ts(X_ma)
+
+par(mfrow=c(1,2))
+plot(X_ma_ts, main="MA(2) Simulado")
+acf(X_ma_ts, main="ACF de MA(2)")
+par(mfrow=c(1,1))
+```
+
+Trecho do PDF:  
+> “ACF of MA(q) cuts off at lag q.”
+
+---
+
+# 9. Exercícios guiados
+
+## Exercício 1 — Verifique estacionariedade
+
+```{r}
+plot(globtempl)
+acf(globtempl)
+```
+
+## Exercício 2 — Diferencie uma série não estacionária
+
+```{r}
+plot(diff(globtemp))
+acf(diff(globtemp))
+```
+
+## Exercício 3 — Simule um MA(1)
+
+```{r}
+set.seed(99)
+Z = rnorm(300)
+X1 = Z + 0.5*c(0, Z[-300])
+acf(ts(X1))
+```
+
+---
+
+# 10. Notas para gravação da aula
+
+- Explicar diferença entre autocovariância e autocorrelação.  
+- Mostrar como identificar estacionariedade visualmente.  
+- Demonstrar random walk e por que ele não é estacionário.  
+- Relacionar ACF com modelos MA.  
+

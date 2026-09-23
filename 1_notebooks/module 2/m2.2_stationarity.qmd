@@ -1,0 +1,345 @@
+---
+title: "Module 2 — First Intuitions on (Weak) Stationarity"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que significa estacionariedade em séries temporais.
+- Desenvolver uma intuição para séries temporais fracamente estacionárias.
+- Identificar visualmente violações da estacionariedade.
+- Entender por que a estacionariedade é importante para modelagem.
+
+Trecho do curso:
+
+> "We would like to have some intuition about weakly stationary time series."
+
+---
+
+# 2. O que é estacionariedade?
+
+Grande parte dos modelos clássicos de séries temporais assume que estamos trabalhando com uma série temporal estacionária.
+
+Intuitivamente, uma série temporal é estacionária quando:
+
+- não apresenta mudanças sistemáticas em seu comportamento;
+- possui comportamento semelhante em diferentes períodos da série;
+- não apresenta tendência persistente;
+- não apresenta mudanças importantes na variabilidade.
+
+Trecho do curso:
+
+> "We don't want any systematic change in the properties and behavior of the time series."
+
+---
+
+# 3. Ausência de tendência
+
+Uma das características mais importantes de uma série temporal estacionária é a ausência de tendência.
+
+Em outras palavras:
+
+$$
+E[X_t] = \mu
+$$
+
+onde:
+
+- $E[X_t]$ representa o valor esperado da série;
+- $\mu$ é uma constante.
+
+Isso significa que a média da série não muda sistematicamente ao longo do tempo.
+
+---
+
+## Exemplo: Johnson & Johnson
+
+```{r}
+library(astsa)
+
+plot(jj,
+     type="o",
+     main="Johnson & Johnson Quarterly Earnings",
+     xlab="Year",
+     ylab="Earnings")
+```
+
+### Interpretação
+
+Observamos:
+
+- crescimento ao longo dos anos;
+- aumento consistente dos valores.
+
+Portanto:
+
+$$
+E[X_t]
+$$
+
+aparenta mudar ao longo do tempo.
+
+A série não parece estacionária.
+
+---
+
+# 4. Ausência de mudanças na variância
+
+Outra característica importante de uma série estacionária é que a variância permanece aproximadamente constante.
+
+Matematicamente:
+
+$$
+Var(X_t)=\sigma^2
+$$
+
+onde:
+
+- $Var(X_t)$ representa a variância;
+- $\sigma^2$ é constante.
+
+Isso significa que a dispersão dos dados deve permanecer semelhante em toda a série temporal.
+
+---
+
+## Exemplo: Johnson & Johnson
+
+Observe novamente:
+
+```{r}
+plot(jj,
+     type="o",
+     main="Johnson & Johnson Quarterly Earnings",
+     xlab="Year",
+     ylab="Earnings")
+```
+
+### Interpretação
+
+No início da série:
+
+- oscilações pequenas.
+
+No final da série:
+
+- oscilações maiores.
+
+A variabilidade parece aumentar com o tempo.
+
+Logo:
+
+$$
+Var(X_t)
+$$
+
+não parece constante.
+
+Isto é um indicativo adicional de não estacionariedade.
+
+---
+
+# 5. Ausência de flutuações periódicas
+
+Uma série fracamente estacionária também não deve apresentar padrões periódicos persistentes.
+
+Trecho do curso:
+
+> "We don't want any periodic fluctuations."
+
+---
+
+## Exemplo: Pneumonia e Influenza
+
+```{r}
+plot(flu,
+     type="o",
+     main="Monthly Pneumonia and Influenza Deaths",
+     xlab="Year",
+     ylab="Deaths per 10,000")
+```
+
+### Interpretação
+
+Observamos:
+
+- repetição de picos;
+- comportamento sazonal;
+- flutuações periódicas.
+
+Esses padrões sugerem que a série não é estacionária.
+
+---
+
+# 6. Exemplo: Temperatura Global
+
+O pacote atual do `astsa` utiliza os dados:
+
+```{r}
+data(gtemp_both)
+```
+
+Vamos visualizar a série.
+
+```{r}
+plot(gtemp_both,
+     type="l",
+     main="Global Temperature Deviations",
+     xlab="Year",
+     ylab="Temperature Deviation")
+```
+
+### Interpretação
+
+Observamos:
+
+- tendência crescente de longo prazo;
+- comportamento sistemático da média.
+
+Isso sugere uma violação da condição:
+
+$$
+E[X_t]=\mu
+$$
+
+---
+
+# 7. Exemplo: Estrela Variável
+
+```{r}
+plot(star,
+     type="l",
+     main="Variable Star",
+     xlab="Day",
+     ylab="Magnitude")
+```
+
+### Interpretação
+
+Observamos:
+
+- ciclos repetidos;
+- forte padrão periódico.
+
+Isso indica a presença de sazonalidade ou periodicidade.
+
+Logo, a série não parece estacionária.
+
+---
+
+# 8. Por que a estacionariedade é importante?
+
+Os modelos clássicos de séries temporais são construídos assumindo estacionariedade.
+
+Quando observamos séries não estacionárias:
+
+- aplicamos transformações;
+- removemos tendências;
+- removemos sazonalidades;
+- tentamos obter uma série estacionária.
+
+Trecho do curso:
+
+> "If we have a nonstationary time series, what we do is perform some transformations and obtain a stationary time series."
+
+Após modelar a série estacionária, retornamos ao problema original.
+
+---
+
+# 9. Resumo da estacionariedade fraca
+
+Uma série temporal fracamente estacionária deve apresentar:
+
+### Média constante
+
+$$
+E[X_t] = \mu
+$$
+
+### Variância constante
+
+$$
+Var(X_t)=\sigma^2
+$$
+
+### Ausência de periodicidade sistemática
+
+Sem sazonalidade persistente ou ciclos regulares.
+
+---
+
+# 10. Exercícios guiados
+
+## Exercício 1 — Tendência
+
+Observe:
+
+```{r}
+plot(jj)
+```
+
+Pergunta:
+
+- Existe tendência?
+- A média parece constante?
+
+---
+
+## Exercício 2 — Variabilidade
+
+Observe novamente:
+
+```{r}
+plot(jj)
+```
+
+Pergunta:
+
+- As oscilações têm a mesma intensidade no início e no final da série?
+
+---
+
+## Exercício 3 — Periodicidade
+
+Observe:
+
+```{r}
+plot(star)
+```
+
+Pergunta:
+
+- Existe repetição de padrões?
+- Há evidência de sazonalidade?
+
+---
+
+## Exercício 4 — Temperatura Global
+
+```{r}
+plot(gtemp_both)
+```
+
+Pergunta:
+
+- A média parece permanecer constante ao longo do tempo?
+
+---
+
+# 11. Notas para gravação da aula
+
+- Explicar que estacionariedade é uma propriedade desejável.
+- Destacar a ausência de tendência.
+- Destacar a ausência de mudanças na variância.
+- Mostrar exemplos de séries claramente não estacionárias.
+- Preparar a transição para autocovariância e autocorrelação.
+- Reforçar que a estacionariedade é uma propriedade do processo estocástico, mas frequentemente falamos da série temporal como estacionária quando acreditamos que ela pode ser modelada por um processo estacionário.

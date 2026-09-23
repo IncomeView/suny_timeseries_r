@@ -1,0 +1,420 @@
+---
+title: "Module 2 — Introduction to Moving Average Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que é um processo de Média Móvel.
+- Interpretar um modelo MA(q).
+- Entender a ordem de um processo MA.
+- Relacionar ruído e séries temporais.
+- Preparar o terreno para a simulação de um processo MA(2).
+
+Trecho do curso:
+
+> "We would like to be able to identify moving average processes."
+
+---
+
+# 2. Motivação
+
+Considere o preço de uma ação.
+
+Suponha que diariamente uma empresa publique:
+
+- relatórios;
+- notícias;
+- anúncios;
+- informações ao mercado.
+
+Cada anúncio produz um impacto aleatório no preço da ação.
+
+Podemos representar esse impacto através de um ruído:
+
+$$
+Z_t
+$$
+
+onde:
+
+- $Z_t$ representa a informação divulgada hoje;
+- $Z_{t-1}$ representa a informação divulgada ontem;
+- $Z_{t-2}$ representa a informação divulgada dois dias atrás.
+
+---
+
+# 3. Um exemplo intuitivo
+
+Imagine que os anúncios continuam influenciando o mercado por até dois dias.
+
+Então o preço atual da ação pode depender de:
+
+- notícias de hoje;
+- notícias de ontem;
+- notícias de dois dias atrás.
+
+Podemos escrever:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1 Z_{t-1}
++
+\theta_2 Z_{t-2}
+$$
+
+onde:
+
+- $X_t$ é o valor observado;
+- $\theta_1$ e $\theta_2$ são pesos;
+- $Z_t$ representa ruído aleatório.
+
+---
+
+# 4. Processo MA(2)
+
+O modelo acima recebe o nome:
+
+$$
+MA(2)
+$$
+
+ou:
+
+**Média Móvel de Ordem 2.**
+
+A ordem é 2 porque o modelo utiliza informações até duas defasagens atrás:
+
+$$
+Z_{t}
+$$
+
+$$
+Z_{t-1}
+$$
+
+$$
+Z_{t-2}
+$$
+
+---
+
+# 5. Forma geral do MA(q)
+
+Um processo de Média Móvel de ordem $q$ possui a forma:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1 Z_{t-1}
++
+\theta_2 Z_{t-2}
++
+\cdots
++
+\theta_q Z_{t-q}
+$$
+
+onde:
+
+- $q$ é a ordem do modelo;
+- $\theta_i$ são coeficientes;
+- $Z_t$ representa ruído aleatório.
+
+---
+
+# 6. O que representam os coeficientes?
+
+Os coeficientes:
+
+$$
+\theta_1,\theta_2,\ldots,\theta_q
+$$
+
+determinam a importância das informações passadas.
+
+Por exemplo:
+
+$$
+\theta_1 = 0.8
+$$
+
+significa que a informação de ontem continua tendo forte influência.
+
+Se:
+
+$$
+\theta_1 = 0
+$$
+
+a informação de ontem não possui influência alguma.
+
+---
+
+# 7. O papel do ruído
+
+Os ruídos são geralmente modelados como variáveis aleatórias independentes:
+
+$$
+Z_t
+\sim
+N(\mu,\sigma^2)
+$$
+
+onde:
+
+- $\mu$ é a média;
+- $\sigma^2$ é a variância.
+
+Além disso:
+
+$$
+Z_t
+$$
+
+e
+
+$$
+Z_s
+$$
+
+são independentes quando:
+
+$$
+t \ne s
+$$
+
+---
+
+# 8. Interpretando um processo de Média Móvel
+
+Observe o modelo:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+O valor observado hoje depende de:
+
+- 100% do ruído atual;
+- 70% do ruído de ontem;
+- 20% do ruído de dois dias atrás.
+
+Conforme as defasagens aumentam, a influência normalmente diminui.
+
+---
+
+# 9. Comparando MA(q) e Random Walk
+
+Random Walk:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+Processo MA(q):
+
+$$
+X_t
+=
+Z_t
++
+\theta_1 Z_{t-1}
++
+\cdots
++
+\theta_q Z_{t-q}
+$$
+
+Diferença principal:
+
+- o Random Walk depende dos valores anteriores da própria série;
+- o MA(q) depende apenas dos ruídos passados.
+
+---
+
+# 10. Exemplo numérico
+
+Suponha:
+
+$$
+Z_t = 1.5
+$$
+
+$$
+Z_{t-1}=0.8
+$$
+
+$$
+Z_{t-2}=-0.4
+$$
+
+e:
+
+$$
+\theta_1 = 0.7
+$$
+
+$$
+\theta_2 = 0.2
+$$
+
+Então:
+
+$$
+X_t
+=
+1.5
++
+0.7(0.8)
++
+0.2(-0.4)
+$$
+
+$$
+X_t
+=
+1.5
++
+0.56
+-
+0.08
+$$
+
+$$
+X_t
+=
+1.98
+$$
+
+---
+
+# 11. O que aprendemos?
+
+Um processo de Média Móvel é uma combinação linear de ruídos passados.
+
+A forma geral é:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1 Z_{t-1}
++
+\cdots
++
+\theta_q Z_{t-q}
+$$
+
+onde:
+
+- os ruídos são independentes;
+- os coeficientes controlam a influência do passado;
+- $q$ determina a ordem do modelo.
+
+Trecho do curso:
+
+> "Xt is a linear combination of noises from previous periods."
+
+---
+
+# 12. Exercícios guiados
+
+## Exercício 1 — Identificando a ordem
+
+Determine a ordem do modelo:
+
+$$
+X_t
+=
+Z_t
++
+0.5Z_{t-1}
++
+0.3Z_{t-2}
++
+0.1Z_{t-3}
+$$
+
+---
+
+## Exercício 2 — Influência do passado
+
+Qual termo possui maior influência?
+
+$$
+X_t
+=
+Z_t
++
+0.8Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+---
+
+## Exercício 3 — Ordem do modelo
+
+Determine a ordem de:
+
+$$
+X_t
+=
+Z_t
++
+0.4Z_{t-1}
+$$
+
+---
+
+## Exercício 4 — Interpretação
+
+Explique com suas próprias palavras a diferença entre:
+
+$$
+X_t = X_{t-1}+Z_t
+$$
+
+e
+
+$$
+X_t = Z_t+\theta_1Z_{t-1}
+$$
+
+---
+
+# 13. Notas para gravação da aula
+
+- Explicar a interpretação usando preço de ações.
+- Mostrar que o modelo depende dos ruídos passados.
+- Explicar o significado da ordem $q$.
+- Destacar o papel dos coeficientes $\theta$.
+- Comparar MA(q) com Random Walk.
+- Preparar a transição para a simulação do processo MA(2).

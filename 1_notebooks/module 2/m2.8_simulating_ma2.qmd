@@ -1,0 +1,440 @@
+---
+title: "Module 2 — Simulating MA(2) Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Simular um processo MA(2).
+- Construir um processo de Média Móvel a partir de ruídos aleatórios.
+- Produzir o correlograma de um processo MA(2).
+- Interpretar a ACF de processos MA(q).
+- Identificar a propriedade de corte da ACF.
+
+Trecho do curso:
+
+> "We would like to simulate a Moving Average process and interpret its correlogram."
+
+---
+
+# 2. Revisando o modelo MA(2)
+
+Considere o processo:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+onde:
+
+$$
+Z_t \sim N(0,1)
+$$
+
+e os ruídos são independentes.
+
+Este é um processo de Média Móvel de ordem dois:
+
+$$
+MA(2)
+$$
+
+porque o valor atual depende de ruídos até duas defasagens atrás.
+
+---
+
+# 3. Gerando o ruído
+
+Conforme apresentado na videoaula:
+
+```{r}
+# Generate noise
+noise = rnorm(10000)
+```
+
+Visualizando alguns valores:
+
+```{r}
+head(noise)
+```
+
+---
+
+# 4. Criando a variável do processo
+
+```{r}
+# Introduce a variable
+ma_2 = NULL
+```
+
+---
+
+# 5. Gerando o processo MA(2)
+
+Implementamos diretamente:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+utilizando um loop.
+
+```{r}
+# Loop for generating MA(2) process
+
+for(i in 3:10000){
+
+  ma_2[i] =
+    noise[i] +
+    0.7*noise[i-1] +
+    0.2*noise[i-2]
+
+}
+```
+
+---
+
+# 6. Ajustando os dados
+
+Os dois primeiros valores ficam vazios porque o modelo necessita de:
+
+$$
+Z_{t-1}
+$$
+
+e
+
+$$
+Z_{t-2}
+$$
+
+Por isso deslocamos a série duas posições.
+
+```{r}
+# Shift data to left by 2 units
+moving_average_process = ma_2[3:10000]
+```
+
+---
+
+# 7. Criando a estrutura temporal
+
+Neste momento ainda temos apenas um vetor numérico.
+
+Transformamos os dados em série temporal com:
+
+```{r}
+# Put time series structure on a vanilla data
+moving_average_process =
+  ts(moving_average_process)
+```
+
+---
+
+# 8. Visualizando o processo e a ACF
+
+Como feito pelo professor na aula:
+
+```{r}
+# Partition output graphics as a multi frame of 2 rows and 1 column
+par(mfrow=c(2,1))
+
+# Plot the process
+plot(
+  moving_average_process,
+  main='A moving average process of order 2',
+  ylab=' ',
+  col='blue'
+)
+
+# Plot its ACF
+acf(
+  moving_average_process,
+  main='Correlogram of a moving average process of order 2'
+)
+```
+
+---
+
+# 9. Interpretando a série temporal
+
+Visualmente observamos:
+
+- ausência de tendência;
+- ausência de crescimento sistemático da variância;
+- comportamento compatível com estacionariedade.
+
+Entretanto, olhando apenas para o gráfico temporal:
+
+> não é possível concluir facilmente que estamos observando um processo MA(2).
+
+Trecho do curso:
+
+> "Without analyzing it, it would be impossible to tell that this is a moving average process."
+
+---
+
+# 10. Interpretando a ACF
+
+A ACF fornece a principal característica identificadora deste modelo.
+
+Observamos:
+
+$$
+r_0 = 1
+$$
+
+como sempre.
+
+Além disso:
+
+- existe autocorrelação significativa em lag 1;
+- existe autocorrelação significativa em lag 2;
+- após essa defasagem as correlações desaparecem rapidamente.
+
+---
+
+# 11. A propriedade fundamental dos processos MA(q)
+
+Para um processo:
+
+$$
+MA(q)
+$$
+
+a função de autocorrelação apresenta um comportamento muito importante:
+
+$$
+\rho_k = 0
+\quad
+\text{para}
+\quad
+k > q
+$$
+
+Em outras palavras:
+
+> a ACF corta após a defasagem q.
+
+No nosso caso:
+
+$$
+q=2
+$$
+
+portanto:
+
+$$
+\rho_k \approx 0
+\quad
+\text{para}
+\quad
+k>2
+$$
+
+---
+
+# 12. Por que isso acontece?
+
+O modelo depende apenas dos termos:
+
+$$
+Z_t
+$$
+
+$$
+Z_{t-1}
+$$
+
+$$
+Z_{t-2}
+$$
+
+e não depende de:
+
+$$
+Z_{t-3}
+,\,
+Z_{t-4}
+,\,
+Z_{t-5}
+,\ldots
+$$
+
+Logo, não existe dependência além da segunda defasagem.
+
+---
+
+# 13. Obtendo os coeficientes numericamente
+
+```{r}
+acf_result =
+  acf(
+    moving_average_process,
+    plot = FALSE
+  )
+
+acf_result$acf[1:10]
+```
+
+---
+
+# 14. Comparação com Random Walk
+
+Random Walk:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+Características:
+
+- não estacionário;
+- ACF decai lentamente.
+
+---
+
+Processo MA(2):
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+Características:
+
+- estacionário;
+- ACF corta após o lag 2.
+
+---
+
+# 15. O que aprendemos?
+
+Aprendemos a simular:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+e visualizar:
+
+- a série temporal;
+- o correlograma.
+
+Também aprendemos a principal característica dos processos MA(q):
+
+$$
+\text{A ACF corta após o lag } q
+$$
+
+Trecho do curso:
+
+> "If you see that the ACF cuts off after some lag, that gives us a reason to model our data using a Moving Average process."
+
+---
+
+# 16. Exercícios guiados
+
+## Exercício 1 — Simule um MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.6Z_{t-1}
+$$
+
+Produza o correlograma.
+
+Qual é o comportamento da ACF?
+
+---
+
+## Exercício 2 — Simule um MA(3)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.8Z_{t-1}
++
+0.5Z_{t-2}
++
+0.2Z_{t-3}
+$$
+
+A ACF corta após qual lag?
+
+---
+
+## Exercício 3 — Comparação entre modelos
+
+Compare:
+
+- MA(1)
+- MA(2)
+- MA(3)
+
+Utilizando os respectivos correlogramas.
+
+---
+
+## Exercício 4 — Identificação de modelos
+
+Se uma ACF corta após o lag 5:
+
+Qual modelo MA(q) seria um candidato natural?
+
+---
+
+# 17. Notas para gravação da aula
+
+- Mostrar a implementação linha por linha exatamente como apresentada na videoaula.
+- Explicar a construção do processo a partir de ruídos passados.
+- Destacar a interpretação dos coeficientes 0.7 e 0.2.
+- Mostrar a importância do correlograma.
+- Explicar a propriedade de corte da ACF.
+- Conectar essa propriedade com a futura identificação de modelos de séries temporais.

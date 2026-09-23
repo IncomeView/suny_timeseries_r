@@ -1,5 +1,4 @@
 library(forecast)
-library(tidyverse)
 
 load_data <- function(path) {
   read.csv(path)

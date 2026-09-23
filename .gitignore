@@ -5,10 +5,10 @@
 .Ruserdata
 
 # renv
-renv/
 renv/library/
 renv/staging/
 renv/cache/
+renv/.gitignore
 
 # VS Code
 .vscode/

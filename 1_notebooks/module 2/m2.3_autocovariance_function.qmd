@@ -1,0 +1,389 @@
+---
+title: "Module 2 — Autocovariance Function"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Revisar o conceito de variável aleatória.
+- Revisar covariância entre variáveis aleatórias.
+- Definir um processo estocástico.
+- Entender uma série temporal como realização de um processo estocástico.
+- Definir a função de autocovariância.
+
+Trecho do curso:
+
+> "We characterize a time series as a realization of a stochastic process."
+
+---
+
+# 2. Variáveis aleatórias
+
+Uma variável aleatória pode ser vista como uma função que associa os resultados de um experimento a números reais.
+
+Intuitivamente:
+
+- antes da realização do experimento existe incerteza;
+- após a realização do experimento observamos um valor específico.
+
+Por exemplo:
+
+$$
+X = \text{resultado de um experimento}
+$$
+
+Após observarmos o experimento, obtemos uma realização:
+
+$$
+X = 20
+$$
+
+Nesse caso, dizemos que 20 é uma realização da variável aleatória $X$.
+
+---
+
+# 3. Variáveis aleatórias discretas e contínuas
+
+Uma variável aleatória pode ser:
+
+### Discreta
+
+Assume apenas determinados valores:
+
+$$
+X \in \{20,30,57,\ldots\}
+$$
+
+### Contínua
+
+Pode assumir qualquer valor dentro de um intervalo:
+
+$$
+Y \in [10,60]
+$$
+
+Após a realização do experimento:
+
+$$
+Y = 30.29
+$$
+
+por exemplo.
+
+---
+
+# 4. Covariância
+
+Considere duas variáveis aleatórias:
+
+$X$ e $Y$
+
+A covariância mede a dependência linear entre elas.
+
+Definimos:
+
+$$
+Cov(X,Y)
+=
+E[(X-E[X])(Y-E[Y])]
+$$
+
+onde:
+
+- $E[X]$ é a esperança de $X$;
+- $E[Y]$ é a esperança de $Y$.
+
+---
+
+## Propriedade importante
+
+A covariância é simétrica:
+
+$$
+Cov(X,Y) = Cov(Y,X)
+$$
+
+---
+
+# 5. Processo estocástico
+
+Um processo estocástico é uma coleção de variáveis aleatórias indexadas no tempo.
+
+Representamos por:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+onde:
+
+- $X_1$ representa o processo no instante 1;
+- $X_2$ representa o processo no instante 2;
+- $X_3$ representa o processo no instante 3.
+
+Cada variável aleatória pode possuir:
+
+- média própria;
+- variância própria;
+- distribuição própria.
+
+---
+
+# 6. Série temporal como realização de um processo estocástico
+
+Considere a série observada:
+
+$$
+45,\ 36,\ 27,\ 50,\ 41
+$$
+
+Podemos interpretá-la como realizações do processo:
+
+$$
+X_1,X_2,X_3,X_4,X_5
+$$
+
+Assim:
+
+$$
+45 \rightarrow X_1
+$$
+
+$$
+36 \rightarrow X_2
+$$
+
+$$
+27 \rightarrow X_3
+$$
+
+e assim sucessivamente.
+
+Trecho do curso:
+
+> "A time series is actually a realization of a stochastic process."
+
+---
+
+# 7. Função de autocovariância
+
+Agora estamos prontos para definir a função de autocovariância.
+
+Considere duas observações do mesmo processo:
+
+$$
+X_s
+$$
+
+e
+
+$$
+X_t
+$$
+
+Definimos:
+
+$$
+\gamma(s,t)
+=
+Cov(X_s,X_t)
+$$
+
+---
+
+## Caso especial
+
+Quando:
+
+$$
+s=t
+$$
+
+temos:
+
+$$
+\gamma(t,t)
+=
+Var(X_t)
+$$
+
+ou seja, a autocovariância coincide com a variância.
+
+---
+
+# 8. Estacionariedade e autocovariância
+
+Em uma série temporal fracamente estacionária:
+
+- as propriedades não dependem do instante específico;
+- dependem apenas da distância entre observações.
+
+Se:
+
+$$
+k=t-s
+$$
+
+então:
+
+$$
+Cov(X_t,X_{t+k})
+=
+\gamma_k
+$$
+
+Observe que:
+
+$$
+\gamma_k
+$$
+
+depende apenas da defasagem $k$.
+
+Não depende de:
+
+$$
+t
+$$
+
+individualmente.
+
+---
+
+## Exemplos
+
+Para uma série estacionária:
+
+$$
+Cov(X_1,X_4)
+=
+Cov(X_{10},X_{13})
+$$
+
+pois ambas possuem:
+
+$$
+k=3
+$$
+
+---
+
+# 9. Visualizando uma série temporal
+
+Vamos utilizar a série Johnson & Johnson.
+
+```{r}
+library(astsa)
+
+plot(jj,
+     type="o",
+     main="Johnson & Johnson Quarterly Earnings",
+     xlab="Year",
+     ylab="Earnings")
+```
+
+Nesta aula não calcularemos a autocovariância.
+
+Nosso objetivo é apenas compreender:
+
+- de onde ela surge;
+- por que utilizamos processos estocásticos para modelar séries temporais.
+
+---
+
+# 10. O que aprendemos?
+
+Uma série temporal pode ser interpretada como:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+mais precisamente:
+
+uma realização de um processo estocástico.
+
+A função de autocovariância:
+
+$$
+\gamma(s,t)
+=
+Cov(X_s,X_t)
+$$
+
+mede a dependência linear entre duas posições do mesmo processo.
+
+Quando a série é estacionária:
+
+$$
+\gamma_k
+=
+Cov(X_t,X_{t+k})
+$$
+
+depende apenas da defasagem.
+
+---
+
+# 11. Exercícios guiados
+
+## Exercício 1 — Variáveis aleatórias
+
+Classifique as seguintes variáveis como discretas ou contínuas:
+
+- número de clientes por dia;
+- temperatura ambiente;
+- número de defeitos em uma peça.
+
+---
+
+## Exercício 2 — Processo estocástico
+
+Explique a diferença entre:
+
+- uma série temporal observada;
+- um processo estocástico.
+
+---
+
+## Exercício 3 — Defasagens
+
+Considere:
+
+$$
+X_1,X_2,\ldots,X_{10}
+$$
+
+Qual é a defasagem entre:
+
+$$
+X_3
+$$
+
+e
+
+$$
+X_8
+$$
+
+?
+
+---
+
+# 12. Notas para gravação da aula
+
+- Explicar a diferença entre série temporal observada e processo estocástico.
+- Reforçar o conceito de realização de variável aleatória.
+- Mostrar a motivação para autocovariância.
+- Conectar o conceito com estacionariedade.
+- Preparar a transição para os coeficientes de autocovariância.

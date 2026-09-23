@@ -1,0 +1,470 @@
+---
+title: "Module 2 — Random Walk"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Definir um modelo de Random Walk.
+- Simular um Random Walk no R.
+- Visualizar um Random Walk.
+- Obter o correlograma de um Random Walk.
+- Utilizar o operador de diferença.
+- Transformar uma série não estacionária em uma série estacionária.
+
+Trecho do curso:
+
+> "We would like to familiarize ourselves with the Random Walk model."
+
+---
+
+# 2. Definição do Random Walk
+
+Um Random Walk é definido por:
+
+$$
+X_t = X_{t-1} + Z_t
+$$
+
+onde:
+
+- $X_t$ é o valor atual da série;
+- $X_{t-1}$ é o valor da série no instante anterior;
+- $Z_t$ é um ruído aleatório.
+
+Normalmente assumimos:
+
+$$
+Z_t \sim N(\mu,\sigma^2)
+$$
+
+e os ruídos são independentes.
+
+---
+
+# 3. Interpretação
+
+Podemos interpretar o Random Walk de várias formas.
+
+Por exemplo:
+
+- posição de uma partícula ao longo do tempo;
+- preço de uma ação ao longo do tempo;
+- evolução aleatória de um sistema físico.
+
+A ideia principal é simples:
+
+> o próximo valor é igual ao valor atual mais um ruído aleatório.
+
+---
+
+# 4. Expansão do modelo
+
+Suponha:
+
+$$
+X_0 = 0
+$$
+
+Então:
+
+$$
+X_1 = Z_1
+$$
+
+$$
+X_2 = Z_1 + Z_2
+$$
+
+$$
+X_3 = Z_1 + Z_2 + Z_3
+$$
+
+Em geral:
+
+$$
+X_t
+=
+\sum_{i=1}^{t}
+Z_i
+$$
+
+Portanto, um Random Walk acumula ruídos ao longo do tempo.
+
+---
+
+# 5. Média do Random Walk
+
+Utilizando a linearidade da esperança:
+
+$$
+E(X_t)
+=
+E\left(\sum_{i=1}^{t} Z_i\right)
+$$
+
+temos:
+
+$$
+E(X_t)
+=
+\sum_{i=1}^{t} E(Z_i)
+$$
+
+Logo:
+
+$$
+E(X_t)
+=
+t\mu
+$$
+
+A média muda com o tempo.
+
+Portanto:
+
+$$
+E(X_t) \neq \mu
+$$
+
+e o processo não é estacionário.
+
+---
+
+# 6. Variância do Random Walk
+
+Assumindo independência:
+
+$$
+Var(X_t)
+=
+Var\left(\sum_{i=1}^{t} Z_i\right)
+$$
+
+então:
+
+$$
+Var(X_t)
+=
+\sum_{i=1}^{t} Var(Z_i)
+$$
+
+Logo:
+
+$$
+Var(X_t)
+=
+t\sigma^2
+$$
+
+A variância também cresce ao longo do tempo.
+
+Portanto:
+
+$$
+Var(X_t)
+\neq
+\sigma^2
+$$
+
+e o processo continua sendo não estacionário.
+
+---
+
+# 7. Simulação de um Random Walk
+
+Vamos gerar uma série com 1000 observações.
+
+```{r}
+x = NULL
+
+x[1] = 0
+
+for(i in 2:1000){
+  x[i] = x[i-1] + rnorm(1)
+}
+
+random_walk = ts(x)
+```
+
+---
+
+# 8. Visualizando o Random Walk
+
+```{r}
+plot(random_walk,
+     main="Random Walk",
+     xlab="Time",
+     ylab="Value",
+     col="blue",
+     lwd=2)
+```
+
+### Interpretação
+
+Observamos:
+
+- tendência aparente;
+- movimentos persistentes;
+- ausência de retorno à média.
+
+Visualmente o Random Walk não parece estacionário.
+
+---
+
+# 9. Correlograma do Random Walk
+
+Apesar de a ACF ser definida para processos estacionários, podemos analisá-la para fins de diagnóstico.
+
+```{r}
+acf(random_walk,
+    main="ACF of a Random Walk")
+```
+
+### Interpretação
+
+Observamos:
+
+- autocorrelação elevada;
+- persistência de correlação por muitas defasagens.
+
+Isso sugere fortemente não estacionariedade.
+
+Trecho do curso:
+
+> "There is high correlation even 30 lags back."
+
+---
+
+# 10. Operador de diferença
+
+Partimos do modelo:
+
+$$
+X_t = X_{t-1}+Z_t
+$$
+
+Passando $X_{t-1}$ para o lado esquerdo:
+
+$$
+X_t - X_{t-1}
+=
+Z_t
+$$
+
+Definimos:
+
+$$
+\Delta X_t
+=
+X_t-X_{t-1}
+$$
+
+Então:
+
+$$
+\Delta X_t
+=
+Z_t
+$$
+
+---
+
+# 11. Por que isso é importante?
+
+Sabemos que:
+
+$$
+Z_t
+$$
+
+é ruído branco.
+
+Portanto:
+
+$$
+\Delta X_t
+$$
+
+é um processo estacionário.
+
+Ou seja:
+
+> A diferenciação remove a não estacionariedade do Random Walk.
+
+---
+
+# 12. Diferenciando a série
+
+No R:
+
+```{r}
+diff_random_walk =
+diff(random_walk)
+```
+
+---
+
+# 13. Série temporal diferenciada
+
+```{r}
+plot(diff_random_walk,
+     main="Differenced Random Walk",
+     xlab="Time",
+     ylab="Difference")
+```
+
+### Interpretação
+
+Agora observamos uma série com comportamento muito mais próximo de um ruído aleatório.
+
+---
+
+# 14. Correlograma da série diferenciada
+
+```{r}
+acf(diff_random_walk,
+    main="ACF of Differenced Random Walk")
+```
+
+### Interpretação
+
+As autocorrelações desaparecem rapidamente.
+
+A série diferenciada se comporta como um processo estacionário.
+
+Trecho do curso:
+
+> "We have obtained a purely random process using the difference operator."
+
+---
+
+# 15. O que aprendemos?
+
+Aprendemos que:
+
+Um Random Walk satisfaz:
+
+$$
+X_t = X_{t-1}+Z_t
+$$
+
+Sua média é:
+
+$$
+E(X_t)=t\mu
+$$
+
+Sua variância é:
+
+$$
+Var(X_t)=t\sigma^2
+$$
+
+Portanto:
+
+- não possui média constante;
+- não possui variância constante;
+- não é estacionário.
+
+Aplicando o operador de diferença:
+
+$$
+\Delta X_t
+=
+X_t-X_{t-1}
+$$
+
+obtemos:
+
+$$
+\Delta X_t = Z_t
+$$
+
+que é um processo estacionário.
+
+---
+
+# 16. Exercícios guiados
+
+## Exercício 1 — Novo Random Walk
+
+Gere uma série com 500 observações.
+
+```{r}
+x = NULL
+x[1] = 0
+
+for(i in 2:500){
+  x[i] = x[i-1] + rnorm(1)
+}
+
+rw = ts(x)
+
+plot(rw)
+```
+
+A série parece estacionária?
+
+---
+
+## Exercício 2 — ACF
+
+```{r}
+acf(rw)
+```
+
+Existe persistência de correlação?
+
+---
+
+## Exercício 3 — Diferenciação
+
+```{r}
+rw_diff = diff(rw)
+
+plot(rw_diff)
+acf(rw_diff)
+```
+
+A série diferenciada parece mais estacionária?
+
+---
+
+## Exercício 4 — Comparação
+
+Compare:
+
+```{r}
+plot(rw)
+```
+
+com
+
+```{r}
+plot(diff(rw))
+```
+
+Qual delas apresenta comportamento mais próximo de ruído branco?
+
+---
+
+# 17. Notas para gravação da aula
+
+- Explicar a interpretação intuitiva do Random Walk.
+- Mostrar a expansão do modelo em soma de ruídos.
+- Demonstrar por que a média cresce com o tempo.
+- Demonstrar por que a variância cresce com o tempo.
+- Destacar que Random Walk é não estacionário.
+- Explicar cuidadosamente o operador de diferença.
+- Preparar a transição para os modelos de Média Móvel MA(q).

@@ -1,0 +1,256 @@
+---
+title: "Module — Measuring Linear Association with the Correlation Function"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Visualizar relações entre variáveis usando gráficos de pares.  
+- Calcular covariância e correlação.  
+- Interpretar associação linear entre variáveis.  
+- Entender a motivação geométrica das fórmulas.  
+
+Trecho da aula:  
+> “A correlação é um tópico crítico para nós. Para interagir com a ACF, precisamos entender o que é correlação.”
+
+---
+
+# 2. O dataset `trees`
+
+O conjunto de dados contém:
+
+- `Girth`: circunferência da árvore  
+- `Height`: altura  
+- `Volume`: volume de madeira  
+
+```{r}
+data(trees)
+head(trees)
+```
+
+Essas variáveis representam características de cerejeiras pretas, usadas para prever volume comercial.
+
+---
+
+# 3. Visualização inicial — gráfico de pares
+
+```{r}
+pairs(trees, col = "red",
+      main = "Gráfico de pares: Girth, Height, Volume")
+```
+
+Interpretação visual:
+
+- `Girth` tem forte associação com `Volume`.  
+- `Height` também se relaciona com `Volume`, mas menos intensamente.  
+- Relações parecem aproximadamente lineares.
+
+---
+
+# 4. Covariância
+
+A covariância mede como duas variáveis variam juntas.
+
+```{r}
+cov(trees)
+```
+
+### Definição para dados:
+
+$$
+\text{Cov}(X,Y) = \frac{1}{n-1} \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})
+$$
+
+### Intuição geométrica
+
+- Quadrante 1: $x > \bar{x}$ e $y > \bar{y}$ → produto positivo  
+- Quadrante 3: $x < \bar{x}$ e $y < \bar{y}$ → produto positivo  
+- Quadrantes 2 e 4 → produtos negativos  
+
+Quando pontos se concentram nos quadrantes 1 e 3 → covariância positiva forte.  
+Quando se distribuem igualmente → covariância próxima de zero.
+
+### Cálculo no R
+
+```{r}
+cov(trees$Girth, trees$Volume)
+cov(trees$Height, trees$Volume)
+```
+
+Interpretação:
+
+- Covariância depende das unidades.  
+- Mudanças de escala (metros → centímetros) alteram a covariância.  
+- Por isso usamos correlação para remover unidades.
+
+---
+
+# 5. Correlação
+
+A correlação de Pearson mede associação linear padronizada.
+
+```{r}
+cor(trees)
+```
+
+
+### Definição:
+
+$$
+\rho_{X,Y} = 
+\frac{\text{Cov}(X,Y)}{s_X s_Y}
+$$
+
+onde:
+
+- $s_X$ = desvio padrão de $X$  
+- $s_Y$ = desvio padrão de $Y$
+
+### Cálculo no R
+
+```{r}
+cor(trees$Girth, trees$Volume)
+cor(trees$Height, trees$Volume)
+```
+
+Interpretação:
+
+- Correlação entre `Girth` e `Volume` é muito alta.  
+- Correlação entre `Height` e `Volume` é menor, mas ainda positiva.  
+- Correlação independe das unidades.
+
+---
+
+# 6. Motivação das fórmulas
+
+A aula explica que:
+
+- Pontos acima da média em ambas as variáveis → contribuições positivas.  
+- Pontos abaixo da média em ambas → contribuições positivas.  
+- Pontos em quadrantes opostos → contribuições negativas.
+
+Assim:
+
+- Covariância forte → dados alinhados a uma linha crescente.  
+- Covariância fraca → dados espalhados em todos os quadrantes.
+
+A correlação apenas normaliza essa covariância.
+
+---
+
+# 7. Fórmulas computacionais
+
+Usando somas de quadrados:
+
+$$
+\text{Cov}(X,Y) =
+\frac{\sum x_i y_i - n\bar{x}\bar{y}}{n-1}
+$$
+
+$$
+\rho_{X,Y} =
+\frac{\sum (x_i - \bar{x})(y_i - \bar{y})}
+{\sqrt{\sum (x_i - \bar{x})^2 \sum (y_i - \bar{y})^2}}
+$$
+
+Essas versões são equivalentes às definições anteriores, mas mais compactas.
+
+**Outras notações de soma de quadrados**
+
+$\text{SSX} \equiv \quad \sum (x_i - \bar{x})(x_i - \bar{x}) = \sum x_i^2 - \frac{1}{n} \sum x_i \sum x_i$  
+$\text{SSY} \equiv \quad \sum (y_i - \bar{y})(y_i - \bar{y}) = \sum y_i^2 - \frac{1}{n} \sum y_i \sum y_i$  
+$\text{SSXY} \equiv \quad \sum (x_i - \bar{x})(y_i - \bar{y}) = \sum x_i y_i - \frac{1}{n} \sum x_i \sum y_i$
+
+---
+
+# 8. Exercícios guiados
+
+## Exercício 1 — Covariância manual
+
+```{r}
+x = trees$Girth
+y = trees$Volume
+mean_x = mean(x)
+mean_y = mean(y)
+
+cov_manual = sum((x - mean_x)*(y - mean_y)) / (length(x)-1)
+cov_manual
+```
+
+Compare com `cov(x,y)`.
+
+---
+
+## Exercício 2 — Correlação manual
+
+```{r}
+sd_x = sd(x)
+sd_y = sd(y)
+
+cor_manual = cov_manual / (sd_x * sd_y)
+cor_manual
+```
+
+Compare com `cor(x,y)`.
+
+---
+
+## Exercício 3 — Visualização da associação
+
+```{r}
+plot(trees$Girth, trees$Volume,
+     main = "Girth vs Volume",
+     xlab = "Girth",
+     ylab = "Volume",
+     pch = 19, col = "blue")
+abline(lm(Volume ~ Girth, data = trees), col = "red", lwd = 2)
+```
+
+---
+
+# 9. Notas para gravação da aula
+
+- Explicar diferença entre covariância e correlação.  
+- Mostrar como quadrantes motivam o sinal da covariância.  
+- Comentar sobre dependência das unidades na covariância.  
+- Relacionar correlação com ACF em séries temporais.  
+- Destacar que correlação mede associação linear, não causalidade.
+
+
+quiz_data=c(37, 86, 79, 95, 61, 93, 19, 98, 121, 26, 39, 11, 26, 75, 29,130, 42, 8)
+hist(quiz_data, main='Histograma', xlab='Dados do questionário')
+
+```{r}
+quiz_data=c(37, 86, 79, 95, 61, 93, 19, 98, 121, 26, 39, 11, 26, 75, 29,130, 42, 8)
+```
+
+```{r}
+hist(quiz_data, breaks=10)
+```
+
+```{r}
+hist(quiz_data, freq=F, breaks=10, main='Histogram', xlab='Quiz data', col='blue')
+lines(density(quiz_data), col='red', lwd=5)
+```
+
+```{r}
+library(faraway)
+help(cheddar)
+```
+
+```{r}
+library(faraway)
+m=lm(taste~H25, data=cheddar)
+summary(m)
+```
+

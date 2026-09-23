@@ -1,0 +1,412 @@
+---
+title: "Module 2 — Autocorrelation Function (ACF)"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Definir a função de autocorrelação (ACF).
+- Interpretar coeficientes de autocorrelação.
+- Produzir correlogramas.
+- Utilizar a rotina `acf()` no R.
+- Analisar um processo puramente aleatório através da ACF.
+
+Trecho do curso:
+
+> "It plots autocorrelation coefficients at different lags."
+
+---
+
+# 2. Motivação
+
+Na aula anterior estudamos a função de autocovariância:
+
+$$
+\gamma_k = Cov(X_t,X_{t+k})
+$$
+
+Entretanto, existe um problema.
+
+Os coeficientes de autocovariância dependem da escala dos dados.
+
+Por esse motivo normalizamos a autocovariância e obtemos a autocorrelação.
+
+---
+
+# 3. Definição da função de autocorrelação
+
+Assumindo estacionariedade fraca, definimos:
+
+$$
+\rho_k
+=
+\frac{\gamma_k}{\gamma_0}
+$$
+
+onde:
+
+- $\gamma_k$ é a autocovariância na defasagem $k$;
+- $\gamma_0$ é a autocovariância na defasagem zero.
+
+Como:
+
+$$
+\gamma_0 = Var(X_t)
+$$
+
+a autocorrelação é uma versão padronizada da autocovariância.
+
+---
+
+# 4. Propriedade importante
+
+Para qualquer defasagem:
+
+$$
+-1 \leq \rho_k \leq 1
+$$
+
+Portanto:
+
+- valores próximos de $1$ indicam associação positiva forte;
+- valores próximos de $-1$ indicam associação negativa forte;
+- valores próximos de $0$ sugerem pouca associação linear.
+
+---
+
+# 5. Estimando a autocorrelação
+
+Na prática não conhecemos:
+
+$$
+\rho_k
+$$
+
+Calculamos uma estimativa:
+
+$$
+r_k
+=
+\frac{C_k}{C_0}
+$$
+
+onde:
+
+- $C_k$ é a autocovariância amostral;
+- $C_0$ é a variância amostral.
+
+---
+
+## Forma expandida
+
+A estimativa também pode ser escrita como:
+
+$$
+r_k
+=
+\frac{
+\sum_{t=1}^{n-k}
+(x_t-\bar{x})
+(x_{t+k}-\bar{x})
+}
+{
+\sum_{t=1}^{n}
+(x_t-\bar{x})^2
+}
+$$
+
+onde:
+
+- $\bar{x}$ é a média amostral;
+- $n$ é o tamanho da série.
+
+---
+
+# 6. Processo puramente aleatório
+
+Vamos gerar um processo puramente aleatório.
+
+```{r}
+set.seed(123)
+
+purely_random_process =
+ts(rnorm(100))
+```
+
+---
+
+# 7. Visualizando a série temporal
+
+```{r}
+plot(purely_random_process,
+     main="Purely Random Process",
+     xlab="Time",
+     ylab="Value")
+```
+
+### Interpretação
+
+Observamos:
+
+- ausência de tendência;
+- ausência de sazonalidade;
+- ausência de estrutura aparente.
+
+A série parece ser composta apenas por ruído.
+
+---
+
+# 8. Calculando a ACF
+
+A função de autocorrelação é obtida utilizando:
+
+```{r}
+acf(purely_random_process,
+    main="Correlogram of a Purely Random Process")
+```
+
+O gráfico produzido recebe o nome de:
+
+**Correlograma**
+
+---
+
+# 9. Interpretando o correlograma
+
+O correlograma mostra:
+
+$$
+r_0,r_1,r_2,r_3,\ldots
+$$
+
+para diversas defasagens.
+
+O primeiro valor é sempre:
+
+$$
+r_0
+=
+\frac{C_0}{C_0}
+=
+1
+$$
+
+Portanto:
+
+$$
+r_0 = 1
+$$
+
+sempre.
+
+---
+
+# 10. Obtendo os coeficientes numericamente
+
+Podemos armazenar os resultados.
+
+```{r}
+acf_result =
+acf(purely_random_process,
+    plot = FALSE)
+
+acf_result$acf[1:10]
+```
+
+---
+
+## Interpretação
+
+Os primeiros valores correspondem a:
+
+$$
+r_0
+$$
+
+$$
+r_1
+$$
+
+$$
+r_2
+$$
+
+$$
+r_3
+$$
+
+e assim sucessivamente.
+
+---
+
+# 11. O que esperamos de um processo aleatório?
+
+Como os dados foram gerados independentemente:
+
+```{r}
+set.seed(123)
+purely_random_process =
+ts(rnorm(100))
+```
+
+esperamos:
+
+$$
+\rho_k \approx 0
+\quad
+\text{para}
+\quad
+k > 0
+$$
+
+Ou seja:
+
+- pouca correlação entre observações separadas por diferentes defasagens;
+- ausência de padrão temporal forte.
+
+Trecho do curso:
+
+> "There is no special pattern in this time series."
+
+---
+
+# 12. Significância visual
+
+No correlograma observamos linhas tracejadas.
+
+Essas linhas representam limites aproximados de significância.
+
+Quando uma barra ultrapassa esses limites:
+
+- pode existir evidência de correlação na defasagem correspondente.
+
+Entretanto, para processos puramente aleatórios:
+
+- algumas ultrapassagens podem ocorrer apenas por acaso.
+
+Trecho do curso:
+
+> "Maybe those can simply be attributed to chance."
+
+---
+
+# 13. Relação com a estacionariedade
+
+A ACF foi definida assumindo estacionariedade.
+
+Logo:
+
+$$
+\rho_k
+=
+Corr(X_t,X_{t+k})
+$$
+
+deve depender apenas da defasagem:
+
+$$
+k
+$$
+
+e não do instante específico:
+
+$$
+t
+$$
+
+Essa é uma das principais razões pelas quais transformamos séries não estacionárias em séries estacionárias antes da modelagem.
+
+---
+
+# 14. O que aprendemos?
+
+A função de autocorrelação é definida por:
+
+$$
+\rho_k
+=
+\frac{\gamma_k}{\gamma_0}
+$$
+
+e mede a associação linear entre observações separadas por uma defasagem.
+
+Aprendemos também:
+
+- como produzir correlogramas;
+- como utilizar a função `acf()`;
+- como interpretar um processo puramente aleatório.
+
+---
+
+# 15. Exercícios guiados
+
+## Exercício 1 — Processo aleatório maior
+
+```{r}
+set.seed(321)
+
+x = ts(rnorm(500))
+plot(x)
+```
+
+A série ainda parece aleatória?
+
+---
+
+## Exercício 2 — Correlograma
+
+```{r}
+acf(x)
+```
+
+Existem muitas barras fora da região de significância?
+
+---
+
+## Exercício 3 — Coeficientes
+
+```{r}
+acf(x, plot=FALSE)$acf[1:15]
+```
+
+Os coeficientes são próximos de zero?
+
+---
+
+## Exercício 4 — Comparação
+
+Compare:
+
+```{r}
+acf(purely_random_process)
+```
+
+com
+
+```{r}
+library(astsa)
+acf(jj)
+```
+
+Qual série apresenta estrutura temporal mais forte?
+
+---
+
+# 16. Notas para gravação da aula
+
+- Explicar por que normalizamos a autocovariância.
+- Destacar que a ACF varia entre -1 e 1.
+- Explicar o significado do correlograma.
+- Mostrar que $r_0=1$ sempre.
+- Discutir o comportamento esperado de processos aleatórios.
+- Preparar a transição para Random Walk.
