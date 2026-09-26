@@ -99,7 +99,6 @@ O conjunto de dados contém:
 
 ```{r}
 plot(flu,
-     type = "o",
      main = "Monthly Pneumonia and Influenza Deaths",
      xlab = "Year",
      ylab = "Deaths per 10,000")

@@ -1,5 +1,5 @@
 ---
-title: "Module 2 — Introdução à Séries Temporais"
+title: "Module 2 — Time Series Analysis"
 format:
   html:
     theme: cosmo
@@ -11,232 +11,1278 @@ execute:
   message: false
 ---
 
-# 1. Objetivos da aula
+# 1. Introdução às Séries Temporais
 
-Nesta aula você aprenderá:
+## 1.1 Objetivos
 
-- Definir uma série temporal.  
-- Visualizar séries temporais reais do pacote `astsa`.  
-- Entender estacionariedade.  
-- Calcular autocovariância e autocorrelação.  
-- Simular Random Walks.  
-- Aplicar o operador de diferença.  
-- Simular processos MA(q).  
+Nesta primeira parte você aprenderá:
 
-Trecho do PDF:  
-> “Time series is a data set collected through time.”  
+- Definir uma série temporal.
+- Entender por que observações próximas no tempo podem estar correlacionadas.
+- Conhecer o pacote `astsa`.
+- Reconhecer algumas áreas de aplicação de séries temporais.
+
+Segundo o material do curso:
+
+> "Time series is a data set collected through time."
 
 ---
 
-# 2. O pacote `astsa`
+## 1.2 O que é uma série temporal?
 
-O pacote **astsa** contém dados e scripts que acompanham o livro *Time Series Analysis and Its Applications*.
+Uma **série temporal** é um conjunto de dados coletados ao longo do tempo.
 
-Trecho do PDF:  
-> “Package by Robert H. Shumway and David S. Stoffer… Contains data sets and scripts to accompany the book.”
+Podemos representar uma série observada como:
+
+$$
+x_1,x_2,x_3,\ldots,x_n
+$$
+
+onde cada observação está associada a um instante.
+
+Uma característica importante é que observações adjacentes no tempo podem apresentar correlação.
+
+Séries temporais aparecem em diversas áreas:
+
+- economia;
+- finanças;
+- física;
+- marketing;
+- demografia;
+- estudos populacionais.
+
+---
+
+## 1.3 O pacote `astsa`
+
+O curso utiliza o pacote `astsa`, associado ao livro *Time Series Analysis and Its Applications: With R Examples*.
 
 ```{r}
 library(astsa)
 ```
 
----
+### Compatibilidade com a versão atual do `astsa`
 
-# 3. Exemplos de séries temporais
+Os slides originais utilizam os nomes:
 
-Carregando séries clássicas:
-
-```{r}
-data(jj)
-data(flu)
-data(globtemp)
-data(globtempl)
-data(star)
+```text
+globtemp
+globtempl
 ```
 
-## 3.1 Visualização
+Na instalação atual utilizada neste projeto, trabalharemos com:
+
+```text
+gtemp_both
+gtemp_land
+```
+
+Para manter o restante do notebook próximo à notação do curso:
+
+```{r}
+globtemp  <- gtemp_both
+globtempl <- gtemp_land
+```
+
+A partir daqui:
+
+- `globtemp` representa a série global terra-oceano;
+- `globtempl` representa a série global somente terrestre.
+
+---
+
+# 2. Time Plots
+
+## 2.1 Objetivos
+
+Nesta parte vamos:
+
+- observar exemplos reais de séries temporais;
+- produzir gráficos temporais;
+- identificar visualmente tendências, variações e periodicidade.
+
+Os slides apresentam as séries `jj`, `flu`, `globtemp`, `globtempl` e `star`. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 2.2 Johnson & Johnson (`jj`)
+
+`jj` contém os ganhos trimestrais da Johnson & Johnson.
+
+```{r}
+plot(
+  jj,
+  type = "o",
+  main = "Johnson & Johnson Quarterly Earnings",
+  xlab = "Year",
+  ylab = "Earnings"
+)
+```
+
+### Interpretação
+
+O gráfico apresenta:
+
+- crescimento ao longo do tempo;
+- oscilações regulares;
+- aumento da amplitude das oscilações.
+
+Visualmente, temos indícios de que as propriedades da série mudam ao longo do tempo.
+
+---
+
+## 2.3 Pneumonia e Influenza (`flu`)
+
+O conjunto `flu` contém dados mensais de mortes por pneumonia e influenza nos Estados Unidos.
+
+```{r}
+plot(
+  flu,
+  type = "o",
+  main = "Monthly Pneumonia and Influenza Deaths",
+  xlab = "Year",
+  ylab = "Deaths per 10,000"
+)
+```
+
+O padrão repetitivo sugere uma estrutura periódica.
+
+---
+
+## 2.4 Temperatura global terra-oceano
+
+Nos slides essa série aparece como `globtemp`. Ela representa desvios da temperatura média global terra-oceano em relação ao período-base utilizado no material. 【1-f98e59】【2-0b64a0】
+
+```{r}
+plot(
+  globtemp,
+  type = "l",
+  main = "Global Land-Ocean Temperature Deviations",
+  xlab = "Year",
+  ylab = "Temperature Deviation"
+)
+```
+
+Visualmente existe uma tendência crescente de longo prazo.
+
+---
+
+## 2.5 Temperatura terrestre
+
+Nos slides essa série aparece como `globtempl`. 【1-f98e59】【2-0b64a0】
+
+```{r}
+plot(
+  globtempl,
+  type = "l",
+  main = "Global Land Temperature Deviations",
+  xlab = "Year",
+  ylab = "Temperature Deviation"
+)
+```
+
+Podemos comparar sua estrutura com a série terra-oceano.
+
+---
+
+## 2.6 Estrela variável (`star`)
+
+Os slides descrevem `star` como a magnitude de uma estrela observada à meia-noite durante 600 dias consecutivos. 【1-f98e59】【2-0b64a0】
+
+```{r}
+plot(
+  star,
+  type = "l",
+  main = "Variable Star",
+  xlab = "Day",
+  ylab = "Magnitude"
+)
+```
+
+É possível observar um padrão periódico bastante evidente.
+
+---
+
+## 2.7 Comparação visual
 
 ```{r}
 par(mfrow = c(2,2))
-plot(jj, main="Johnson & Johnson (jj)")
-plot(flu, main="Pneumonia & Influenza (flu)")
-plot(globtemp, main="Land-Ocean Temp (globtemp)")
-plot(star, main="Variable Star (star)")
+
+plot(jj, main = "Johnson & Johnson")
+plot(flu, main = "Pneumonia & Influenza")
+plot(globtemp, main = "Global Temperature")
+plot(star, main = "Variable Star")
+
 par(mfrow = c(1,1))
 ```
 
-Trecho do PDF:  
-> “The magnitude of a star taken at midnight for 600 consecutive days.”
+A inspeção visual é uma primeira etapa importante na análise de séries temporais.
 
 ---
 
-# 4. Estacionariedade
+# 3. Estacionariedade
 
-Uma série temporal é **(fracamente) estacionária** quando:
+## 3.1 Intuição
 
-- não há tendência  
-- não há mudança sistemática na variância  
-- não há periodicidade forte  
+O curso introduz a estacionariedade fraca inicialmente de forma intuitiva.
 
-Trecho do PDF:  
-> “No systematic change in mean… No periodic fluctuations.”
+Uma série estacionária não deve apresentar:
+
+- mudança sistemática na média;
+- mudança sistemática na variância;
+- flutuações periódicas.
+
+Além disso, as propriedades observadas em uma seção da série devem ser semelhantes às propriedades de outras seções. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 3.2 Média constante
+
+Intuitivamente queremos:
+
+$$
+E[X_t]=\mu
+$$
+
+sem uma tendência sistemática ao longo do tempo.
+
+Considere novamente:
 
 ```{r}
-plot(globtemp, main="Possível não estacionariedade")
-abline(h = mean(globtemp), col="red", lwd=2)
+plot(
+  globtemp,
+  main = "Global Temperature and its Mean",
+  xlab = "Year",
+  ylab = "Temperature Deviation"
+)
+
+abline(
+  h = mean(globtemp),
+  col = "red",
+  lwd = 2
+)
+```
+
+Visualmente existe uma mudança de nível ao longo da série.
+
+---
+
+## 3.3 Variância constante
+
+Também queremos que a variabilidade não mude sistematicamente ao longo do tempo.
+
+Intuitivamente:
+
+$$
+Var(X_t)=\sigma^2
+$$
+
+Observe novamente `jj`:
+
+```{r}
+plot(
+  jj,
+  type = "o",
+  main = "Johnson & Johnson Quarterly Earnings",
+  xlab = "Year",
+  ylab = "Earnings"
+)
+```
+
+A amplitude das oscilações aumenta ao longo do tempo.
+
+---
+
+## 3.4 Ausência de periodicidade
+
+Observe:
+
+```{r}
+plot(
+  star,
+  main = "Variable Star",
+  xlab = "Day",
+  ylab = "Magnitude"
+)
+```
+
+Existe uma estrutura periódica evidente.
+
+Segundo a intuição apresentada nesta etapa do curso, isso também é incompatível com o comportamento estacionário desejado.
+
+---
+
+## 3.5 Transformações
+
+Quando encontramos uma série não estacionária, podemos aplicar transformações buscando obter uma série estacionária.
+
+Mais adiante veremos um exemplo importante:
+
+$$
+X_t
+\longrightarrow
+\Delta X_t
+$$
+
+usando diferenciação.
+
+---
+
+# 4. Autocovariância
+
+## 4.1 Variáveis aleatórias
+
+O curso redefine uma série temporal a partir da ideia de processo estocástico.
+
+Uma variável aleatória pode ser escrita como uma função:
+
+$$
+X:S\rightarrow\mathbb{R}
+$$
+
+onde $S$ representa o espaço amostral.
+
+Uma vez realizado o experimento, obtemos uma realização da variável aleatória.
+
+---
+
+## 4.2 Covariância
+
+Considere duas variáveis aleatórias:
+
+$$
+X,\ Y
+$$
+
+A covariância é:
+
+$$
+Cov(X,Y)
+=
+E[(X-\mu_X)(Y-\mu_Y)]
+$$
+
+e:
+
+$$
+Cov(X,Y)=Cov(Y,X)
+$$
+
+A covariância mede associação linear entre as duas variáveis.
+
+---
+
+## 4.3 Processos estocásticos
+
+Um processo estocástico é uma coleção de variáveis aleatórias:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+Podemos interpretar uma série observada:
+
+$$
+x_1,x_2,x_3,\ldots
+$$
+
+como **uma realização** desse processo estocástico.
+
+Essa é a segunda maneira de interpretar uma série temporal apresentada pelo curso. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 4.4 Função de autocovariância
+
+Para duas posições diferentes do processo:
+
+$$
+X_s
+\quad\text{e}\quad
+X_t
+$$
+
+definimos:
+
+$$
+\gamma(s,t)
+=
+Cov(X_s,X_t)
+$$
+
+Quando:
+
+$$
+s=t
+$$
+
+temos:
+
+$$
+\gamma(t,t)
+=
+Var(X_t)
+$$
+
+---
+
+## 4.5 Estacionariedade e lag
+
+Assumindo estacionariedade fraca, a autocovariância depende da distância temporal entre as observações.
+
+Definimos:
+
+$$
+\gamma_k
+=
+Cov(X_t,X_{t+k})
+$$
+
+onde $k$ é chamado de **lag** ou **defasagem**.
+
+---
+
+# 5. Coeficientes de Autocovariância
+
+Na prática temos apenas uma realização do processo.
+
+Por isso estimamos:
+
+$$
+\gamma_k
+$$
+
+através do coeficiente amostral:
+
+$$
+c_k
+=
+\frac{1}{N}
+\sum_{t=1}^{N-k}
+(x_t-\bar{x})
+(x_{t+k}-\bar{x})
+$$
+
+onde:
+
+$$
+\bar{x}
+=
+\frac{1}{N}
+\sum_{t=1}^{N}x_t
+$$
+
+A fórmula apresentada nos slides utiliza divisão por $N$ para o estimador da autocovariância. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 5.1 Processo puramente aleatório
+
+Podemos gerar uma série sem padrão especial utilizando `rnorm()`.
+
+```{r}
+set.seed(123)
+
+purely_random_process =
+  ts(rnorm(100))
+```
+
+```{r}
+plot(
+  purely_random_process,
+  main = "Purely Random Process",
+  xlab = "Time",
+  ylab = "Value"
+)
 ```
 
 ---
 
-# 5. Autocovariância
+## 5.2 Autocovariância no R
 
-A autocovariância mede dependência linear entre valores separados por lag $k$:
+O curso utiliza:
 
-$$
-\gamma_k = \text{Cov}(X_t, X_{t+k})
-$$
+```r
+acf(time_series, type = "covariance")
+```
 
-Trecho do PDF:  
-> “γ(s,t) = Cov(X_s, X_t).”
+【1-f98e59】【2-0b64a0】
+
+Aplicando:
 
 ```{r}
-acf(jj, type="covariance", main="Autocovariância de jj")
+acf(
+  purely_random_process,
+  type = "covariance",
+  main = "Autocovariance of a Purely Random Process"
+)
+```
+
+Também podemos obter os valores sem produzir o gráfico:
+
+```{r}
+autocovariance =
+  acf(
+    purely_random_process,
+    type = "covariance",
+    plot = FALSE
+  )
+
+autocovariance$acf[1:10]
 ```
 
 ---
 
-# 6. Autocorrelação (ACF)
+# 6. Função de Autocorrelação (ACF)
 
-A autocorrelação é definida como:
+## 6.1 Definição
+
+Assumindo estacionariedade fraca:
 
 $$
-\rho_k = \frac{\gamma_k}{\gamma_0}
+\rho_k
+=
+\frac{\gamma_k}{\gamma_0}
 $$
 
-Trecho do PDF:  
-> “It plots autocorrelation coefficients at different lags: Correlogram.”
+e:
+
+$$
+-1\leq\rho_k\leq1
+$$
+
+Na prática estimamos:
+
+$$
+r_k
+=
+\frac{c_k}{c_0}
+$$
+
+As definições aparecem dessa forma no material do curso. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 6.2 O lag zero
+
+Quando:
+
+$$
+k=0
+$$
+
+temos:
+
+$$
+r_0
+=
+\frac{c_0}{c_0}
+=
+1
+$$
+
+Por isso o correlograma começa em 1.
+
+---
+
+## 6.3 Correlograma
 
 ```{r}
-acf(jj, main="Autocorrelação de jj")
+acf(
+  purely_random_process,
+  main = "Correlogram of a Purely Random Process"
+)
+```
+
+Para um processo puramente aleatório esperamos autocorrelações pequenas para:
+
+$$
+k>0
+$$
+
+Pequenas autocorrelações amostrais podem ocorrer por acaso.
+
+---
+
+## 6.4 Coeficientes numéricos
+
+```{r}
+acf_result =
+  acf(
+    purely_random_process,
+    plot = FALSE
+  )
+
+acf_result$acf[1:10]
 ```
 
 ---
 
 # 7. Random Walk
 
-Modelo:
+## 7.1 Modelo
+
+O Random Walk apresentado no curso é:
 
 $$
-X_t = X_{t-1} + Z_t,\quad Z_t \sim N(0,1)
+X_t
+=
+X_{t-1}
++
+Z_t
 $$
 
-Trecho do PDF:  
-> “Xt = Xt−1 + Zt… White noise (residual).”
+com:
 
-## 7.1 Simulação
+$$
+Z_t\sim N(\mu,\sigma^2)
+$$
+
+O termo $Z_t$ representa ruído branco. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 7.2 Expandindo o modelo
+
+Se:
+
+$$
+X_0=0
+$$
+
+então:
+
+$$
+X_1=Z_1
+$$
+
+$$
+X_2=Z_1+Z_2
+$$
+
+e:
+
+$$
+X_t
+=
+\sum_{i=1}^{t}Z_i
+$$
+
+---
+
+## 7.3 Média
+
+$$
+E[X_t]
+=
+E\left[
+\sum_{i=1}^{t}Z_i
+\right]
+$$
+
+Logo:
+
+$$
+E[X_t]
+=
+\sum_{i=1}^{t}E[Z_i]
+=
+\mu t
+$$
+
+---
+
+## 7.4 Variância
+
+Assumindo independência dos ruídos:
+
+$$
+Var(X_t)
+=
+Var\left(
+\sum_{i=1}^{t}Z_i
+\right)
+$$
+
+portanto:
+
+$$
+Var(X_t)
+=
+\sum_{i=1}^{t}Var(Z_i)
+=
+\sigma^2t
+$$
+
+Tanto a média quanto a variância podem depender de $t$.
+
+O Random Walk não é estacionário.
+
+---
+
+## 7.5 Simulação no R
+
+A simulação apresentada nos slides considera:
+
+$$
+X_1=0
+$$
+
+$$
+Z_t\sim N(0,1)
+$$
+
+e:
+
+$$
+X_t=X_{t-1}+Z_t
+$$
+
+para:
+
+$$
+t=2,3,\ldots,1000
+$$
+
+【1-f98e59】【2-0b64a0】
 
 ```{r}
 set.seed(123)
-n = 1000
-Z = rnorm(n)
-X = numeric(n)
-X[1] = 0
-for(t in 2:n){
-  X[t] = X[t-1] + Z[t]
+
+x = NULL
+
+x[1] = 0
+
+for(i in 2:1000){
+  x[i] = x[i-1] + rnorm(1)
 }
-X_ts = ts(X)
 
-par(mfrow=c(1,2))
-plot(X_ts, main="Random Walk")
-acf(X_ts, main="ACF do Random Walk")
-par(mfrow=c(1,1))
-```
-
-## 7.2 Removendo tendência (diferenciação)
-
-Trecho do PDF:  
-> “Xt − Xt−1 = Zt… Purely random process.”
-
-```{r}
-dX = diff(X_ts)
-
-par(mfrow=c(1,2))
-plot(dX, main="Série Diferenciada")
-acf(dX, main="ACF da Série Diferenciada")
-par(mfrow=c(1,1))
+random_walk = ts(x)
 ```
 
 ---
 
-# 8. Processos de Média Móvel (MA)
-
-Modelo MA(q):
-
-$$
-X_t = Z_t + \theta_1 Z_{t-1} + \dots + \theta_q Z_{t-q}
-$$
-
-Trecho do PDF:  
-> “Stock price is linear combination of the noises… MA(2).”
-
-## 8.1 Simulação MA(2)
+## 7.6 Plot e ACF
 
 ```{r}
-set.seed(123)
-n = 500
-Z = rnorm(n)
-X_ma = numeric(n)
+par(mfrow = c(2,1))
 
-X_ma[1] = Z[1]
-X_ma[2] = Z[2] + 0.7*Z[1]
+plot(
+  random_walk,
+  main = "Random Walk",
+  xlab = "Time",
+  ylab = "",
+  col = "blue",
+  lwd = 2
+)
 
-for(t in 3:n){
-  X_ma[t] = Z[t] + 0.7*Z[t-1] + 0.2*Z[t-2]
-}
+acf(
+  random_walk,
+  main = "Correlogram of a Random Walk"
+)
 
-X_ma_ts = ts(X_ma)
-
-par(mfrow=c(1,2))
-plot(X_ma_ts, main="MA(2) Simulado")
-acf(X_ma_ts, main="ACF de MA(2)")
-par(mfrow=c(1,1))
+par(mfrow = c(1,1))
 ```
 
-Trecho do PDF:  
-> “ACF of MA(q) cuts off at lag q.”
+Observe a persistência das autocorrelações.
 
 ---
 
-# 9. Exercícios guiados
+# 8. Operador de Diferença
 
-## Exercício 1 — Verifique estacionariedade
+Partimos de:
+
+$$
+X_t=X_{t-1}+Z_t
+$$
+
+Logo:
+
+$$
+X_t-X_{t-1}=Z_t
+$$
+
+Definimos a primeira diferença:
+
+$$
+\nabla X_t
+=
+X_t-X_{t-1}
+$$
+
+Portanto:
+
+$$
+\nabla X_t=Z_t
+$$
+
+Ou seja, a primeira diferença do Random Walk recupera o processo puramente aleatório. Essa é exatamente a relação destacada nos slides. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 8.1 Diferenciação no R
 
 ```{r}
-plot(globtempl)
-acf(globtempl)
+differenced_random_walk =
+  diff(random_walk)
 ```
 
-## Exercício 2 — Diferencie uma série não estacionária
+---
+
+## 8.2 Plot e ACF
 
 ```{r}
-plot(diff(globtemp))
-acf(diff(globtemp))
+par(mfrow = c(2,1))
+
+plot(
+  differenced_random_walk,
+  main = "Differenced Random Walk",
+  xlab = "Time",
+  ylab = "Difference"
+)
+
+acf(
+  differenced_random_walk,
+  main = "ACF of Differenced Random Walk"
+)
+
+par(mfrow = c(1,1))
 ```
 
-## Exercício 3 — Simule um MA(1)
+Compare este comportamento com o Random Walk original.
+
+---
+
+# 9. Processos de Média Móvel
+
+## 9.1 Intuição
+
+O curso utiliza o preço de uma ação como motivação.
+
+Imagine que notícias ou anúncios produzam choques aleatórios:
+
+$$
+Z_t
+$$
+
+e que o efeito desses choques permaneça durante alguns períodos.
+
+O preço atual pode então ser uma combinação linear dos ruídos atuais e passados.
+
+---
+
+## 9.2 MA(2)
+
+Um processo de Média Móvel de ordem 2 pode ser escrito como:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1Z_{t-1}
++
+\theta_2Z_{t-2}
+$$
+
+Ele é chamado de:
+
+$$
+MA(2)
+$$
+
+porque incorpora ruídos até duas defasagens anteriores. 【1-f98e59】【2-0b64a0】
+
+---
+
+## 9.3 MA(q)
+
+Generalizando:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1Z_{t-1}
++
+\theta_2Z_{t-2}
++
+\cdots
++
+\theta_qZ_{t-q}
+$$
+
+Os slides assumem que os $Z_i$ são i.i.d. e seguem uma distribuição Normal com média $\mu$ e variância $\sigma^2$. 【1-f98e59】【2-0b64a0】
+
+---
+
+# 10. Simulando um MA(2)
+
+O modelo utilizado pelo curso é:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+com:
+
+$$
+Z_t\sim N(0,1)
+$$
+
+【1-f98e59】【2-0b64a0】
+
+A implementação abaixo segue o código utilizado na videoaula.
+
+---
+
+## 10.1 Gerando o ruído
+
+```{r}
+set.seed(123)
+
+# Generate noise
+noise = rnorm(10000)
+```
+
+---
+
+## 10.2 Criando o processo
+
+```{r}
+# Introduce a variable
+ma_2 = NULL
+
+# Loop for generating MA(2) process
+for(i in 3:10000){
+  ma_2[i] =
+    noise[i] +
+    0.7*noise[i-1] +
+    0.2*noise[i-2]
+}
+```
+
+---
+
+## 10.3 Ajustando os dados
+
+```{r}
+# Shift data to left by 2 units
+moving_average_process =
+  ma_2[3:10000]
+
+# Put time series structure on a vanilla data
+moving_average_process =
+  ts(moving_average_process)
+```
+
+---
+
+## 10.4 Plot e correlograma
+
+```{r}
+# Partition output graphics as a multi frame
+# of 2 rows and 1 column
+par(mfrow = c(2,1))
+
+# Plot the process
+plot(
+  moving_average_process,
+  main = "A moving average process of order 2",
+  ylab = " ",
+  col = "blue"
+)
+
+# Plot its ACF
+acf(
+  moving_average_process,
+  main = "Correlogram of a moving average process of order 2"
+)
+
+par(mfrow = c(1,1))
+```
+
+---
+
+# 11. Interpretando o MA(2)
+
+Visualmente o gráfico da série não revela imediatamente que estamos diante de um processo MA(2).
+
+A ACF, entretanto, apresenta uma característica importante.
+
+Para um processo:
+
+$$
+MA(q)
+$$
+
+a ACF teórica satisfaz:
+
+$$
+\rho_k = 0
+\quad\text{para}\quad
+k>q
+$$
+
+Portanto, dizemos que:
+
+$$
+\boxed{\text{A ACF de um MA(q) corta no lag }q}
+$$
+
+Essa propriedade é explicitamente destacada ao final dos slides. 【1-f98e59】【2-0b64a0】
+
+No nosso exemplo:
+
+$$
+q=2
+$$
+
+Assim, esperamos estrutura relevante até o lag 2 e autocorrelações amostrais próximas de zero depois disso.
+
+---
+
+# 12. Comparando Random Walk e MA(2)
+
+## Random Walk
+
+$$
+X_t=X_{t-1}+Z_t
+$$
+
+Características observadas:
+
+- não estacionário;
+- acumula choques;
+- apresenta forte persistência temporal;
+- diferenciação recupera o ruído.
+
+---
+
+## MA(2)
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+Características:
+
+- depende de um número finito de ruídos passados;
+- possui memória limitada;
+- sua ACF teórica corta após o lag 2.
+
+---
+
+# 13. Exercícios guiados
+
+## Exercício 1 — Time plots
+
+Compare:
+
+```{r}
+par(mfrow = c(2,2))
+
+plot(jj, main = "jj")
+plot(flu, main = "flu")
+plot(globtemp, main = "Global Temperature")
+plot(star, main = "Variable Star")
+
+par(mfrow = c(1,1))
+```
+
+Identifique visualmente:
+
+- tendência;
+- periodicidade;
+- mudanças de variabilidade.
+
+---
+
+## Exercício 2 — Temperatura terrestre
+
+```{r}
+plot(
+  globtempl,
+  main = "Global Land Temperature Deviations",
+  xlab = "Year",
+  ylab = "Temperature Deviation"
+)
+```
+
+A média parece constante ao longo do tempo?
+
+---
+
+## Exercício 3 — Diferenciando a temperatura
+
+```{r}
+dtemp = diff(globtemp)
+
+par(mfrow = c(2,1))
+
+plot(
+  dtemp,
+  main = "Differenced Global Temperature"
+)
+
+acf(
+  dtemp,
+  main = "ACF of Differenced Global Temperature"
+)
+
+par(mfrow = c(1,1))
+```
+
+Compare a série diferenciada com a série original.
+
+---
+
+## Exercício 4 — Processo puramente aleatório
+
+```{r}
+set.seed(456)
+
+x = ts(rnorm(500))
+
+par(mfrow = c(2,1))
+
+plot(
+  x,
+  main = "Purely Random Process"
+)
+
+acf(
+  x,
+  main = "ACF of a Purely Random Process"
+)
+
+par(mfrow = c(1,1))
+```
+
+As autocorrelações são persistentes?
+
+---
+
+## Exercício 5 — MA(1)
+
+Considere:
+
+$$
+X_t=Z_t+0.5Z_{t-1}
+$$
 
 ```{r}
 set.seed(99)
-Z = rnorm(300)
-X1 = Z + 0.5*c(0, Z[-300])
-acf(ts(X1))
+
+noise_ma1 = rnorm(1000)
+ma_1 = NULL
+
+for(i in 2:1000){
+  ma_1[i] =
+    noise_ma1[i] +
+    0.5*noise_ma1[i-1]
+}
+
+ma_1 = ts(ma_1[2:1000])
+
+par(mfrow = c(2,1))
+
+plot(
+  ma_1,
+  main = "MA(1) Process"
+)
+
+acf(
+  ma_1,
+  main = "Correlogram of an MA(1) Process"
+)
+
+par(mfrow = c(1,1))
 ```
+
+Observe em qual lag ocorre o corte da ACF.
 
 ---
 
-# 10. Notas para gravação da aula
+# 14. Resumo do Module 2
 
-- Explicar diferença entre autocovariância e autocorrelação.  
-- Mostrar como identificar estacionariedade visualmente.  
-- Demonstrar random walk e por que ele não é estacionário.  
-- Relacionar ACF com modelos MA.  
+Neste módulo estudamos inicialmente a série temporal como um conjunto de dados coletados ao longo do tempo.
 
+Depois passamos a interpretá-la como uma realização de um processo estocástico:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+Estudamos a autocovariância:
+
+$$
+\gamma_k
+=
+Cov(X_t,X_{t+k})
+$$
+
+e a autocorrelação:
+
+$$
+\rho_k
+=
+\frac{\gamma_k}{\gamma_0}
+$$
+
+Vimos também o Random Walk:
+
+$$
+X_t=X_{t-1}+Z_t
+$$
+
+e mostramos que:
+
+$$
+\nabla X_t=Z_t
+$$
+
+Finalmente introduzimos os processos de Média Móvel:
+
+$$
+X_t
+=
+Z_t+
+\theta_1Z_{t-1}
++\cdots+
+\theta_qZ_{t-q}
+$$
+
+com sua propriedade característica:
+
+$$
+\boxed{\text{ACF do MA(q) corta no lag }q}
+$$
+
+---
+
+# 15. Notas para gravação da aula
+
+- Começar mostrando que uma série temporal é um conjunto de observações ordenadas no tempo.
+- Explicar os exemplos `jj`, `flu`, temperatura global e `star`.
+- Usar os gráficos para desenvolver a intuição de estacionariedade.
+- Diferenciar série temporal observada de processo estocástico.
+- Construir autocovariância antes de introduzir autocorrelação.
+- Mostrar por que o correlograma começa em 1.
+- Demonstrar visualmente a forte persistência do Random Walk.
+- Aplicar `diff()` e comparar as duas ACFs.
+- Introduzir o MA(q) através da ideia de choques com efeito temporário.
+- Encerrar destacando o corte da ACF dos processos MA(q).
