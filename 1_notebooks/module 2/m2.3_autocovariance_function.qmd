@@ -181,22 +181,12 @@ Agora estamos prontos para definir a função de autocovariância.
 
 Considere duas observações do mesmo processo:
 
-$$
-X_s
-$$
-
-e
-
-$$
-X_t
-$$
+$X_s$ e $X_t$
 
 Definimos:
 
 $$
-\gamma(s,t)
-=
-Cov(X_s,X_t)
+\gamma(s,t)=Cov(X_s,X_t)
 $$
 
 ---

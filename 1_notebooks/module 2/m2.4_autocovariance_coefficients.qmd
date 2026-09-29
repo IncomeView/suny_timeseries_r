@@ -156,6 +156,11 @@ purely_random_process =
 ts(rnorm(100))
 ```
 
+onde:  
+
+* ts - time series  
+* rnorm - gera números aleatórios a partir de uma distribuição normal padrão.
+
 Vamos visualizar os primeiros valores.
 
 ```{r}
@@ -192,8 +197,8 @@ A rotina `acf()` permite calcular autocovariâncias diretamente.
 Utilizamos:
 
 ```{r}
-acf(purely_random_process,
-    type = "covariance")
+(acf(purely_random_process,
+    type = "covariance"))
 ```
 
 O gráfico mostra os coeficientes de autocovariância para diversas defasagens.
