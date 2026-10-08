@@ -171,8 +171,8 @@ A série parece ser composta apenas por ruído.
 A função de autocorrelação é obtida utilizando:
 
 ```{r}
-acf(purely_random_process,
-    main="Correlogram of a Purely Random Process")
+(acf(purely_random_process,
+    main="Correlogram of a Purely Random Process"))
 ```
 
 O gráfico produzido recebe o nome de:

@@ -185,6 +185,12 @@ e o processo continua sendo não estacionário.
 
 Vamos gerar uma série com 1000 observações.
 
+**onde**:  
+- $X_1 = 0$  
+- $Z_t \sim Normal(0,1)$  
+- $X_t = X_{t-1}+Z_t$ for $t=2,3,...,1000$  
+- Plot and ACF
+
 ```{r}
 x = NULL
 
