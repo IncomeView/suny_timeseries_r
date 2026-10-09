@@ -32,13 +32,7 @@ Trecho do curso:
 Considere o processo:
 
 $$
-X_t
-=
-Z_t
-+
-0.7Z_{t-1}
-+
-0.2Z_{t-2}
+X_t=Z_t+0.7Z_{t-1}+0.2Z_{t-2}
 $$
 
 onde:
@@ -90,13 +84,7 @@ ma_2 = NULL
 Implementamos diretamente:
 
 $$
-X_t
-=
-Z_t
-+
-0.7Z_{t-1}
-+
-0.2Z_{t-2}
+X_t=Z_t+0.7Z_{t-1}+0.2Z_{t-2}
 $$
 
 utilizando um loop.
