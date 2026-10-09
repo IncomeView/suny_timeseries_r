@@ -1,0 +1,1009 @@
+---
+title: "Module 3 — Duality Between MA and AR Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- A condição geral de invertibilidade para processos MA(q).
+- A condição geral de estacionariedade para processos AR(p).
+- O papel das raízes dos polinômios característicos.
+- O conceito de círculo unitário.
+- Como processos MA(q) podem ser escritos como AR($\infty$).
+- Como processos AR(p) podem ser escritos como MA($\infty$).
+- A dualidade fundamental entre modelos AR e MA.
+
+Trecho do curso:
+
+> "Under invertibility, MA(q) processes become AR(infinity). Under stationarity, AR(p) processes become MA(infinity)."
+
+---
+
+# 2. Motivação
+
+No notebook anterior vimos que:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+pode ser invertido para:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2X_{t-2}
+-\cdots
+$$
+
+---
+
+Ou seja:
+
+$$
+MA(1)
+\longrightarrow
+AR(\infty)
+$$
+
+---
+
+Surge então uma pergunta natural:
+
+> Será que isso vale apenas para MA(1) ou vale para qualquer MA(q)?
+
+A resposta é:
+
+> Vale para qualquer MA(q), desde que exista invertibilidade.
+
+---
+
+# 3. Relembrando a forma operacional de MA(q)
+
+Um processo MA(q) pode ser escrito como:
+
+$$
+X_t
+=
+\beta(B)Z_t
+$$
+
+onde:
+
+$$
+\beta(B)
+=
+\beta_0
++
+\beta_1B
++
+\cdots
++
+\beta_qB^q
+$$
+
+---
+
+Esse polinômio contém toda a estrutura do processo.
+
+---
+
+# 4. O que queremos obter?
+
+Queremos escrever:
+
+$$
+Z_t
+$$
+
+em função de:
+
+$$
+X_t
+\,,\,
+X_{t-1}
+\,,\,
+X_{t-2}
+\,,\ldots
+$$
+
+---
+
+Ou seja:
+
+$$
+Z_t
+=
+\beta(B)^{-1}
+X_t
+$$
+
+---
+
+Para isso precisamos garantir que:
+
+$$
+\beta(B)^{-1}
+$$
+
+exista.
+
+---
+
+# 5. Surge a condição de invertibilidade
+
+Nem todo operador polinomial possui uma expansão infinita convergente.
+
+Precisamos de uma condição matemática que nos diga quando a inversão é válida.
+
+---
+
+O resultado geral é:
+
+$$
+\boxed{
+\text{MA(q) é invertível}
+}
+$$
+
+se todas as raízes de:
+
+$$
+\beta(B)
+=
+0
+$$
+
+estiverem fora do círculo unitário.
+
+---
+
+# 6. O que é o círculo unitário?
+
+Considere o plano complexo.
+
+O círculo unitário é definido por:
+
+$$
+|z|=1
+$$
+
+---
+
+Ou seja:
+
+todos os pontos cuja distância à origem é igual a 1.
+
+---
+
+Visualmente:
+
+- dentro do círculo:
+
+$$
+|z|<1
+$$
+
+- sobre o círculo:
+
+$$
+|z|=1
+$$
+
+- fora do círculo:
+
+$$
+|z|>1
+$$
+
+---
+
+# 7. Regra geral de invertibilidade
+
+Para um processo:
+
+$$
+MA(q)
+$$
+
+escrevemos:
+
+$$
+\beta(B)
+=
+\beta_0
++
+\beta_1B
++
+\cdots
++
+\beta_qB^q
+$$
+
+---
+
+Calculamos as raízes:
+
+$$
+\beta(B)=0
+$$
+
+---
+
+Se todas satisfizerem:
+
+$$
+|B_i|>1
+$$
+
+então:
+
+$$
+\boxed{
+MA(q)
+\text{ é invertível}
+}
+$$
+
+---
+
+# 8. Exemplo: MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+---
+
+Temos:
+
+$$
+\beta(B)
+=
+1+\beta B
+$$
+
+---
+
+A raiz é dada por:
+
+$$
+1+\beta B=0
+$$
+
+---
+
+Logo:
+
+$$
+B
+=
+-\frac1\beta
+$$
+
+---
+
+# 9. Obtendo a condição clássica
+
+A invertibilidade exige:
+
+$$
+\left|
+-\frac1\beta
+\right|
+>
+1
+$$
+
+---
+
+Portanto:
+
+$$
+\frac1{|\beta|}
+>
+1
+$$
+
+---
+
+Ou:
+
+$$
+\boxed{
+|\beta|<1
+}
+$$
+
+---
+
+Exatamente a condição encontrada no notebook anterior.
+
+---
+
+# 10. Exemplo: MA(2)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\frac56 Z_{t-1}
++
+\frac16 Z_{t-2}
+$$
+
+---
+
+O polinômio é:
+
+$$
+\beta(B)
+=
+1
++
+\frac56 B
++
+\frac16 B^2
+$$
+
+---
+
+Precisamos resolver:
+
+$$
+1
++
+\frac56 B
++
+\frac16 B^2
+=
+0
+$$
+
+---
+
+# 11. As raízes do exemplo
+
+Resolvendo:
+
+$$
+B_1=2
+$$
+
+$$
+B_2=3
+$$
+
+---
+
+Observe que:
+
+$$
+|2|>1
+$$
+
+e
+
+$$
+|3|>1
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+MA(2)
+\text{ invertível}
+}
+$$
+
+---
+
+# 12. Consequência da invertibilidade
+
+Quando o processo é invertível:
+
+$$
+\beta(B)^{-1}
+$$
+
+pode ser expandido como série infinita.
+
+---
+
+Assim:
+
+$$
+Z_t
+=
+\pi_0X_t
++
+\pi_1X_{t-1}
++
+\pi_2X_{t-2}
++\cdots
+$$
+
+---
+
+Temos então:
+
+$$
+\boxed{
+MA(q)
+\longrightarrow
+AR(\infty)
+}
+$$
+
+---
+
+# 13. Relembrando os processos AR(p)
+
+Agora vamos analisar o outro lado da história.
+
+Um processo AR(p) é:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++\cdots+
+\phi_pX_{t-p}
++
+Z_t
+$$
+
+---
+
+Usando o operador backshift:
+
+$$
+\phi(B)X_t
+=
+Z_t
+$$
+
+---
+
+onde:
+
+$$
+\phi(B)
+=
+1
+-
+\phi_1B
+-\cdots-
+\phi_pB^p
+$$
+
+---
+
+# 14. A questão da estacionariedade
+
+Nem todo processo AR(p) é estacionário.
+
+Precisamos de uma condição matemática semelhante à invertibilidade.
+
+---
+
+O resultado é surpreendentemente parecido.
+
+---
+
+# 15. Condição geral de estacionariedade
+
+Um processo AR(p) é estacionário se todas as raízes de:
+
+$$
+\phi(B)=0
+$$
+
+estiverem fora do círculo unitário.
+
+---
+
+Ou seja:
+
+$$
+\boxed{
+|B_i|>1
+}
+$$
+
+para todas as raízes.
+
+---
+
+Observe como a condição é formalmente idêntica à condição de invertibilidade.
+
+---
+
+# 16. Exemplo: AR(1)
+
+Considere:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+Z_t
+$$
+
+---
+
+Temos:
+
+$$
+\phi(B)
+=
+1-\phi_1B
+$$
+
+---
+
+A raiz é:
+
+$$
+1-\phi_1B=0
+$$
+
+---
+
+Logo:
+
+$$
+B
+=
+\frac1{\phi_1}
+$$
+
+---
+
+# 17. Obtendo a condição clássica
+
+A estacionariedade exige:
+
+$$
+\left|
+\frac1{\phi_1}
+\right|
+>
+1
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+|\phi_1|<1
+}
+$$
+
+---
+
+Essa é a famosa condição de estacionariedade do AR(1).
+
+---
+
+# 18. Invertendo o operador AR
+
+Escrevemos:
+
+$$
+\phi(B)X_t
+=
+Z_t
+$$
+
+---
+
+Logo:
+
+$$
+X_t
+=
+\phi(B)^{-1}
+Z_t
+$$
+
+---
+
+Substituindo:
+
+$$
+\phi(B)
+=
+1-\phi_1B
+$$
+
+---
+
+Obtemos:
+
+$$
+X_t
+=
+\frac1{1-\phi_1B}
+Z_t
+$$
+
+---
+
+# 19. Utilizando a série geométrica
+
+Sabemos que:
+
+$$
+\frac1{1-r}
+=
+1+r+r^2+r^3+\cdots
+$$
+
+---
+
+Tomando:
+
+$$
+r=\phi_1B
+$$
+
+---
+
+Temos:
+
+$$
+\frac1{1-\phi_1B}
+=
+1
++
+\phi_1B
++
+\phi_1^2B^2
++\cdots
+$$
+
+---
+
+# 20. Obtendo a representação infinita
+
+Portanto:
+
+$$
+X_t
+=
+Z_t
++
+\phi_1Z_{t-1}
++
+\phi_1^2Z_{t-2}
++
+\cdots
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+AR(1)
+\longrightarrow
+MA(\infty)
+}
+$$
+
+---
+
+# 21. Verificando a variância
+
+A variância é:
+
+$$
+Var(X_t)
+=
+Var\left(
+\sum_{k=0}^{\infty}
+\phi_1^kZ_{t-k}
+\right)
+$$
+
+---
+
+Como os ruídos são independentes:
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
+\sum_{k=0}^{\infty}
+\phi_1^{2k}
+$$
+
+---
+
+Reconhecemos novamente uma série geométrica.
+
+---
+
+# 22. Quando essa variância existe?
+
+A série converge apenas se:
+
+$$
+|\phi_1|^2<1
+$$
+
+---
+
+Ou seja:
+
+$$
+\boxed{
+|\phi_1|<1
+}
+$$
+
+---
+
+A mesma condição obtida através das raízes do polinômio.
+
+---
+
+# 23. Surge a dualidade
+
+Chegamos ao resultado central da aula.
+
+---
+
+Sob invertibilidade:
+
+$$
+MA(q)
+\rightarrow
+AR(\infty)
+$$
+
+---
+
+Sob estacionariedade:
+
+$$
+AR(p)
+\rightarrow
+MA(\infty)
+$$
+
+---
+
+# 24. O significado da dualidade
+
+Apesar de parecerem modelos diferentes:
+
+$$
+MA(q)
+$$
+
+e
+
+$$
+AR(p)
+$$
+
+são profundamente relacionados.
+
+---
+
+Cada família pode ser representada pela outra através de uma expansão infinita.
+
+---
+
+Essa relação será utilizada continuamente em:
+
+- identificação;
+- previsão;
+- ARIMA;
+- teoria de filtros.
+
+---
+
+# 25. Comparando os processos
+
+## MA(q)
+
+Forma original:
+
+$$
+X_t
+=
+\beta(B)Z_t
+$$
+
+---
+
+Invertibilidade:
+
+$$
+\beta(B)^{-1}
+\text{ existe}
+$$
+
+---
+
+Resultado:
+
+$$
+MA(q)
+\rightarrow
+AR(\infty)
+$$
+
+---
+
+## AR(p)
+
+Forma original:
+
+$$
+\phi(B)X_t
+=
+Z_t
+$$
+
+---
+
+Estacionariedade:
+
+$$
+\phi(B)^{-1}
+\text{ existe}
+$$
+
+---
+
+Resultado:
+
+$$
+AR(p)
+\rightarrow
+MA(\infty)
+$$
+
+---
+
+# 26. O que aprendemos?
+
+Aprendemos:
+
+- a condição geral de invertibilidade para MA(q);
+- a condição geral de estacionariedade para AR(p);
+- o papel do círculo unitário;
+- a interpretação das raízes dos polinômios;
+- como MA(q) gera AR($\infty$);
+- como AR(p) gera MA($\infty$);
+- a dualidade fundamental entre as duas famílias de modelos.
+
+Trecho do curso:
+
+> "There is a duality between moving average processes and autoregressive processes."
+
+---
+
+# 27. Exercícios guiados
+
+## Exercício 1
+
+Considere:
+
+$$
+\beta(B)
+=
+1+0.4B
+$$
+
+Determine se o processo é invertível.
+
+---
+
+## Exercício 2
+
+Considere:
+
+$$
+\beta(B)
+=
+1+2B
+$$
+
+Determine se o processo é invertível.
+
+---
+
+## Exercício 3
+
+Considere:
+
+$$
+\phi(B)
+=
+1-0.7B
+$$
+
+Determine se o processo é estacionário.
+
+---
+
+## Exercício 4
+
+Mostre que:
+
+$$
+\frac1{1-0.5B}
+=
+1+0.5B+0.25B^2+\cdots
+$$
+
+---
+
+## Exercício 5
+
+Explique com suas palavras o significado da dualidade:
+
+$$
+MA(q)
+\leftrightarrow
+AR(\infty)
+$$
+
+e
+
+$$
+AR(p)
+\leftrightarrow
+MA(\infty)
+$$
+
+---
+
+# 28. Notas para gravação da aula
+
+- Revisar rapidamente a invertibilidade do MA(1).
+- Introduzir o círculo unitário com cuidado.
+- Mostrar a conexão entre raízes e convergência.
+- Derivar explicitamente a condição do AR(1).
+- Destacar que as condições de invertibilidade e estacionariedade possuem a mesma forma matemática.
+- Repetir diversas vezes a dualidade AR-MA.
+- Preparar o terreno para o notebook de Mean Square Convergence.

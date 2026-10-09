@@ -1,0 +1,987 @@
+---
+title: "Module 3 — Stationarity and the ACF of a Moving Average Process"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Demonstrar formalmente que processos MA(q) são estacionários.
+- Calcular a função de autocovariância de um processo MA(q).
+- Derivar a função de autocorrelação (ACF).
+- Entender por que a ACF de um MA(q) corta após a defasagem q.
+- Interpretar a dependência temporal criada por processos de média móvel.
+- Relacionar a ACF com a identificação de modelos.
+
+Trecho do curso:
+
+> "If the lag spacing is greater than the order of the process, there is no overlap in the underlying noise variables."
+
+---
+
+# 2. Revisando os processos MA(q)
+
+Começamos com uma sequência de ruídos brancos:
+
+$$
+Z_t
+\sim iid(0,\sigma_Z^2)
+$$
+
+e construímos um novo processo:
+
+$$
+X_t
+=
+\beta_0 Z_t
++
+\beta_1 Z_{t-1}
++
+\cdots
++
+\beta_q Z_{t-q}
+$$
+
+Esse modelo é chamado:
+
+$$
+MA(q)
+$$
+
+onde:
+
+$$
+q
+$$
+
+representa a quantidade máxima de defasagens utilizadas.
+
+---
+
+# 3. O que já sabemos sobre MA(q)?
+
+Na aula anterior mostramos que:
+
+$$
+E[X_t]
+=
+0
+$$
+
+e
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
+\sum_{i=0}^{q}
+\beta_i^2
+$$
+
+Portanto:
+
+- a média é constante;
+- a variância é constante.
+
+Falta apenas estudar a estrutura de dependência temporal.
+
+Para isso precisamos calcular:
+
+$$
+\gamma(k)
+$$
+
+a função de autocovariância.
+
+---
+
+# 4. Relembrando a definição de autocovariância
+
+Para duas variáveis aleatórias:
+
+$$
+X_t
+\quad
+\text{e}
+\quad
+X_{t+k}
+$$
+
+a autocovariância é:
+
+$$
+\gamma(k)
+=
+Cov(X_t,X_{t+k})
+$$
+
+---
+
+Em geral:
+
+$$
+Cov(X,Y)
+=
+E[XY]
+-
+E[X]E[Y]
+$$
+
+---
+
+Como já sabemos que:
+
+$$
+E[X_t]
+=
+0
+$$
+
+temos a simplificação:
+
+$$
+\gamma(k)
+=
+E[X_t X_{t+k}]
+$$
+
+Esse resultado tornará a derivação muito mais simples.
+
+---
+
+# 5. Expandindo os termos
+
+Escrevemos:
+
+$$
+X_t
+=
+\beta_0 Z_t
++
+\beta_1 Z_{t-1}
++
+\cdots
++
+\beta_q Z_{t-q}
+$$
+
+---
+
+E:
+
+$$
+X_{t+k}
+=
+\beta_0 Z_{t+k}
++
+\beta_1 Z_{t+k-1}
++
+\cdots
++
+\beta_q Z_{t+k-q}
+$$
+
+---
+
+Substituindo:
+
+$$
+\gamma(k)
+=
+E[X_tX_{t+k}]
+$$
+
+obtemos um produto de duas somas.
+
+---
+
+# 6. Surgem muitos termos
+
+Ao expandir:
+
+$$
+X_t X_{t+k}
+$$
+
+aparecem termos do tipo:
+
+$$
+\beta_i\beta_j
+E[Z_a Z_b]
+$$
+
+---
+
+Por exemplo:
+
+$$
+\beta_0\beta_0
+E[Z_t Z_{t+k}]
+$$
+
+$$
+\beta_0\beta_1
+E[Z_t Z_{t+k-1}]
+$$
+
+$$
+\beta_1\beta_0
+E[Z_{t-1}Z_{t+k}]
+$$
+
+e assim por diante.
+
+---
+
+A princípio parece uma expressão enorme.
+
+Mas a independência dos ruídos simplifica muito o problema.
+
+---
+
+# 7. A propriedade fundamental do ruído branco
+
+Como:
+
+$$
+Z_t
+$$
+
+são independentes,
+
+temos:
+
+$$
+E[Z_iZ_j]
+=
+0
+\quad
+(i\neq j)
+$$
+
+---
+
+E:
+
+$$
+E[Z_i^2]
+=
+\sigma_Z^2
+$$
+
+---
+
+Portanto:
+
+$$
+E[Z_iZ_j]
+=
+\begin{cases}
+0,& i\neq j\\
+\sigma_Z^2,& i=j
+\end{cases}
+$$
+
+---
+
+## Consequência importante
+
+Só sobrevivem os termos em que os índices dos ruídos coincidem.
+
+Todos os demais desaparecem.
+
+---
+
+# 8. Visualizando a sobreposição
+
+Considere:
+
+$$
+X_t
+=
+\beta_0 Z_t
++
+\beta_1 Z_{t-1}
++
+\beta_2 Z_{t-2}
+$$
+
+e
+
+$$
+X_{t+1}
+=
+\beta_0 Z_{t+1}
++
+\beta_1 Z_t
++
+\beta_2 Z_{t-1}
+$$
+
+---
+
+Observe que os dois processos compartilham:
+
+$$
+Z_t
+$$
+
+e
+
+$$
+Z_{t-1}
+$$
+
+---
+
+Esses termos geram autocovariância.
+
+Quanto maior a sobreposição dos ruídos subjacentes:
+
+maior tende a ser a dependência temporal.
+
+---
+
+# 9. Caso 1: quando k > q
+
+Suponha:
+
+$$
+k>q
+$$
+
+---
+
+Nesse caso:
+
+os dois conjuntos de ruídos não possuem nenhum elemento em comum.
+
+Exemplo:
+
+$$
+MA(2)
+$$
+
+e
+
+$$
+k=5
+$$
+
+---
+
+Os ruídos que geram:
+
+$$
+X_t
+$$
+
+e
+
+$$
+X_{t+5}
+$$
+
+são completamente diferentes.
+
+---
+
+Logo:
+
+$$
+\gamma(k)
+=
+0
+$$
+
+---
+
+## Resultado
+
+Para:
+
+$$
+k>q
+$$
+
+temos:
+
+$$
+\boxed{
+\gamma(k)=0
+}
+$$
+
+---
+
+Esse é um dos resultados mais importantes dos processos MA.
+
+---
+
+# 10. Caso 2: quando k ≤ q
+
+Agora existe sobreposição.
+
+Precisamos somar apenas os termos que compartilham o mesmo ruído.
+
+---
+
+Os pares válidos são:
+
+$$
+\beta_0\beta_k
+$$
+
+$$
+\beta_1\beta_{k+1}
+$$
+
+$$
+\beta_2\beta_{k+2}
+$$
+
+e assim por diante.
+
+---
+
+Até:
+
+$$
+\beta_{q-k}\beta_q
+$$
+
+---
+
+Como cada contribuição gera:
+
+$$
+\sigma_Z^2
+$$
+
+obtemos:
+
+$$
+\gamma(k)
+=
+\sigma_Z^2
+\sum_{i=0}^{q-k}
+\beta_i\beta_{i+k}
+$$
+
+---
+
+# 11. Fórmula geral da autocovariância
+
+Reunindo os dois casos:
+
+$$
+\boxed{
+\gamma(k)
+=
+\begin{cases}
+0,
+&
+k>q
+\\
+\sigma_Z^2
+\sum_{i=0}^{q-k}
+\beta_i\beta_{i+k},
+&
+k\le q
+\end{cases}
+}
+$$
+
+---
+
+Observe algo importante.
+
+A expressão não contém:
+
+$$
+t
+$$
+
+---
+
+Ela depende apenas de:
+
+$$
+k
+$$
+
+a distância entre as observações.
+
+---
+
+# 12. Demostrando a estacionariedade
+
+Lembre que um processo fracamente estacionário exige:
+
+- média constante;
+- variância constante;
+- autocovariância dependente apenas da defasagem.
+
+---
+
+Já mostramos:
+
+$$
+E[X_t]
+=
+0
+$$
+
+---
+
+Também mostramos:
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
+\sum_{i=0}^{q}
+\beta_i^2
+$$
+
+---
+
+E acabamos de provar:
+
+$$
+\gamma(k)
+=
+\gamma(t,t+k)
+$$
+
+depende apenas de:
+
+$$
+k
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+MA(q)
+\text{ é fracamente estacionário}
+}
+$$
+
+---
+
+# 13. Obtendo a ACF
+
+A definição de autocorrelação é:
+
+$$
+\rho(k)
+=
+\frac{\gamma(k)}
+{\gamma(0)}
+$$
+
+---
+
+Primeiro calculamos:
+
+$$
+\gamma(0)
+$$
+
+---
+
+Da fórmula geral:
+
+$$
+\gamma(0)
+=
+\sigma_Z^2
+\sum_{i=0}^{q}
+\beta_i^2
+$$
+
+---
+
+Substituindo na definição:
+
+$$
+\rho(k)
+=
+\frac{
+\sigma_Z^2
+\sum_{i=0}^{q-k}
+\beta_i\beta_{i+k}
+}
+{
+\sigma_Z^2
+\sum_{i=0}^{q}
+\beta_i^2
+}
+$$
+
+---
+
+Cancelando:
+
+$$
+\sigma_Z^2
+$$
+
+obtemos:
+
+$$
+\boxed{
+\rho(k)
+=
+\frac{
+\sum_{i=0}^{q-k}
+\beta_i\beta_{i+k}
+}
+{
+\sum_{i=0}^{q}
+\beta_i^2
+}
+}
+$$
+
+---
+
+# 14. A propriedade de corte da ACF
+
+Lembre:
+
+$$
+\gamma(k)=0
+\quad
+(k>q)
+$$
+
+---
+
+Portanto:
+
+$$
+\rho(k)=0
+\quad
+(k>q)
+$$
+
+---
+
+## Resultado principal
+
+$$
+\boxed{
+\rho(k)=0
+\qquad
+k>q
+}
+$$
+
+---
+
+A ACF de um processo MA(q) corta exatamente após a defasagem q.
+
+---
+
+# 15. Exemplo: MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.6 Z_{t-1}
+$$
+
+---
+
+Temos:
+
+$$
+q=1
+$$
+
+---
+
+Logo:
+
+$$
+\rho(2)=0
+$$
+
+$$
+\rho(3)=0
+$$
+
+$$
+\rho(4)=0
+$$
+
+e assim sucessivamente.
+
+---
+
+Apenas:
+
+$$
+\rho(1)
+$$
+
+é diferente de zero.
+
+---
+
+# 16. Exemplo: MA(2)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+---
+
+Nesse caso:
+
+$$
+q=2
+$$
+
+---
+
+Temos:
+
+$$
+\rho(1)\neq 0
+$$
+
+$$
+\rho(2)\neq 0
+$$
+
+---
+
+Mas:
+
+$$
+\rho(k)=0
+\quad
+k>2
+$$
+
+---
+
+O correlograma corta após lag 2.
+
+---
+
+# 17. Comparação com AR(1)
+
+Para um processo MA(q):
+
+$$
+\rho(k)
+=
+0
+\quad
+(k>q)
+$$
+
+---
+
+Para um processo AR(1):
+
+(veremos mais adiante)
+
+$$
+\rho(k)
+=
+\phi^k
+$$
+
+---
+
+Nesse caso a ACF decai gradualmente.
+
+Não há corte.
+
+---
+
+## Regra prática
+
+Em identificação de modelos:
+
+- ACF que corta → candidato MA(q);
+- ACF que decai → candidato AR(p).
+
+---
+
+# 18. Interpretação intuitiva
+
+Por que ocorre o corte?
+
+Porque:
+
+$$
+X_t
+$$
+
+depende apenas de um número finito de ruídos passados.
+
+---
+
+Após determinada distância:
+
+não existe mais nenhum ruído compartilhado.
+
+---
+
+Sem ruído compartilhado:
+
+não existe covariância.
+
+---
+
+Sem covariância:
+
+$$
+\rho(k)=0
+$$
+
+---
+
+Essa é a essência da propriedade de corte.
+
+---
+
+# 19. O que aprendemos?
+
+Aprendemos que:
+
+- processos MA(q) possuem média constante;
+- possuem variância constante;
+- possuem autocovariância dependente apenas da defasagem;
+- portanto são fracamente estacionários;
+- derivamos a fórmula geral da autocovariância;
+- derivamos a fórmula geral da ACF;
+- mostramos que a ACF corta após lag q.
+
+Trecho do curso:
+
+> "The autocovariance function has no t dependence, so we conclude that the MA(q) process is weakly stationary."
+
+---
+
+# 20. Exercícios guiados
+
+## Exercício 1 — Identificação do corte
+
+Considere um processo:
+
+$$
+MA(3)
+$$
+
+Após qual lag a ACF deve cortar?
+
+---
+
+## Exercício 2 — MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.4Z_{t-1}
+$$
+
+Quais valores de:
+
+$$
+\rho(k)
+$$
+
+devem ser exatamente zero?
+
+---
+
+## Exercício 3 — MA(2)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.8Z_{t-1}
++
+0.5Z_{t-2}
+$$
+
+Determine:
+
+$$
+q
+$$
+
+e indique até qual lag a ACF pode apresentar correlação.
+
+---
+
+## Exercício 4 — Comparação
+
+Explique a diferença entre:
+
+- memória finita;
+- memória infinita.
+
+Relacionando MA(q) e AR(p).
+
+---
+
+## Exercício 5 — Correlograma
+
+Uma série apresenta:
+
+- autocorrelação significativa até lag 4;
+- corte abrupto após lag 4.
+
+Qual modelo você consideraria primeiro?
+
+---
+
+# 21. Notas para gravação da aula
+
+- Explicar cuidadosamente a ideia de sobreposição dos ruídos.
+- Mostrar por que apenas os índices iguais sobrevivem.
+- Reforçar a independência dos Z_t.
+- Fazer a conexão entre autocovariância e autocorrelação.
+- Destacar várias vezes a propriedade de corte da ACF.
+- Relacionar o resultado ao processo de identificação de modelos.
+- Preparar o terreno para os futuros modelos autoregressivos.

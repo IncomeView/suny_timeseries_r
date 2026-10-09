@@ -1,0 +1,975 @@
+---
+title: "Module 3 — Autoregressive Processes: Definition and Simulation"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que é um processo autoregressivo.
+- Como diferenciar modelos AR e MA.
+- A relação entre Random Walk e AR(1).
+- Como simular processos AR(1).
+- Como simular processos AR(2).
+- Como interpretar séries temporais geradas por modelos AR.
+- Como interpretar a ACF de processos autoregressivos.
+- Como o parâmetro φ influencia a dependência temporal.
+
+Trecho do curso:
+
+> "An autoregressive process uses the current innovation together with the history of the system."
+
+---
+
+# 2. Motivação
+
+Nos modelos MA(q) estudados anteriormente, construíamos uma série temporal a partir de ruídos passados.
+
+Por exemplo:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+---
+
+Os modelos autoregressivos seguem uma filosofia diferente.
+
+Agora utilizamos:
+
+- o choque atual;
+- os estados anteriores do próprio processo.
+
+---
+
+Em vez de depender do histórico do ruído:
+
+$$
+Z_t
+$$
+
+o modelo passa a depender do histórico de:
+
+$$
+X_t
+$$
+
+---
+
+# 3. O que é um processo autoregressivo?
+
+Um processo autoregressivo é um processo no qual:
+
+> o valor atual depende dos valores passados da própria série.
+
+---
+
+Matematicamente:
+
+$$
+X_t
+=
+Z_t
++
+\text{Histórico}
+$$
+
+---
+
+A palavra "autoregressivo" vem justamente dessa ideia:
+
+o processo é explicado por seus próprios valores passados.
+
+---
+
+# 4. Definindo o AR(p)
+
+Um processo autoregressivo de ordem p é definido por:
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
++
+\cdots
++
+\phi_pX_{t-p}
+$$
+
+---
+
+onde:
+
+$$
+Z_t
+\sim iid(0,\sigma^2)
+$$
+
+representa o ruído branco.
+
+---
+
+e:
+
+$$
+\phi_1,\phi_2,\ldots,\phi_p
+$$
+
+são os coeficientes autoregressivos.
+
+---
+
+# 5. Significado de p
+
+O parâmetro:
+
+$$
+p
+$$
+
+indica quantas observações passadas utilizamos.
+
+---
+
+Por exemplo:
+
+## AR(1)
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
+$$
+
+Utiliza apenas uma defasagem.
+
+---
+
+## AR(2)
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
+$$
+
+Utiliza duas defasagens.
+
+---
+
+# 6. Comparando AR e MA
+
+## Processo MA(q)
+
+$$
+X_t
+=
+\beta_0Z_t
++\cdots+
+\beta_qZ_{t-q}
+$$
+
+---
+
+Construído usando:
+
+- ruído atual;
+- ruídos passados.
+
+---
+
+## Processo AR(p)
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
++\cdots+
+\phi_pX_{t-p}
+$$
+
+---
+
+Construído usando:
+
+- ruído atual;
+- estados passados da própria série.
+
+---
+
+# 7. O Random Walk como AR(1)
+
+Considere:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+---
+
+Podemos reescrever:
+
+$$
+X_t
+=
+Z_t
++
+1\cdot X_{t-1}
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+Random\ Walk
+=
+AR(1)
+\quad
+com
+\quad
+\phi=1
+}
+$$
+
+---
+
+Esse fato é extremamente importante.
+
+---
+
+# 8. Um cuidado importante
+
+Nem todo processo autoregressivo é estacionário.
+
+Diferentemente dos processos MA(q):
+
+$$
+MA(q)
+$$
+
+são sempre estacionários.
+
+---
+
+Mas:
+
+$$
+AR(p)
+$$
+
+podem ou não ser estacionários.
+
+---
+
+Veremos condições formais mais adiante.
+
+---
+
+# 9. Simulando um AR(1)
+
+Vamos começar com:
+
+$$
+\phi=0.4
+$$
+
+---
+
+Código apresentado na aula:
+
+```{r}
+set.seed(2016)
+
+N = 1000
+
+phi = .4
+
+Z = rnorm(N,0,1)
+
+X = NULL
+
+X[1] = Z[1]
+
+for(t in 2:N){
+
+  X[t] =
+    Z[t] +
+    phi*X[t-1]
+
+}
+```
+
+---
+
+# 10. O que o código faz?
+
+Primeiro:
+
+```{r}
+Z = rnorm(N,0,1)
+```
+
+gera ruído branco gaussiano.
+
+---
+
+Depois definimos:
+
+```{r}
+X[1] = Z[1]
+```
+
+como condição inicial.
+
+---
+
+Finalmente:
+
+```{r}
+X[t] =
+  Z[t] +
+  phi*X[t-1]
+```
+
+implementa a equação:
+
+$$
+X_t
+=
+Z_t
++
+0.4X_{t-1}
+$$
+
+---
+
+# 11. Transformando em série temporal
+
+```{r}
+X.ts = ts(X)
+```
+
+---
+
+Isso adiciona a estrutura temporal utilizada pelas funções de séries temporais do R.
+
+---
+
+# 12. Visualizando a série e a ACF
+
+```{r}
+par(mfrow=c(2,1))
+
+plot(
+  X.ts,
+  main="AR(1) Time Series on White Noise, phi=.4"
+)
+
+acf(
+  X.ts,
+  main="AR(1) Time Series on White Noise, phi=.4"
+)
+```
+
+---
+
+# 13. Interpretando o resultado
+
+Com:
+
+$$
+\phi=0.4
+$$
+
+observamos:
+
+- dependência entre observações vizinhas;
+- memória curta;
+- série oscilando em torno da média;
+- ACF decaindo gradualmente.
+
+---
+
+A série não parece puro ruído.
+
+Existe persistência temporal.
+
+---
+
+# 14. O significado de φ
+
+O parâmetro:
+
+$$
+\phi
+$$
+
+controla o quanto o passado influencia o presente.
+
+---
+
+Se:
+
+$$
+\phi=0
+$$
+
+temos:
+
+$$
+X_t=Z_t
+$$
+
+ou seja:
+
+ruído branco.
+
+---
+
+Não existe memória.
+
+---
+
+# 15. Quando φ aumenta
+
+Considere:
+
+$$
+\phi=0.8
+$$
+
+---
+
+A contribuição dos estados passados torna-se maior.
+
+---
+
+Consequências:
+
+- memória mais longa;
+- maior persistência;
+- ACF decai mais lentamente.
+
+---
+
+O histórico passa a ter influência mais forte.
+
+---
+
+# 16. O caso φ=1
+
+Quando:
+
+$$
+\phi=1
+$$
+
+temos:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+---
+
+Ou seja:
+
+Random Walk.
+
+---
+
+Sabemos que:
+
+- não é estacionário;
+- possui variância crescente;
+- apresenta forte dependência temporal.
+
+---
+
+# 17. ACF do Random Walk
+
+A ACF apresenta comportamento muito diferente dos processos MA.
+
+---
+
+Nos processos MA:
+
+$$
+\rho(k)
+=
+0
+\qquad
+k>q
+$$
+
+---
+
+No Random Walk:
+
+as correlações permanecem elevadas por longos períodos.
+
+---
+
+A memória é praticamente permanente.
+
+---
+
+# 18. Introduzindo o AR(2)
+
+Agora utilizamos:
+
+$$
+X_t
+=
+Z_t
++
+0.7X_{t-1}
++
+0.2X_{t-2}
+$$
+
+---
+
+Esse modelo utiliza as duas observações anteriores.
+
+---
+
+# 19. Simulação utilizando arima.sim()
+
+A aula utiliza:
+
+```{r}
+set.seed(2017)
+
+X.ts =
+  arima.sim(
+    list(ar=c(.7,.2)),
+    n=1000
+  )
+```
+
+---
+
+O vetor:
+
+```{r}
+c(.7,.2)
+```
+
+contém:
+
+$$
+\phi_1
+=
+0.7
+$$
+
+e
+
+$$
+\phi_2
+=
+0.2
+$$
+
+---
+
+# 20. Produzindo os gráficos
+
+```{r}
+par(mfrow=c(2,1))
+
+plot(
+  X.ts,
+  main="AR(2) Time Series, phi1=.7, phi2=.2"
+)
+
+acf(
+  X.ts,
+  main="Autocorrelation of AR(2) Time Series"
+)
+```
+
+---
+
+# 21. Interpretando o AR(2)
+
+Comparado ao AR(1):
+
+- apresenta memória mais longa;
+- correlações persistem por mais tempo;
+- a ACF decai mais lentamente.
+
+---
+
+Os dois coeficientes contribuem para a dinâmica do processo.
+
+---
+
+# 22. Condições práticas de estacionariedade
+
+A aula fornece algumas condições úteis para permanecer em uma região estacionária.
+
+Para um AR(2):
+
+$$
+-1
+<
+\phi_2
+<
+1
+$$
+
+---
+
+e também:
+
+$$
+\phi_2
+<
+1+\phi_1
+$$
+
+---
+
+e:
+
+$$
+\phi_2
+<
+1-\phi_1
+$$
+
+---
+
+Mais adiante veremos uma condição geral utilizando raízes do polinômio característico.
+
+---
+
+# 23. Introduzindo correlações negativas
+
+Considere:
+
+$$
+\phi_1=0.5
+$$
+
+$$
+\phi_2=-0.4
+$$
+
+---
+
+Agora o segundo coeficiente torna-se negativo.
+
+---
+
+Isso altera significativamente o comportamento da série.
+
+---
+
+# 24. Simulação do exemplo
+
+```{r}
+phi1 = .5
+
+phi2 = -.4
+
+X.ts =
+  arima.sim(
+    list(
+      ar=c(phi1,phi2)
+    ),
+    n=1000
+  )
+```
+
+---
+
+# 25. Personalizando o gráfico
+
+A aula utiliza:
+
+```{r}
+plot(
+  X.ts,
+  main=paste(
+    "AR(2) Time Series, phi1=",
+    phi1,
+    "phi2=",
+    phi2
+  )
+)
+```
+
+---
+
+A função:
+
+```{r}
+paste()
+```
+
+permite inserir parâmetros diretamente no título do gráfico.
+
+---
+
+Esse é um recurso extremamente útil para experimentação.
+
+---
+
+# 26. O que acontece com a ACF?
+
+Quando:
+
+$$
+\phi_2<0
+$$
+
+surgem correlações negativas.
+
+---
+
+A ACF passa a apresentar:
+
+- partes positivas;
+- partes negativas;
+- comportamento oscilatório.
+
+---
+
+Isso é algo que não observávamos em processos MA simples.
+
+---
+
+# 27. Construindo intuição
+
+Uma das mensagens centrais da aula é:
+
+> Execute muitas simulações.
+
+---
+
+Alterando:
+
+$$
+\phi_1
+$$
+
+e
+
+$$
+\phi_2
+$$
+
+é possível desenvolver intuição sobre:
+
+- estacionariedade;
+- persistência;
+- memória temporal;
+- comportamento da ACF.
+
+---
+
+# 28. Comparação entre os modelos
+
+## White Noise
+
+$$
+X_t
+=
+Z_t
+$$
+
+Sem memória.
+
+---
+
+## AR(1)
+
+$$
+X_t
+=
+Z_t
++
+\phi X_{t-1}
+$$
+
+Memória simples.
+
+---
+
+## AR(2)
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
+$$
+
+Memória mais rica.
+
+---
+
+## Random Walk
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+Memória extremamente persistente.
+
+---
+
+# 29. O que aprendemos?
+
+Aprendemos:
+
+- a definição formal de AR(p);
+- a diferença entre modelos AR e MA;
+- a relação entre AR(1) e Random Walk;
+- como simular AR(1);
+- como simular AR(2);
+- como interpretar a série temporal gerada;
+- como interpretar qualitativamente a ACF;
+- como os coeficientes influenciam persistência e correlação.
+
+Trecho do curso:
+
+> "The current state depends on a random innovation together with previous states of the system."
+
+---
+
+# 30. Exercícios guiados
+
+## Exercício 1
+
+Simule:
+
+$$
+X_t
+=
+Z_t
++
+0.2X_{t-1}
+$$
+
+Observe a série e a ACF.
+
+---
+
+## Exercício 2
+
+Repita usando:
+
+$$
+\phi=0.9
+$$
+
+Compare os resultados.
+
+---
+
+## Exercício 3
+
+Mostre que:
+
+$$
+\phi=1
+$$
+
+produz um Random Walk.
+
+---
+
+## Exercício 4
+
+Simule:
+
+$$
+AR(2)
+$$
+
+com:
+
+$$
+\phi_1=0.6
+$$
+
+$$
+\phi_2=0.3
+$$
+
+---
+
+## Exercício 5
+
+Simule:
+
+$$
+\phi_1=0.7
+$$
+
+$$
+\phi_2=-0.5
+$$
+
+Descreva as mudanças observadas na ACF.
+
+---
+
+# 31. Notas para gravação da aula
+
+- Reforçar a diferença entre AR e MA.
+- Mostrar claramente a relação entre AR(1) e Random Walk.
+- Explicar passo a passo a simulação manual.
+- Utilizar vários valores de φ.
+- Destacar a interpretação da ACF.
+- Mostrar o efeito de coeficientes negativos.
+- Incentivar fortemente a realização de simulações próprias.
+- Preparar o terreno para o notebook sobre operador backshift e ACF dos processos AR.

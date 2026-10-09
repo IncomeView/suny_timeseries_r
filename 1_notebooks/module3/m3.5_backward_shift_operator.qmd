@@ -1,0 +1,1005 @@
+---
+title: "Module 3 — Backward Shift Operator"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que é o operador de deslocamento para trás.
+- Como representar defasagens utilizando um operador.
+- Como escrever processos MA(q) usando o operador B.
+- Como escrever processos AR(p) usando o operador B.
+- Como representar um Random Walk de forma compacta.
+- Como transformar modelos de séries temporais em expressões algébricas mais simples.
+- Por que o operador backshift é tão importante na teoria ARIMA.
+
+Trecho do curso:
+
+> "The backward shift operator allows us to write MA(q) and AR(p) processes in a compact and elegant form."
+
+---
+
+# 2. Motivação
+
+Até agora escrevemos modelos como:
+
+$$
+X_t
+=
+0.7X_{t-1}
++
+0.2X_{t-2}
++
+Z_t
+$$
+
+ou
+
+$$
+X_t
+=
+Z_t
++
+0.6Z_{t-1}
++
+0.3Z_{t-2}
+$$
+
+À medida que os modelos crescem, essa notação fica cada vez mais extensa.
+
+Gostaríamos de encontrar uma forma mais compacta de representar defasagens.
+
+Essa é a função do operador de deslocamento para trás.
+
+---
+
+# 3. Definição do operador Backward Shift
+
+Definimos o operador:
+
+$$
+B
+$$
+
+como o operador que desloca uma observação um período para trás.
+
+Formalmente:
+
+$$
+BX_t
+=
+X_{t-1}
+$$
+
+---
+
+## Interpretação
+
+Ao aplicar o operador:
+
+$$
+B
+$$
+
+em
+
+$$
+X_t
+$$
+
+voltamos uma posição no tempo.
+
+Assim:
+
+$$
+X_t
+\rightarrow
+X_{t-1}
+$$
+
+---
+
+# 4. Aplicação repetida do operador
+
+Podemos aplicar o operador várias vezes.
+
+---
+
+## Duas aplicações
+
+$$
+B^2X_t
+=
+BBX_t
+$$
+
+---
+
+Como:
+
+$$
+BX_t=X_{t-1}
+$$
+
+temos:
+
+$$
+B^2X_t
+=
+B(X_{t-1})
+$$
+
+---
+
+Portanto:
+
+$$
+B^2X_t
+=
+X_{t-2}
+$$
+
+---
+
+# 5. Caso geral
+
+Repetindo o processo:
+
+$$
+B^kX_t
+=
+X_{t-k}
+$$
+
+---
+
+## Exemplos
+
+$$
+B^3X_t
+=
+X_{t-3}
+$$
+
+---
+
+$$
+B^5X_t
+=
+X_{t-5}
+$$
+
+---
+
+$$
+B^{12}X_t
+=
+X_{t-12}
+$$
+
+---
+
+A potência do operador indica exatamente quantos períodos voltamos no tempo.
+
+---
+
+# 6. Por que isso é útil?
+
+Considere um processo AR(5):
+
+$$
+X_t
+=
+0.8X_{t-1}
++
+0.4X_{t-2}
+-
+0.3X_{t-3}
++
+0.1X_{t-4}
++
+0.05X_{t-5}
++
+Z_t
+$$
+
+---
+
+Sem o operador:
+
+precisamos escrever todas as defasagens individualmente.
+
+Com o operador:
+
+podemos representar tudo utilizando potências de:
+
+$$
+B
+$$
+
+---
+
+A notação torna-se muito mais simples.
+
+---
+
+# 7. Exemplo 1 — Random Walk
+
+Considere o passeio aleatório:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+---
+
+Usando:
+
+$$
+X_{t-1}
+=
+BX_t
+$$
+
+obtemos:
+
+$$
+X_t
+=
+BX_t
++
+Z_t
+$$
+
+---
+
+Levando os termos de estado para a esquerda:
+
+$$
+X_t
+-
+BX_t
+=
+Z_t
+$$
+
+---
+
+Colocando:
+
+$$
+X_t
+$$
+
+em evidência:
+
+$$
+(1-B)X_t
+=
+Z_t
+$$
+
+---
+
+# 8. Primeiro polinômio em B
+
+A expressão:
+
+$$
+1-B
+$$
+
+é chamada de operador polinomial.
+
+Frequentemente escrevemos:
+
+$$
+\phi(B)
+=
+1-B
+$$
+
+---
+
+Assim:
+
+$$
+\phi(B)X_t
+=
+Z_t
+$$
+
+---
+
+Esse formato será utilizado constantemente em ARIMA.
+
+---
+
+# 9. Exemplo 2 — Processo MA(2)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.2Z_{t-1}
++
+0.04Z_{t-2}
+$$
+
+---
+
+Substituímos:
+
+$$
+Z_{t-1}
+=
+BZ_t
+$$
+
+---
+
+e
+
+$$
+Z_{t-2}
+=
+B^2Z_t
+$$
+
+---
+
+Obtendo:
+
+$$
+X_t
+=
+Z_t
++
+0.2BZ_t
++
+0.04B^2Z_t
+$$
+
+---
+
+# 10. Colocando Zt em evidência
+
+Fatorando:
+
+$$
+Z_t
+$$
+
+obtemos:
+
+$$
+X_t
+=
+(1
++
+0.2B
++
+0.04B^2)
+Z_t
+$$
+
+---
+
+Definimos:
+
+$$
+\beta(B)
+=
+1
++
+0.2B
++
+0.04B^2
+$$
+
+---
+
+Portanto:
+
+$$
+X_t
+=
+\beta(B)Z_t
+$$
+
+---
+
+# 11. Interpretação
+
+O operador:
+
+$$
+\beta(B)
+$$
+
+descreve completamente a estrutura MA.
+
+Em vez de trabalhar com várias defasagens individuais:
+
+$$
+Z_t,Z_{t-1},Z_{t-2}
+$$
+
+trabalhamos apenas com:
+
+$$
+\beta(B)
+$$
+
+---
+
+# 12. Processo MA(q) geral
+
+Considere:
+
+$$
+X_t
+=
+\mu
++
+\beta_0Z_t
++
+\beta_1Z_{t-1}
++
+\cdots
++
+\beta_qZ_{t-q}
+$$
+
+---
+
+Substituímos:
+
+$$
+Z_{t-j}
+=
+B^jZ_t
+$$
+
+---
+
+Obtendo:
+
+$$
+X_t
+=
+\mu
++
+\beta_0Z_t
++
+\beta_1BZ_t
++
+\cdots
++
+\beta_qB^qZ_t
+$$
+
+---
+
+# 13. Forma compacta do MA(q)
+
+Fatorando:
+
+$$
+Z_t
+$$
+
+temos:
+
+$$
+X_t-\mu
+=
+(
+\beta_0
++
+\beta_1B
++
+\cdots
++
+\beta_qB^q
+)
+Z_t
+$$
+
+---
+
+Definimos:
+
+$$
+\boxed{
+\beta(B)
+=
+\beta_0
++
+\beta_1B
++
+\cdots
++
+\beta_qB^q
+}
+$$
+
+---
+
+Então:
+
+$$
+\boxed{
+X_t-\mu
+=
+\beta(B)Z_t
+}
+$$
+
+---
+
+Essa é a representação padrão de um processo MA(q).
+
+---
+
+# 14. Exemplo 3 — Processo AR(2)
+
+Considere:
+
+$$
+X_t
+=
+0.2X_{t-1}
++
+0.3X_{t-2}
++
+Z_t
+$$
+
+---
+
+Substituindo:
+
+$$
+X_{t-1}
+=
+BX_t
+$$
+
+---
+
+e
+
+$$
+X_{t-2}
+=
+B^2X_t
+$$
+
+---
+
+obtemos:
+
+$$
+X_t
+=
+0.2BX_t
++
+0.3B^2X_t
++
+Z_t
+$$
+
+---
+
+# 15. Organizando os termos
+
+Passamos para a esquerda:
+
+$$
+X_t
+-
+0.2BX_t
+-
+0.3B^2X_t
+=
+Z_t
+$$
+
+---
+
+Colocando:
+
+$$
+X_t
+$$
+
+em evidência:
+
+$$
+(1
+-
+0.2B
+-
+0.3B^2)
+X_t
+=
+Z_t
+$$
+
+---
+
+# 16. Operador AR
+
+Definimos:
+
+$$
+\phi(B)
+=
+1
+-
+0.2B
+-
+0.3B^2
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\phi(B)X_t
+=
+Z_t
+}
+$$
+
+---
+
+Essa é a forma operacional de um AR(2).
+
+---
+
+# 17. Processo AR(p) geral
+
+Partimos de:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
++
+\cdots
++
+\phi_pX_{t-p}
++
+Z_t
+$$
+
+---
+
+Substituindo:
+
+$$
+X_{t-j}
+=
+B^jX_t
+$$
+
+---
+
+Obtemos:
+
+$$
+X_t
+-
+\phi_1BX_t
+-
+\phi_2B^2X_t
+-
+\cdots
+-
+\phi_pB^pX_t
+=
+Z_t
+$$
+
+---
+
+# 18. Forma compacta do AR(p)
+
+Definimos:
+
+$$
+\boxed{
+\phi(B)
+=
+1
+-
+\phi_1B
+-
+\phi_2B^2
+-
+\cdots
+-
+\phi_pB^p
+}
+$$
+
+---
+
+Então:
+
+$$
+\boxed{
+\phi(B)X_t
+=
+Z_t
+}
+$$
+
+---
+
+Essa é a forma padrão dos processos AR.
+
+---
+
+# 19. Comparando MA(q) e AR(p)
+
+## Processo MA(q)
+
+$$
+X_t-\mu
+=
+\beta(B)Z_t
+$$
+
+---
+
+onde:
+
+$$
+\beta(B)
+=
+\beta_0
++
+\beta_1B
++
+\cdots
++
+\beta_qB^q
+$$
+
+---
+
+## Processo AR(p)
+
+$$
+\phi(B)X_t
+=
+Z_t
+$$
+
+---
+
+onde:
+
+$$
+\phi(B)
+=
+1
+-
+\phi_1B
+-
+\cdots
+-
+\phi_pB^p
+$$
+
+---
+
+# 20. Por que essa notação é tão poderosa?
+
+Com ela conseguimos:
+
+- manipular modelos algebricamente;
+- inverter processos;
+- expandir operadores;
+- estudar estacionariedade;
+- estudar invertibilidade;
+- derivar ACFs;
+- construir ARIMA.
+
+---
+
+Na prática, quase toda a teoria moderna de séries temporais utiliza operadores polinomiais.
+
+---
+
+# 21. Conexão com o próximo tópico
+
+No notebook anterior estudamos a expansão:
+
+$$
+\frac1{1-x}
+=
+1+x+x^2+\cdots
+$$
+
+---
+
+Em breve veremos expressões semelhantes:
+
+$$
+\frac1{\phi(B)}
+$$
+
+ou
+
+$$
+\frac1{\beta(B)}
+$$
+
+---
+
+A partir delas construiremos:
+
+- AR($\infty$);
+- MA($\infty$);
+- invertibilidade;
+- dualidade AR-MA.
+
+---
+
+# 22. O que aprendemos?
+
+Aprendemos:
+
+- a definição do operador de deslocamento para trás;
+- que
+
+$$
+BX_t=X_{t-1}
+$$
+
+- que
+
+$$
+B^kX_t=X_{t-k}
+$$
+
+- como representar Random Walk;
+- como representar MA(q);
+- como representar AR(p);
+- como construir operadores polinomiais;
+- por que essa notação é central em séries temporais.
+
+Trecho do curso:
+
+> "Using the backward shift operator we can write MA(q) and AR(p) processes in a much more compact form."
+
+---
+
+# 23. Exercícios guiados
+
+## Exercício 1
+
+Escreva:
+
+$$
+X_{t-4}
+$$
+
+utilizando o operador B.
+
+---
+
+## Exercício 2
+
+Expresse:
+
+$$
+X_t
+=
+0.6X_{t-1}
++
+Z_t
+$$
+
+na forma:
+
+$$
+\phi(B)X_t=Z_t
+$$
+
+---
+
+## Exercício 3
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.5Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+Determine:
+
+$$
+\beta(B)
+$$
+
+---
+
+## Exercício 4
+
+Escreva o processo:
+
+$$
+X_t
+=
+0.8X_{t-1}
+-
+0.3X_{t-2}
++
+0.1X_{t-3}
++
+Z_t
+$$
+
+na forma operacional.
+
+---
+
+## Exercício 5
+
+Compare as representações:
+
+$$
+\beta(B)Z_t
+$$
+
+e
+
+$$
+\phi(B)X_t
+$$
+
+Explicando qual está associada aos modelos MA e AR.
+
+---
+
+# 24. Notas para gravação da aula
+
+- Introduzir o operador primeiro de forma intuitiva.
+- Mostrar vários exemplos de aplicação de B.
+- Explicar cuidadosamente a passagem de MA(q) para β(B).
+- Explicar cuidadosamente a passagem de AR(p) para φ(B).
+- Enfatizar que B não é um número, mas um operador.
+- Mostrar que iremos manipular os operadores quase como se fossem números.
+- Preparar o terreno para invertibilidade e dualidade AR-MA.

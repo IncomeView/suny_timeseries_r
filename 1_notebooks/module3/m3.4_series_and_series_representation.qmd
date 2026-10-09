@@ -1,0 +1,961 @@
+---
+title: "Module 3 — Series and Series Representation"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Revisar sequências numéricas.
+- Entender o conceito de convergência.
+- Definir séries infinitas.
+- Distinguir séries convergentes e divergentes.
+- Compreender convergência absoluta.
+- Estudar séries geométricas.
+- Representar funções racionais através de séries.
+- Entender a matemática que sustenta expansões utilizadas em processos AR e MA.
+
+Trecho do curso:
+
+> "We would like to represent rational functions as geometric series."
+
+---
+
+# 2. Motivação
+
+À primeira vista, séries infinitas parecem um tópico puramente matemático.
+
+Entretanto, elas aparecerão repetidamente ao longo deste curso.
+
+Por exemplo, mais adiante veremos expressões como:
+
+$$
+\frac{1}{1-\phi B}
+$$
+
+que serão convertidas em:
+
+$$
+1+\phi B+\phi^2B^2+\phi^3B^3+\cdots
+$$
+
+Essa expansão será fundamental para:
+
+- invertibilidade;
+- dualidade AR-MA;
+- representação AR($\infty$);
+- representação MA($\infty$).
+
+---
+
+# 3. Sequências
+
+Uma sequência é simplesmente uma lista ordenada de números.
+
+Escrevemos:
+
+$$
+a_1,a_2,a_3,\ldots,a_n,\ldots
+$$
+
+Cada elemento possui uma posição específica.
+
+---
+
+## Exemplo
+
+Considere:
+
+$$
+a_n=\frac{n}{n+1}
+$$
+
+Os primeiros termos são:
+
+$$
+\frac12,
+\frac23,
+\frac34,
+\frac45,
+\ldots
+$$
+
+---
+
+# 4. Convergência de sequências
+
+Dizemos que uma sequência converge para um valor $a$ se:
+
+$$
+\lim_{n\to\infty}a_n=a
+$$
+
+---
+
+## Interpretação
+
+À medida que avançamos na sequência:
+
+$$
+a_n
+$$
+
+se aproxima cada vez mais de um determinado número.
+
+---
+
+# 5. Exemplo de sequência convergente
+
+Considere:
+
+$$
+a_n=\frac{n}{n+1}
+$$
+
+Tomando o limite:
+
+$$
+\lim_{n\to\infty}
+\frac{n}{n+1}
+=
+1
+$$
+
+---
+
+Portanto:
+
+$$
+a_n \to 1
+$$
+
+A sequência converge.
+
+---
+
+# 6. Exemplo de sequência divergente
+
+Considere:
+
+$$
+a_n=3^n
+$$
+
+---
+
+Os primeiros termos são:
+
+$$
+3,9,27,81,\ldots
+$$
+
+---
+
+O valor cresce indefinidamente.
+
+Logo:
+
+$$
+\lim_{n\to\infty}3^n=\infty
+$$
+
+A sequência diverge.
+
+---
+
+# 7. Outro exemplo divergente
+
+Considere:
+
+$$
+a_n=\sqrt{n}
+$$
+
+---
+
+Temos:
+
+$$
+1,\sqrt2,\sqrt3,\sqrt4,\ldots
+$$
+
+---
+
+Apesar do crescimento ser lento:
+
+$$
+\lim_{n\to\infty}\sqrt n=\infty
+$$
+
+Portanto a sequência também diverge.
+
+---
+
+# 8. Sequência convergente para zero
+
+Considere:
+
+$$
+a_n=\frac1{n^2}
+$$
+
+---
+
+Temos:
+
+$$
+1,
+\frac14,
+\frac19,
+\frac1{16},
+\ldots
+$$
+
+---
+
+Logo:
+
+$$
+\lim_{n\to\infty}
+\frac1{n^2}
+=
+0
+$$
+
+A sequência converge.
+
+---
+
+# 9. Somas parciais
+
+Agora construímos uma nova sequência.
+
+Definimos:
+
+$$
+s_n
+=
+a_1+a_2+\cdots+a_n
+$$
+
+---
+
+Chamamos:
+
+$$
+s_n
+$$
+
+de soma parcial.
+
+---
+
+## Exemplos
+
+Primeira soma parcial:
+
+$$
+s_1=a_1
+$$
+
+---
+
+Segunda soma parcial:
+
+$$
+s_2=a_1+a_2
+$$
+
+---
+
+Terceira soma parcial:
+
+$$
+s_3=a_1+a_2+a_3
+$$
+
+---
+
+E assim sucessivamente.
+
+---
+
+# 10. O que é uma série?
+
+Uma série infinita é a soma de todos os termos de uma sequência.
+
+Escrevemos:
+
+$$
+\sum_{k=1}^{\infty}
+a_k
+$$
+
+---
+
+Mas essa soma só faz sentido quando as somas parciais convergem.
+
+Ou seja:
+
+$$
+\lim_{n\to\infty}
+s_n
+=
+s
+$$
+
+---
+
+# 11. Série convergente
+
+Uma série é convergente quando:
+
+$$
+\lim_{n\to\infty}
+s_n
+=
+s
+$$
+
+existe.
+
+Nesse caso:
+
+$$
+\sum_{k=1}^{\infty}
+a_k
+=
+s
+$$
+
+---
+
+# 12. Série divergente
+
+Quando:
+
+$$
+\lim_{n\to\infty}
+s_n
+$$
+
+não existe,
+
+a série é dita divergente.
+
+---
+
+Importante:
+
+uma sequência pode convergir para zero e mesmo assim gerar uma série divergente.
+
+Veremos isso adiante.
+
+---
+
+# 13. Algumas séries convergentes
+
+## Exemplo 1
+
+$$
+\sum_{k=1}^{\infty}
+\frac1{2^k}
+=
+1
+$$
+
+---
+
+## Exemplo 2
+
+$$
+\sum_{k=1}^{\infty}
+\frac1{k^2}
+=
+\frac{\pi^2}{6}
+$$
+
+---
+
+## Exemplo 3
+
+Série harmônica alternada:
+
+$$
+\sum_{k=1}^{\infty}
+\frac{(-1)^{k+1}}{k}
+=
+\ln(2)
+$$
+
+---
+
+# 14. Algumas séries divergentes
+
+## Exemplo 1
+
+$$
+\sum_{k=1}^{\infty}
+3^k
+$$
+
+diverge.
+
+---
+
+## Exemplo 2
+
+$$
+\sum_{k=1}^{\infty}
+(2k+1)
+$$
+
+diverge.
+
+---
+
+## Exemplo 3
+
+$$
+\sum_{k=1}^{\infty}
+\frac1k
+$$
+
+---
+
+Conhecida como Série Harmônica.
+
+Ela diverge apesar de:
+
+$$
+\frac1k \to 0
+$$
+
+---
+
+Essa é uma observação extremamente importante.
+
+---
+
+# 15. Convergência absoluta
+
+Uma série possui convergência absoluta quando:
+
+$$
+\sum_{k=1}^{\infty}
+|a_k|
+$$
+
+é convergente.
+
+---
+
+## Exemplo
+
+Considere:
+
+$$
+\sum_{k=1}^{\infty}
+\frac{(-1)^k}{2^k}
+$$
+
+---
+
+Se removermos os sinais:
+
+$$
+\sum_{k=1}^{\infty}
+\frac1{2^k}
+$$
+
+a série continua convergente.
+
+---
+
+Logo existe convergência absoluta.
+
+---
+
+# 16. Importância da convergência absoluta
+
+A convergência absoluta é um conceito mais forte.
+
+Ela implica:
+
+$$
+\text{Convergência Absoluta}
+\Longrightarrow
+\text{Convergência}
+$$
+
+---
+
+Posteriormente utilizaremos essa ideia para estudar:
+
+- invertibilidade;
+- séries de operadores;
+- processos AR($\infty$).
+
+---
+
+# 17. Testes de convergência
+
+Nem sempre é fácil calcular:
+
+$$
+\lim_{n\to\infty}s_n
+$$
+
+diretamente.
+
+---
+
+Por isso utilizamos testes como:
+
+- Integral Test;
+- Comparison Test;
+- Limit Comparison Test;
+- Alternating Series Test;
+- Ratio Test;
+- Root Test.
+
+---
+
+Neste curso utilizaremos os resultados desses testes, mas não faremos demonstrações completas.
+
+---
+
+# 18. Sequências geométricas
+
+Uma sequência geométrica possui a forma:
+
+$$
+a,
+ar,
+ar^2,
+ar^3,
+\ldots
+$$
+
+---
+
+Cada termo é obtido multiplicando o anterior por:
+
+$$
+r
+$$
+
+---
+
+# 19. Série geométrica
+
+Somando a sequência geométrica:
+
+$$
+a+ar+ar^2+ar^3+\cdots
+$$
+
+obtemos:
+
+$$
+\sum_{k=0}^{\infty}
+ar^k
+$$
+
+---
+
+Essa é a série geométrica.
+
+---
+
+# 20. Condição de convergência
+
+A série geométrica converge apenas quando:
+
+$$
+|r|<1
+$$
+
+---
+
+Nesse caso:
+
+$$
+\boxed{
+\sum_{k=0}^{\infty}
+ar^k
+=
+\frac{a}{1-r}
+}
+$$
+
+---
+
+Esse resultado será usado continuamente no restante do curso.
+
+---
+
+# 21. Exemplo clássico
+
+Considere:
+
+$$
+\frac12+
+\frac14+
+\frac18+
+\frac1{16}
++\cdots
+$$
+
+---
+
+Temos:
+
+$$
+a=\frac12
+$$
+
+e
+
+$$
+r=\frac12
+$$
+
+---
+
+Logo:
+
+$$
+\sum_{k=1}^{\infty}
+\frac1{2^k}
+=
+\frac{\frac12}
+{1-\frac12}
+=
+1
+$$
+
+---
+
+# 22. Representação em série
+
+Agora chegamos à parte mais importante da aula.
+
+Queremos representar funções racionais através de séries infinitas.
+
+---
+
+Considere:
+
+$$
+\frac1{1-x}
+$$
+
+---
+
+Observe que essa expressão possui exatamente a mesma forma da série geométrica.
+
+---
+
+# 23. Expansão de 1/(1-x)
+
+Identificando:
+
+$$
+a=1
+$$
+
+e
+
+$$
+r=x
+$$
+
+obtemos:
+
+$$
+\boxed{
+\frac1{1-x}
+=
+1+x+x^2+x^3+\cdots
+}
+$$
+
+---
+
+Essa igualdade vale apenas quando:
+
+$$
+|x|<1
+$$
+
+---
+
+# 24. Verificando numericamente
+
+Considere:
+
+$$
+x=0.5
+$$
+
+---
+
+Lado esquerdo:
+
+$$
+\frac1{1-0.5}
+=
+2
+$$
+
+---
+
+Lado direito:
+
+$$
+1+0.5+0.25+0.125+\cdots
+=
+2
+$$
+
+---
+
+Os resultados coincidem.
+
+---
+
+# 25. Por que isso é importante?
+
+Mais adiante encontraremos:
+
+$$
+\frac1{1-\phi B}
+$$
+
+onde:
+
+$$
+B
+$$
+
+é o operador de deslocamento.
+
+---
+
+Aplicaremos exatamente a mesma ideia:
+
+$$
+\frac1{1-\phi B}
+=
+1
++
+\phi B
++
+\phi^2B^2
++
+\phi^3B^3
++\cdots
+$$
+
+---
+
+Esse será um dos resultados centrais da teoria AR-MA.
+
+---
+
+# 26. Funções racionais mais complicadas
+
+Também é possível expandir expressões como:
+
+$$
+\frac1{(1-x)(1-x/2)}
+$$
+
+---
+
+Primeiro realizamos:
+
+- fatoração;
+- frações parciais.
+
+---
+
+Depois aplicamos séries geométricas em cada parcela.
+
+Essa técnica será usada quando estudarmos raízes de polinômios AR e MA.
+
+---
+
+# 27. Extensão para números complexos
+
+O mesmo resultado continua válido para variáveis complexas.
+
+Se:
+
+$$
+z\in\mathbb C
+$$
+
+e
+
+$$
+|z|<1
+$$
+
+então:
+
+$$
+\frac{a}{1-z}
+=
+a
++
+az
++
+az^2
++
+az^3
++\cdots
+$$
+
+---
+
+Essa generalização será importante ao estudarmos:
+
+- raízes complexas;
+- círculo unitário;
+- invertibilidade;
+- estacionariedade.
+
+---
+
+# 28. Conexão com séries temporais
+
+O objetivo desta aula não é apenas revisar cálculo.
+
+Ela fornece a ferramenta matemática para:
+
+- expansão de operadores;
+- representação AR($\infty$);
+- representação MA($\infty$);
+- invertibilidade;
+- dualidade.
+
+---
+
+Grande parte da teoria que veremos posteriormente depende diretamente da:
+
+$$
+\frac1{1-r}
+=
+1+r+r^2+r^3+\cdots
+$$
+
+---
+
+# 29. O que aprendemos?
+
+Aprendemos:
+
+- o que são sequências;
+- o conceito de convergência;
+- o que são séries infinitas;
+- convergência absoluta;
+- séries geométricas;
+- condição:
+
+$$
+|r|<1
+$$
+
+- representação de funções racionais por séries;
+- extensão para números complexos.
+
+Trecho do curso:
+
+> "The geometric series is convergent if the multiplier has norm less than one."
+
+---
+
+# 30. Exercícios guiados
+
+## Exercício 1
+
+Determine:
+
+$$
+\lim_{n\to\infty}
+\frac{2n+1}{2n+3}
+$$
+
+---
+
+## Exercício 2
+
+A sequência:
+
+$$
+a_n=5^n
+$$
+
+é convergente ou divergente?
+
+---
+
+## Exercício 3
+
+Calcule:
+
+$$
+\sum_{k=0}^{\infty}
+\left(\frac13\right)^k
+$$
+
+---
+
+## Exercício 4
+
+Expanda:
+
+$$
+\frac1{1-x}
+$$
+
+até o termo:
+
+$$
+x^5
+$$
+
+---
+
+## Exercício 5
+
+Mostre que:
+
+$$
+\frac1{1-0.2}
+=
+1+0.2+0.04+0.008+\cdots
+$$
+
+---
+
+# 31. Notas para gravação da aula
+
+- Reforçar a diferença entre sequência e série.
+- Explicar cuidadosamente o papel das somas parciais.
+- Destacar que termo tendendo a zero não garante convergência da série.
+- Dedicar atenção especial à série geométrica.
+- Conectar diretamente o conteúdo com o operador backshift.
+- Antecipar a aplicação em AR($\infty$) e invertibilidade.
+- Preparar o terreno para os próximos notebooks do módulo.

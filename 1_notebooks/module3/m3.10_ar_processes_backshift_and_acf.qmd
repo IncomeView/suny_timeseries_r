@@ -1,0 +1,1166 @@
+---
+title: "Module 3 — AR Processes, Backshift Operator and the ACF"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Escrever processos AR(p) utilizando o operador backshift.
+- Representar processos AR(p) como MA($\infty$).
+- Entender por que isso simplifica os cálculos teóricos.
+- Derivar a média de um processo AR.
+- Derivar a variância de um processo AR.
+- Obter a autocovariância e a autocorrelação.
+- Derivar a ACF de um processo AR(1).
+- Interpretar o efeito do parâmetro $\phi$ na ACF.
+
+Trecho do curso:
+
+> "An autoregressive process can be expressed as an infinite-order moving average process."
+
+---
+
+# 2. Revisão dos processos AR(p)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
++
+\cdots
++
+\phi_pX_{t-p}
+$$
+
+onde:
+
+$$
+Z_t
+\sim iid(0,\sigma_Z^2)
+$$
+
+---
+
+Nesse modelo:
+
+- $Z_t$ representa a inovação;
+- os termos anteriores representam a memória do processo.
+
+---
+
+# 3. Relembrando o operador backshift
+
+Definimos:
+
+$$
+BX_t
+=
+X_{t-1}
+$$
+
+---
+
+E:
+
+$$
+B^2X_t
+=
+X_{t-2}
+$$
+
+---
+
+Em geral:
+
+$$
+B^kX_t
+=
+X_{t-k}
+$$
+
+---
+
+Essa notação permite escrever processos autoregressivos de forma muito mais compacta.
+
+---
+
+# 4. Escrevendo AR(p) usando B
+
+Substituindo:
+
+$$
+X_{t-1}
+=
+BX_t
+$$
+
+$$
+X_{t-2}
+=
+B^2X_t
+$$
+
+e assim sucessivamente.
+
+---
+
+Obtemos:
+
+$$
+X_t
+=
+Z_t
++
+\phi_1BX_t
++
+\phi_2B^2X_t
++
+\cdots
++
+\phi_pB^pX_t
+$$
+
+---
+
+Agrupando:
+
+$$
+X_t
+=
+Z_t
++
+(\phi_1B+\phi_2B^2+\cdots+\phi_pB^p)X_t
+$$
+
+---
+
+# 5. Construindo o polinômio autoregressivo
+
+Passando tudo para o lado esquerdo:
+
+$$
+(1
+-
+\phi_1B
+-
+\phi_2B^2
+-
+\cdots
+-
+\phi_pB^p)
+X_t
+=
+Z_t
+$$
+
+---
+
+Definimos:
+
+$$
+\boxed{
+\Phi(B)
+=
+1
+-
+\phi_1B
+-
+\phi_2B^2
+-
+\cdots
+-
+\phi_pB^p
+}
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\Phi(B)X_t
+=
+Z_t
+}
+$$
+
+---
+
+Essa é a forma operacional dos processos AR.
+
+---
+
+# 6. O que ganhamos com isso?
+
+Agora podemos escrever:
+
+$$
+X_t
+=
+\Phi(B)^{-1}
+Z_t
+$$
+
+---
+
+Se conseguirmos expandir:
+
+$$
+\Phi(B)^{-1}
+$$
+
+como série infinita,
+
+transformamos o AR(p) em um MA($\infty$).
+
+---
+
+Essa transformação simplificará diversos cálculos.
+
+---
+
+# 7. Exemplo: AR(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\phi X_{t-1}
+$$
+
+---
+
+Escrevendo com o operador:
+
+$$
+X_t
+=
+Z_t
++
+\phi BX_t
+$$
+
+---
+
+Passando para a esquerda:
+
+$$
+(1-\phi B)X_t
+=
+Z_t
+$$
+
+---
+
+Logo:
+
+$$
+X_t
+=
+\frac1{1-\phi B}
+Z_t
+$$
+
+---
+
+# 8. A série geométrica reaparece
+
+Do notebook sobre séries geométricas sabemos que:
+
+$$
+\frac1{1-r}
+=
+1+r+r^2+r^3+\cdots
+$$
+
+---
+
+Tomando:
+
+$$
+r=\phi B
+$$
+
+obtemos:
+
+$$
+\frac1{1-\phi B}
+=
+1
++
+\phi B
++
+\phi^2B^2
++
+\phi^3B^3
++\cdots
+$$
+
+---
+
+# 9. Obtendo a representação MA(∞)
+
+Substituindo:
+
+$$
+X_t
+=
+(1+\phi B+\phi^2B^2+\cdots)Z_t
+$$
+
+---
+
+Aplicando o operador:
+
+$$
+X_t
+=
+Z_t
++
+\phi Z_{t-1}
++
+\phi^2Z_{t-2}
++
+\phi^3Z_{t-3}
++\cdots
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+AR(1)
+\longrightarrow
+MA(\infty)
+}
+$$
+
+---
+
+Esse é um dos resultados mais importantes deste módulo.
+
+---
+
+# 10. Demonstrando por substituição sucessiva
+
+Podemos obter o mesmo resultado sem operadores.
+
+Começando com:
+
+$$
+X_t
+=
+Z_t
++
+\phi X_{t-1}
+$$
+
+---
+
+Expandimos:
+
+$$
+X_{t-1}
+=
+Z_{t-1}
++
+\phi X_{t-2}
+$$
+
+---
+
+Substituindo:
+
+$$
+X_t
+=
+Z_t
++
+\phi Z_{t-1}
++
+\phi^2X_{t-2}
+$$
+
+---
+
+Continuando o processo:
+
+$$
+X_t
+=
+Z_t
++
+\phi Z_{t-1}
++
+\phi^2 Z_{t-2}
++
+\phi^3 Z_{t-3}
++\cdots
+$$
+
+---
+
+Mesmo resultado da abordagem com operadores.
+
+---
+
+# 11. Vantagem da representação MA(∞)
+
+Já derivamos anteriormente várias propriedades dos processos MA(q).
+
+Agora podemos reutilizar os mesmos resultados.
+
+---
+
+Em vez de estudar diretamente o AR(1),
+
+basta tratá-lo como um:
+
+$$
+MA(\infty)
+$$
+
+---
+
+Isso simplifica enormemente os cálculos.
+
+---
+
+# 12. Obtendo a média
+
+Sabemos que:
+
+$$
+E[Z_t]
+=
+0
+$$
+
+---
+
+Aplicando o operador esperança:
+
+$$
+E[X_t]
+=
+E[
+Z_t
++
+\phi Z_{t-1}
++
+\phi^2Z_{t-2}
++\cdots
+]
+$$
+
+---
+
+Distribuindo:
+
+$$
+E[X_t]
+=
+0+0+0+\cdots
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+E[X_t]
+=
+0
+}
+$$
+
+---
+
+# 13. Obtendo a variância
+
+Partimos de:
+
+$$
+X_t
+=
+Z_t
++
+\phi Z_{t-1}
++
+\phi^2Z_{t-2}
++\cdots
+$$
+
+---
+
+Como os termos são independentes:
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
++
+\phi^2\sigma_Z^2
++
+\phi^4\sigma_Z^2
++\cdots
+$$
+
+---
+
+Colocando:
+
+$$
+\sigma_Z^2
+$$
+
+em evidência:
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
+\left(
+1+\phi^2+\phi^4+\cdots
+\right)
+$$
+
+---
+
+# 14. Surge outra série geométrica
+
+Temos:
+
+$$
+1+\phi^2+\phi^4+\cdots
+$$
+
+---
+
+Essa é uma série geométrica com razão:
+
+$$
+\phi^2
+$$
+
+---
+
+Logo:
+
+$$
+Var(X_t)
+=
+\frac{\sigma_Z^2}
+{1-\phi^2}
+$$
+
+---
+
+desde que:
+
+$$
+|\phi|<1
+$$
+
+---
+
+# 15. Condição de estacionariedade
+
+Observe o resultado:
+
+$$
+Var(X_t)
+=
+\frac{\sigma_Z^2}
+{1-\phi^2}
+$$
+
+---
+
+A variância só existe se:
+
+$$
+|\phi|<1
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+|\phi|<1
+}
+$$
+
+---
+
+é a condição clássica de estacionariedade para o AR(1).
+
+---
+
+# 16. Obtendo a autocovariância
+
+Para um processo MA($\infty$):
+
+$$
+\gamma(k)
+=
+\sigma_Z^2
+\sum_{i=0}^{\infty}
+\theta_i\theta_{i+k}
+$$
+
+---
+
+No nosso caso:
+
+$$
+\theta_i
+=
+\phi^i
+$$
+
+---
+
+Logo:
+
+$$
+\gamma(k)
+=
+\sigma_Z^2
+\sum_{i=0}^{\infty}
+\phi^i
+\phi^{i+k}
+$$
+
+---
+
+# 17. Simplificando a expressão
+
+Agrupando:
+
+$$
+\gamma(k)
+=
+\sigma_Z^2
+\phi^k
+\sum_{i=0}^{\infty}
+(\phi^2)^i
+$$
+
+---
+
+Reconhecendo novamente uma série geométrica:
+
+$$
+\sum_{i=0}^{\infty}
+(\phi^2)^i
+=
+\frac1{1-\phi^2}
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\gamma(k)
+=
+\frac
+{\sigma_Z^2\phi^k}
+{1-\phi^2}
+}
+$$
+
+---
+
+# 18. Obtendo a ACF
+
+Lembrando:
+
+$$
+\rho(k)
+=
+\frac{\gamma(k)}
+{\gamma(0)}
+$$
+
+---
+
+Temos:
+
+$$
+\gamma(0)
+=
+\frac
+{\sigma_Z^2}
+{1-\phi^2}
+$$
+
+---
+
+Substituindo:
+
+$$
+\rho(k)
+=
+\frac{
+\frac
+{\sigma_Z^2\phi^k}
+{1-\phi^2}
+}
+{
+\frac
+{\sigma_Z^2}
+{1-\phi^2}
+}
+$$
+
+---
+
+Tudo cancela.
+
+Obtemos:
+
+$$
+\boxed{
+\rho(k)
+=
+\phi^k
+}
+$$
+
+---
+
+# 19. Resultado fundamental
+
+Para qualquer AR(1):
+
+$$
+X_t
+=
+Z_t
++
+\phi X_{t-1}
+$$
+
+temos:
+
+$$
+\boxed{
+\rho(k)=\phi^k
+}
+$$
+
+---
+
+Essa é uma das fórmulas mais importantes do curso.
+
+---
+
+# 20. Exemplo com φ = 0.4
+
+Temos:
+
+$$
+\rho(1)
+=
+0.4
+$$
+
+---
+
+$$
+\rho(2)
+=
+0.4^2
+=
+0.16
+$$
+
+---
+
+$$
+\rho(3)
+=
+0.4^3
+=
+0.064
+$$
+
+---
+
+A ACF decai rapidamente.
+
+---
+
+# 21. Exemplo com φ = 0.9
+
+Agora:
+
+$$
+\rho(1)
+=
+0.9
+$$
+
+---
+
+$$
+\rho(5)
+=
+0.9^5
+=
+0.59049
+$$
+
+---
+
+As correlações permanecem elevadas por muito tempo.
+
+---
+
+A memória do processo é muito maior.
+
+---
+
+# 22. Quando φ se aproxima de 1
+
+Se:
+
+$$
+\phi
+\rightarrow
+1
+$$
+
+temos:
+
+$$
+\rho(k)
+\approx 1
+$$
+
+para muitos valores de k.
+
+---
+
+Visualmente:
+
+a ACF decai muito lentamente.
+
+---
+
+Esse comportamento lembra o Random Walk.
+
+---
+
+# 23. O caso φ = 0
+
+Se:
+
+$$
+\phi=0
+$$
+
+obtemos:
+
+$$
+X_t
+=
+Z_t
+$$
+
+---
+
+Logo:
+
+$$
+\rho(k)
+=
+0
+\qquad
+k>0
+$$
+
+---
+
+Exatamente o comportamento do Ruído Branco.
+
+---
+
+# 24. O caso de φ negativo
+
+Suponha:
+
+$$
+\phi=-0.3
+$$
+
+---
+
+Então:
+
+$$
+\rho(1)
+=
+-0.3
+$$
+
+---
+
+$$
+\rho(2)
+=
+0.09
+$$
+
+---
+
+$$
+\rho(3)
+=
+-0.027
+$$
+
+---
+
+A ACF alterna sinais.
+
+---
+
+# 25. Exemplo com φ = -0.8
+
+Temos:
+
+$$
+\rho(1)
+=
+-0.8
+$$
+
+---
+
+$$
+\rho(2)
+=
+0.64
+$$
+
+---
+
+$$
+\rho(3)
+=
+-0.512
+$$
+
+---
+
+Surge uma oscilação pronunciada entre valores positivos e negativos.
+
+---
+
+# 26. Comparação entre MA(q) e AR(1)
+
+## MA(q)
+
+A ACF corta:
+
+$$
+\rho(k)=0
+\qquad
+k>q
+$$
+
+---
+
+## AR(1)
+
+A ACF decai:
+
+$$
+\rho(k)=\phi^k
+$$
+
+---
+
+Essa diferença é uma das principais ferramentas de identificação de modelos.
+
+---
+
+# 27. Resumo visual
+
+Quando:
+
+$$
+0<\phi<1
+$$
+
+A ACF:
+
+- permanece positiva;
+- decai gradualmente.
+
+---
+
+Quando:
+
+$$
+-1<\phi<0
+$$
+
+A ACF:
+
+- alterna sinais;
+- decai gradualmente.
+
+---
+
+Quando:
+
+$$
+\phi\approx1
+$$
+
+A ACF:
+
+- decai muito lentamente;
+- sugere forte persistência temporal.
+
+---
+
+# 28. O que aprendemos?
+
+Aprendemos:
+
+- a forma operacional dos processos AR(p);
+- como representar AR(p) como MA($\infty$);
+- a derivação da média;
+- a derivação da variância;
+- a derivação da autocovariância;
+- a derivação da ACF do AR(1);
+- a famosa fórmula:
+
+$$
+\rho(k)=\phi^k
+$$
+
+- como interpretar diferentes valores de $\phi$.
+
+Trecho do curso:
+
+> "The autocorrelation function of an AR(1) process is simply φ raised to the power k."
+
+---
+
+# 29. Exercícios guiados
+
+## Exercício 1
+
+Mostre que:
+
+$$
+X_t
+=
+Z_t
++
+0.5X_{t-1}
+$$
+
+pode ser escrito como um MA($\infty$).
+
+---
+
+## Exercício 2
+
+Determine:
+
+$$
+\rho(1)
+,
+\rho(2)
+,
+\rho(3)
+$$
+
+para:
+
+$$
+\phi=0.6
+$$
+
+---
+
+## Exercício 3
+
+Determine os mesmos valores para:
+
+$$
+\phi=-0.5
+$$
+
+---
+
+## Exercício 4
+
+Explique por que a ACF de um AR(1) não corta.
+
+---
+
+## Exercício 5
+
+Compare o comportamento da ACF para:
+
+$$
+\phi=0.2
+$$
+
+e
+
+$$
+\phi=0.95
+$$
+
+---
+
+# 30. Notas para gravação da aula
+
+- Revisar rapidamente o operador backshift.
+- Mostrar cuidadosamente a passagem de AR(1) para MA($\infty$).
+- Destacar o reaparecimento da série geométrica.
+- Derivar a variância passo a passo.
+- Dedicar atenção especial à obtenção de:
+
+$$
+\rho(k)=\phi^k
+$$
+
+- Comparar várias curvas de ACF.
+- Conectar o resultado com identificação de modelos.
+- Preparar o terreno para Yule-Walker e equações de diferença.

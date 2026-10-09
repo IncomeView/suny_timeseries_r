@@ -1,0 +1,768 @@
+---
+title: "Module 3 — Stochastic Processes and Stationarity"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que é um processo estocástico.
+- A diferença entre uma realização e um ensemble.
+- O conceito de série temporal como realização de um processo.
+- O significado das funções média, variância e autocovariância.
+- A definição de estacionariedade estrita.
+- A definição de estacionariedade fraca.
+- Por que a estacionariedade é fundamental em séries temporais.
+- Como a estacionariedade permite inferir propriedades de um processo a partir de uma única série observada.
+
+Trecho do curso:
+
+> "We usually just have one sequentially observed data set and must infer the properties of the generating process from this single trajectory."
+
+---
+
+# 2. Por que estudar estacionariedade?
+
+Ao trabalharmos com séries temporais, normalmente possuímos apenas um conjunto de dados observado.
+
+Por exemplo:
+
+- temperatura diária de uma cidade;
+- preço de uma ação;
+- vendas mensais de uma empresa;
+- consumo elétrico de uma fábrica.
+
+A questão fundamental é:
+
+> Como inferir propriedades do mecanismo gerador dos dados observando apenas uma trajetória?
+
+Essa pergunta é o principal motivo para introduzir o conceito de estacionariedade.
+
+Sem alguma hipótese estrutural sobre os dados, praticamente não conseguimos fazer inferências confiáveis.
+
+---
+
+# 3. O que é um processo estocástico?
+
+Um processo estocástico é uma família de variáveis aleatórias indexadas por alguma variável.
+
+Frequentemente utilizamos o tempo como índice:
+
+$$
+X_1, X_2, X_3, \ldots
+$$
+
+ou
+
+$$
+X_t
+$$
+
+Cada posição do índice corresponde a uma variável aleatória distinta.
+
+---
+
+## Exemplo simples: lançamentos de moeda
+
+Considere quatro lançamentos de uma moeda:
+
+$$
+X_1,X_2,X_3,X_4
+$$
+
+onde:
+
+$$
+X_i=
+\begin{cases}
+1,& \text{cara}\\
+0,& \text{coroa}
+\end{cases}
+$$
+
+Uma sequência observada pode ser:
+
+$$
+1,0,0,0
+$$
+
+ou
+
+$$
+1,1,0,1
+$$
+
+ou qualquer outra combinação possível.
+
+Cada sequência observada corresponde a uma realização específica do processo.
+
+---
+
+# 4. Processos discretos e contínuos
+
+Existem dois grandes tipos de processos estocásticos.
+
+## Processo discreto
+
+O índice assume valores discretos:
+
+$$
+t=1,2,3,\ldots
+$$
+
+Exemplos:
+
+- temperatura diária;
+- vendas mensais;
+- precipitação anual.
+
+---
+
+## Processo contínuo
+
+O índice assume valores contínuos:
+
+$$
+t \in \mathbb{R}
+$$
+
+Exemplos:
+
+- Movimento Browniano;
+- Processo de Wiener;
+- Processos físicos monitorados continuamente.
+
+Neste curso trabalharemos predominantemente com processos discretos.
+
+---
+
+# 5. Realizações e Ensemble
+
+Este é um dos conceitos mais importantes de toda a teoria de séries temporais.
+
+---
+
+## Realização
+
+Uma realização é uma trajetória específica observada.
+
+Por exemplo:
+
+$$
+3.5,\;4.0,\;3.8,\;4.4,\;4.1
+$$
+
+é uma realização.
+
+Na prática, quase sempre trabalhamos apenas com uma realização.
+
+---
+
+## Ensemble
+
+O ensemble é o conjunto de todas as realizações possíveis de um processo estocástico.
+
+Podemos imaginar:
+
+- milhares;
+- milhões;
+- infinitas trajetórias possíveis.
+
+O ensemble descreve completamente o processo.
+
+A realização corresponde a apenas uma dessas trajetórias.
+
+---
+
+## A dificuldade prática
+
+Em aplicações reais:
+
+- observamos uma série temporal;
+- mas queremos compreender o processo que a gerou.
+
+Ou seja:
+
+> queremos aprender sobre o ensemble observando apenas uma realização.
+
+Esse é exatamente o problema que a estacionariedade ajuda a resolver.
+
+---
+
+# 6. Função média
+
+Como cada posição do processo é uma variável aleatória, podemos calcular sua esperança.
+
+Definimos:
+
+$$
+\mu(t)
+=
+E[X_t]
+$$
+
+Essa função é chamada de função média.
+
+---
+
+## Exemplo
+
+Considere:
+
+$$
+E[X_1]=10
+$$
+
+$$
+E[X_2]=12
+$$
+
+$$
+E[X_3]=15
+$$
+
+Nesse caso:
+
+$$
+\mu(t)
+$$
+
+não é constante.
+
+A média muda ao longo do tempo.
+
+---
+
+# 7. Função variância
+
+Da mesma forma:
+
+$$
+\sigma^2(t)
+=
+Var(X_t)
+$$
+
+indica a dispersão de cada variável aleatória do processo.
+
+---
+
+## Exemplo
+
+Suponha:
+
+$$
+Var(X_1)=1
+$$
+
+$$
+Var(X_2)=4
+$$
+
+$$
+Var(X_3)=9
+$$
+
+A variabilidade está crescendo ao longo do processo.
+
+---
+
+# 8. Função de autocovariância
+
+Além da média e da variância, queremos medir a relação entre diferentes instantes.
+
+Definimos:
+
+$$
+\gamma(t_1,t_2)
+=
+Cov(X_{t_1},X_{t_2})
+$$
+
+ou
+
+$$
+\gamma(t_1,t_2)
+=
+E[(X_{t_1}-\mu_{t_1})
+(X_{t_2}-\mu_{t_2})]
+$$
+
+Esta é a função de autocovariância.
+
+---
+
+## Interpretação
+
+A autocovariância responde à pergunta:
+
+> "Quanto duas observações em instantes diferentes tendem a variar juntas?"
+
+Valores positivos:
+
+- tendem a crescer ou cair juntas.
+
+Valores negativos:
+
+- tendem a se mover em sentidos opostos.
+
+Valores próximos de zero:
+
+- pouca relação linear.
+
+---
+
+# 9. O problema da inferência
+
+Imagine uma população comum em Estatística.
+
+Se tivermos:
+
+$$
+n=1
+$$
+
+observação,
+
+é muito difícil inferir média e variância.
+
+Em séries temporais enfrentamos algo parecido.
+
+Temos apenas uma realização:
+
+$$
+x_1,x_2,\ldots,x_n
+$$
+
+Mas queremos inferir propriedades de:
+
+$$
+X_1,X_2,\ldots
+$$
+
+Para isso precisamos introduzir hipóteses estruturais.
+
+A principal delas é a estacionariedade.
+
+---
+
+# 10. Estacionariedade estrita
+
+Um processo é estritamente estacionário quando sua distribuição conjunta não muda ao longo do tempo.
+
+Formalmente:
+
+A distribuição conjunta de
+
+$$
+(X_{t_1},X_{t_2},\ldots,X_{t_k})
+$$
+
+é igual à distribuição conjunta de
+
+$$
+(X_{t_1+\tau},X_{t_2+\tau},\ldots,X_{t_k+\tau})
+$$
+
+para qualquer valor de
+
+$$
+\tau
+$$
+
+---
+
+## Intuição
+
+Podemos deslocar nossa observação para frente ou para trás no tempo sem alterar a estrutura probabilística do processo.
+
+Em outras palavras:
+
+> o processo parece o mesmo em qualquer ponto do tempo.
+
+---
+
+# 11. Consequência 1: média constante
+
+Considere o caso:
+
+$$
+k=1
+$$
+
+Se a distribuição de qualquer variável é a mesma ao longo do processo:
+
+$$
+X_t
+\overset{d}{=}
+X_{t+\tau}
+$$
+
+então todas possuem a mesma média.
+
+Logo:
+
+$$
+\mu(t)=\mu
+$$
+
+constante.
+
+---
+
+# 12. Consequência 2: variância constante
+
+Da mesma forma:
+
+$$
+Var(X_t)
+=
+\sigma^2
+$$
+
+para qualquer instante.
+
+Portanto:
+
+$$
+\sigma^2(t)
+=
+\sigma^2
+$$
+
+constante.
+
+---
+
+# 13. Consequência 3: autocovariância depende apenas da distância
+
+Suponha duas observações:
+
+$$
+X_{t_1}
+$$
+
+e
+
+$$
+X_{t_2}
+$$
+
+A autocovariância não depende da posição absoluta.
+
+Depende apenas de:
+
+$$
+\tau=t_2-t_1
+$$
+
+Assim:
+
+$$
+\gamma(t_1,t_2)
+=
+\gamma(\tau)
+$$
+
+---
+
+## Significado
+
+Não importa se observamos:
+
+$$
+(X_5,X_{10})
+$$
+
+ou
+
+$$
+(X_{105},X_{110})
+$$
+
+A covariância será a mesma.
+
+O que importa é apenas a separação:
+
+$$
+\tau=5
+$$
+
+---
+
+# 14. Função de autocorrelação
+
+Podemos normalizar a autocovariância.
+
+Definimos:
+
+$$
+\rho(\tau)
+=
+\frac{\gamma(\tau)}
+{\gamma(0)}
+$$
+
+onde
+
+$$
+\gamma(0)
+=
+Var(X_t)
+$$
+
+---
+
+## Propriedade importante
+
+Sempre temos:
+
+$$
+-1
+\le
+\rho(\tau)
+\le
+1
+$$
+
+Assim como ocorre com o coeficiente de correlação tradicional.
+
+---
+
+# 15. Estacionariedade fraca
+
+A estacionariedade estrita é muito forte.
+
+Por isso frequentemente utilizamos uma versão mais simples.
+
+Um processo é fracamente estacionário quando:
+
+---
+
+## Média constante
+
+$$
+\mu(t)=\mu
+$$
+
+---
+
+## Autocovariância depende apenas da defasagem
+
+$$
+\gamma(t_1,t_2)
+=
+\gamma(t_2-t_1)
+$$
+
+---
+
+## Consequência
+
+Como
+
+$$
+\gamma(0)=Var(X_t)
+$$
+
+isso implica automaticamente:
+
+$$
+Var(X_t)
+=
+\sigma^2
+$$
+
+constante.
+
+---
+
+# 16. Por que a estacionariedade é tão importante?
+
+Se o processo for fracamente estacionário:
+
+- todos os pontos ajudam a estimar a média;
+- todos os pontos ajudam a estimar a variância;
+- podemos estimar a ACF usando toda a série.
+
+---
+
+## Sem estacionariedade
+
+A média muda.
+
+A variância muda.
+
+As correlações mudam.
+
+Misturamos comportamentos diferentes ao longo do tempo.
+
+As estimativas tornam-se difíceis de interpretar.
+
+---
+
+## Com estacionariedade
+
+Todos os pontos observados carregam informações sobre o mesmo mecanismo probabilístico.
+
+Esse é o fundamento de praticamente toda a modelagem clássica de séries temporais.
+
+---
+
+# 17. Exemplo intuitivo
+
+Considere uma série com tendência:
+
+$$
+Y_t
+=
+10
++
+2t
++
+\varepsilon_t
+$$
+
+A média é:
+
+$$
+E[Y_t]
+=
+10+2t
+$$
+
+Claramente:
+
+$$
+E[Y_t]
+\neq
+\text{constante}
+$$
+
+Portanto:
+
+$$
+Y_t
+$$
+
+não pode ser estacionária.
+
+---
+
+# 18. O que aprendemos?
+
+Aprendemos que:
+
+- um processo estocástico é uma coleção de variáveis aleatórias;
+- uma série temporal é uma realização do processo;
+- o ensemble contém todas as trajetórias possíveis;
+- definimos função média;
+- definimos função variância;
+- definimos função de autocovariância;
+- compreendemos estacionariedade estrita;
+- compreendemos estacionariedade fraca;
+- entendemos por que a estacionariedade permite inferir propriedades de um processo observando uma única série temporal.
+
+Trecho do curso:
+
+> "Stationarity helps us infer properties of the process from a single realization."
+
+---
+
+# 19. Exercícios guiados
+
+## Exercício 1 — Identificando a função média
+
+Considere:
+
+$$
+E[X_t]
+=
+5
+$$
+
+para todo t.
+
+A função média é constante?
+
+O processo satisfaz uma das condições de estacionariedade fraca?
+
+---
+
+## Exercício 2 — Média variável
+
+Considere:
+
+$$
+E[X_t]
+=
+2+t
+$$
+
+O processo pode ser fracamente estacionário?
+
+Justifique.
+
+---
+
+## Exercício 3 — Variância variável
+
+Considere:
+
+$$
+Var(X_t)
+=
+t
+$$
+
+O que isso sugere sobre a estacionariedade?
+
+---
+
+## Exercício 4 — Autocovariância
+
+Explique a diferença entre:
+
+$$
+\gamma(t_1,t_2)
+$$
+
+e
+
+$$
+\gamma(t_2-t_1)
+$$
+
+---
+
+## Exercício 5 — Aplicação prática
+
+Escolha uma série temporal real:
+
+- ação;
+- temperatura;
+- vendas;
+- consumo energético.
+
+Discuta se você acredita que ela seja estacionária ou não.
+
+---
+
+# 20. Notas para gravação da aula
+
+- Explicar a diferença entre processo estocástico e série temporal.
+- Destacar o conceito de realização e ensemble.
+- Mostrar por que possuir apenas uma trajetória cria dificuldades estatísticas.
+- Enfatizar a motivação da estacionariedade antes da definição formal.
+- Apresentar primeiro a intuição e só depois as fórmulas.
+- Comparar estacionariedade estrita e estacionariedade fraca.
+- Conectar o conceito com os próximos tópicos do curso: MA(q), AR(p), invertibilidade e Yule-Walker.

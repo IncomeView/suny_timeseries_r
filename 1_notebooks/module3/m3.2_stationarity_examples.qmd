@@ -1,0 +1,886 @@
+---
+title: "Module 3 — Stationarity Examples: White Noise, Random Walks and Moving Averages"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- Identificar processos estacionários e não estacionários.
+- Demonstrar por que o Ruído Branco é estacionário.
+- Demonstrar por que o Random Walk não é estacionário.
+- Entender a construção de processos MA(q).
+- Calcular média e variância de alguns processos simples.
+- Desenvolver intuição para estacionariedade.
+- Relacionar teoria e comportamento observado em séries temporais.
+
+Trecho do curso:
+
+> "White noise is stationary. Random walks are not stationary. Moving average processes are stationary."
+
+---
+
+# 2. Revisão rápida: estacionariedade fraca
+
+Um processo é dito fracamente estacionário se:
+
+## Média constante
+
+$$
+E[X_t]
+=
+\mu
+$$
+
+---
+
+## Variância constante
+
+$$
+Var(X_t)
+=
+\sigma^2
+$$
+
+---
+
+## Autocovariância depende apenas da defasagem
+
+$$
+\gamma(t_1,t_2)
+=
+\gamma(t_2-t_1)
+=
+\gamma(k)
+$$
+
+onde
+
+$$
+k=t_2-t_1
+$$
+
+---
+
+Essas três propriedades são a base de praticamente toda a modelagem clássica de séries temporais.
+
+---
+
+# 3. Três processos fundamentais
+
+Nesta aula estudaremos três exemplos muito importantes:
+
+1. White Noise;
+2. Random Walk;
+3. Moving Average MA(q).
+
+Esses processos aparecem constantemente na literatura de séries temporais.
+
+---
+
+# 4. White Noise
+
+O Ruído Branco é o exemplo mais simples de processo estacionário.
+
+Considere:
+
+$$
+X_t
+\overset{iid}{\sim}
+N(\mu,\sigma^2)
+$$
+
+onde todas as variáveis aleatórias:
+
+- são independentes;
+- possuem a mesma distribuição;
+- possuem mesma média;
+- possuem mesma variância.
+
+---
+
+# 5. Função média do White Noise
+
+Como todas as observações possuem a mesma distribuição:
+
+$$
+E[X_t]
+=
+\mu
+$$
+
+Logo:
+
+$$
+\mu(t)
+=
+\mu
+$$
+
+é constante.
+
+A primeira condição de estacionariedade é satisfeita.
+
+---
+
+# 6. Função variância do White Noise
+
+Temos:
+
+$$
+Var(X_t)
+=
+\sigma^2
+$$
+
+para qualquer valor de t.
+
+Assim:
+
+$$
+\sigma^2(t)
+=
+\sigma^2
+$$
+
+permanece constante.
+
+A segunda condição também é satisfeita.
+
+---
+
+# 7. Autocovariância do White Noise
+
+Como as variáveis são independentes:
+
+$$
+Cov(X_t,X_s)
+=
+0
+\quad
+(t\neq s)
+$$
+
+Portanto:
+
+$$
+\gamma(t_1,t_2)
+=
+\begin{cases}
+\sigma^2,&t_1=t_2\\
+0,&t_1\neq t_2
+\end{cases}
+$$
+
+---
+
+## Interpretação
+
+Nenhuma observação fornece informação sobre outra observação futura.
+
+Cada valor é completamente independente dos demais.
+
+---
+
+# 8. ACF do White Noise
+
+A função de autocorrelação é:
+
+$$
+\rho(t_1,t_2)
+=
+\begin{cases}
+1,&t_1=t_2\\
+0,&t_1\neq t_2
+\end{cases}
+$$
+
+---
+
+## Visualmente
+
+A ACF apresenta:
+
+- valor 1 no lag 0;
+- valor próximo de 0 para todos os outros lags.
+
+Portanto:
+
+> White Noise é fracamente estacionário.
+
+---
+
+# 9. Por que o White Noise é importante?
+
+Muitos modelos de séries temporais assumem a existência de um componente aleatório:
+
+$$
+Z_t
+$$
+
+chamado de inovação.
+
+Na maioria dos casos assumiremos:
+
+$$
+Z_t
+\sim WN(0,\sigma^2)
+$$
+
+ou seja:
+
+Ruído Branco com média zero.
+
+---
+
+# 10. Random Walk
+
+Agora analisemos um processo completamente diferente.
+
+Definimos:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+onde:
+
+$$
+Z_t
+\overset{iid}{\sim}
+( \mu,\sigma^2 )
+$$
+
+---
+
+## Expansão do modelo
+
+Substituindo repetidamente:
+
+$$
+X_t
+=
+Z_1+Z_2+\cdots+Z_t
+$$
+
+ou
+
+$$
+X_t
+=
+\sum_{i=1}^{t}Z_i
+$$
+
+Portanto:
+
+o valor atual corresponde ao acúmulo de todos os choques anteriores.
+
+---
+
+# 11. Média do Random Walk
+
+Usando linearidade da esperança:
+
+$$
+E[X_t]
+=
+E\left[
+\sum_{i=1}^{t}Z_i
+\right]
+$$
+
+---
+
+Distribuindo a esperança:
+
+$$
+E[X_t]
+=
+\sum_{i=1}^{t}
+E[Z_i]
+$$
+
+---
+
+Como:
+
+$$
+E[Z_i]
+=
+\mu
+$$
+
+obtemos:
+
+$$
+E[X_t]
+=
+t\mu
+$$
+
+---
+
+# 12. Consequência para a média
+
+Quando:
+
+$$
+\mu\neq0
+$$
+
+temos:
+
+$$
+E[X_t]
+=
+t\mu
+$$
+
+Logo:
+
+a média cresce com o tempo.
+
+Portanto:
+
+$$
+\mu(t)
+\neq \text{constante}
+$$
+
+O processo não é estacionário.
+
+---
+
+# 13. Variância do Random Walk
+
+Como os incrementos são independentes:
+
+$$
+Var(X_t)
+=
+Var\left(
+\sum_{i=1}^{t}Z_i
+\right)
+$$
+
+---
+
+Utilizando a aditividade da variância:
+
+$$
+Var(X_t)
+=
+\sum_{i=1}^{t}
+Var(Z_i)
+$$
+
+---
+
+Como:
+
+$$
+Var(Z_i)
+=
+\sigma^2
+$$
+
+temos:
+
+$$
+Var(X_t)
+=
+t\sigma^2
+$$
+
+---
+
+# 14. Consequência para a variância
+
+A variância aumenta indefinidamente:
+
+$$
+Var(X_t)
+=
+t\sigma^2
+$$
+
+Assim:
+
+$$
+\sigma^2(t)
+\neq \text{constante}
+$$
+
+Mesmo quando:
+
+$$
+\mu=0
+$$
+
+o processo continua sendo não estacionário.
+
+---
+
+## Conclusão
+
+Random Walk é não estacionário.
+
+---
+
+# 15. Interpretação intuitiva do Random Walk
+
+Imagine uma pessoa caminhando aleatoriamente.
+
+A cada instante:
+
+- pode andar para frente;
+- pode andar para trás.
+
+---
+
+Inicialmente:
+
+$$
+Var(X_t)
+$$
+
+é pequena.
+
+Mas à medida que o tempo passa:
+
+- posições possíveis se espalham;
+- a incerteza cresce;
+- a variância aumenta.
+
+Por isso o processo não pode ser estacionário.
+
+---
+
+# 16. Introdução aos processos MA(q)
+
+Os processos de Média Móvel são construídos a partir de ruído branco.
+
+Começamos com:
+
+$$
+Z_t
+\sim iid(0,\sigma_Z^2)
+$$
+
+---
+
+Definimos:
+
+$$
+X_t
+=
+\beta_0Z_t
++
+\beta_1Z_{t-1}
++
+\cdots
++
+\beta_qZ_{t-q}
+$$
+
+---
+
+Esse modelo é chamado:
+
+$$
+MA(q)
+$$
+
+onde q indica quantas defasagens utilizamos.
+
+---
+
+# 17. Interpretação dos coeficientes
+
+Cada coeficiente controla a influência dos choques passados.
+
+Por exemplo:
+
+$$
+X_t
+=
+Z_t
++
+0.7Z_{t-1}
++
+0.2Z_{t-2}
+$$
+
+significa que:
+
+- choque atual tem peso 1;
+- choque anterior tem peso 0.7;
+- choque de dois períodos atrás tem peso 0.2.
+
+---
+
+# 18. Média de um processo MA(q)
+
+Aplicamos a esperança:
+
+$$
+E[X_t]
+=
+E[
+\beta_0Z_t
++
+\beta_1Z_{t-1}
++
+\cdots
++
+\beta_qZ_{t-q}
+]
+$$
+
+---
+
+Utilizando linearidade:
+
+$$
+E[X_t]
+=
+\beta_0E[Z_t]
++\cdots+
+\beta_qE[Z_{t-q}]
+$$
+
+---
+
+Como:
+
+$$
+E[Z_t]=0
+$$
+
+obtemos:
+
+$$
+E[X_t]
+=
+0
+$$
+
+---
+
+## Resultado
+
+A média é constante.
+
+---
+
+# 19. Variância de um processo MA(q)
+
+Como os ruídos são independentes:
+
+$$
+Var(X_t)
+=
+\beta_0^2Var(Z_t)
++
+\cdots
++
+\beta_q^2Var(Z_{t-q})
+$$
+
+---
+
+Substituindo:
+
+$$
+Var(Z_t)
+=
+\sigma_Z^2
+$$
+
+obtemos:
+
+$$
+Var(X_t)
+=
+\sigma_Z^2
+\sum_{i=0}^{q}
+\beta_i^2
+$$
+
+---
+
+## Resultado
+
+A variância também é constante.
+
+---
+
+# 20. Intuição visual do MA(q)
+
+Um processo MA(q) mistura observações vizinhas.
+
+Isso produz:
+
+- suavização;
+- redução de ruído;
+- dependência local.
+
+---
+
+Quanto maior q:
+
+- mais suavização;
+- mais dependência entre observações próximas.
+
+---
+
+# 21. Por que esperamos estacionariedade?
+
+Observe:
+
+$$
+X_t
+=
+\beta_0Z_t
++
+\beta_1Z_{t-1}
++
+\cdots
++
+\beta_qZ_{t-q}
+$$
+
+---
+
+O processo utiliza:
+
+- apenas um número finito de ruídos;
+- todos os ruídos têm a mesma distribuição;
+- nenhuma tendência é acumulada.
+
+Diferentemente do Random Walk, não existe crescimento indefinido de variância.
+
+---
+
+# 22. Comparação entre os modelos
+
+| Processo | Média constante | Variância constante | Estacionário |
+|----------|----------|----------|----------|
+| White Noise | Sim | Sim | Sim |
+| Random Walk | Não* | Não | Não |
+| MA(q) | Sim | Sim | Sim |
+
+(*) Quando $\mu \neq 0$.
+
+Mesmo quando:
+
+$$
+\mu=0
+$$
+
+o Random Walk continua não estacionário devido à variância crescente.
+
+---
+
+# 23. Resumo visual
+
+## White Noise
+
+$$
+X_t
+=
+Z_t
+$$
+
+Características:
+
+- estacionário;
+- sem dependência temporal;
+- ACF corta imediatamente.
+
+---
+
+## Random Walk
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+Características:
+
+- não estacionário;
+- variância crescente;
+- memória permanente.
+
+---
+
+## MA(q)
+
+$$
+X_t
+=
+\beta_0Z_t+\cdots+\beta_qZ_{t-q}
+$$
+
+Características:
+
+- estacionário;
+- dependência local;
+- memória finita.
+
+---
+
+# 24. O que aprendemos?
+
+Aprendemos que:
+
+- White Noise é estacionário.
+- Random Walk não é estacionário.
+- A variância do Random Walk cresce linearmente.
+- Processos MA(q) são construídos a partir de ruído branco.
+- Processos MA(q) possuem média constante.
+- Processos MA(q) possuem variância constante.
+- Processos MA(q) são fracamente estacionários.
+
+Trecho do curso:
+
+> "Even if μ=0, random walks are still not stationary because the variance increases with time."
+
+---
+
+# 25. Exercícios guiados
+
+## Exercício 1 — White Noise
+
+Considere:
+
+$$
+X_t
+\sim iid(0,4)
+$$
+
+Mostre que:
+
+$$
+E[X_t]
+$$
+
+e
+
+$$
+Var(X_t)
+$$
+
+são constantes.
+
+---
+
+## Exercício 2 — Random Walk
+
+Considere:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+com
+
+$$
+Var(Z_t)=9
+$$
+
+Determine:
+
+$$
+Var(X_{100})
+$$
+
+---
+
+## Exercício 3 — Processo MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.5Z_{t-1}
+$$
+
+Calcule:
+
+$$
+E[X_t]
+$$
+
+---
+
+## Exercício 4 — Processo MA(2)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+0.6Z_{t-1}
++
+0.4Z_{t-2}
+$$
+
+Determine:
+
+$$
+Var(X_t)
+$$
+
+em função de
+
+$$
+\sigma_Z^2
+$$
+
+---
+
+## Exercício 5 — Comparação
+
+Explique com suas palavras:
+
+- por que o White Noise é estacionário;
+- por que o Random Walk não é estacionário;
+- por que o MA(q) é estacionário.
+
+---
+
+# 26. Notas para gravação da aula
+
+- Mostrar claramente a diferença entre acumular ruídos e combinar ruídos.
+- Destacar que o Random Walk acumula variância.
+- Explicar o significado geométrico de $Var(X_t)=t\sigma^2$.
+- Conectar MA(q) com os notebooks do módulo anterior.
+- Preparar o terreno para a derivação formal da ACF dos processos MA(q).
+- Reforçar que a estacionariedade será utilizada em praticamente todo o restante do curso.

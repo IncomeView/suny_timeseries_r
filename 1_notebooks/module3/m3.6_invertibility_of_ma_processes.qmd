@@ -1,0 +1,1050 @@
+---
+title: "Module 3 — Invertibility of MA Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O conceito de invertibilidade.
+- Por que a invertibilidade é necessária em modelos MA(q).
+- Como dois processos diferentes podem possuir a mesma ACF.
+- Como inverter um processo MA(1).
+- Como representar um processo MA(1) como um AR($\infty$).
+- O papel das séries geométricas na invertibilidade.
+- A condição de invertibilidade para MA(1).
+
+Trecho do curso:
+
+> "The invertibility condition guarantees that a unique MA process corresponds to the observed ACF."
+
+---
+
+# 2. Motivação
+
+Nos notebooks anteriores vimos algo extremamente importante:
+
+Para um processo MA(q), a ACF corta após a defasagem q.
+
+Isso sugere que podemos utilizar a ACF para identificar modelos.
+
+Mas existe um problema.
+
+Será que:
+
+$$
+\text{Uma ACF}
+\Longrightarrow
+\text{Um único modelo MA}
+$$
+
+?
+
+A resposta é:
+
+> Nem sempre.
+
+É exatamente esse problema que a invertibilidade resolve.
+
+---
+
+# 3. Dois modelos MA(1)
+
+Considere os dois processos:
+
+## Modelo 1
+
+$$
+X_t
+=
+Z_t
++
+2Z_{t-1}
+$$
+
+---
+
+## Modelo 2
+
+$$
+X_t
+=
+Z_t
++
+\frac12 Z_{t-1}
+$$
+
+---
+
+Os coeficientes são completamente diferentes.
+
+Nossa expectativa inicial seria que eles produzissem comportamentos diferentes.
+
+Mas veremos algo surpreendente.
+
+---
+
+# 4. A autocovariância do Modelo 1
+
+Vamos recordar:
+
+$$
+\gamma(k)
+=
+Cov(X_{t+k},X_t)
+$$
+
+---
+
+Substituindo o modelo:
+
+$$
+X_t
+=
+Z_t
++
+2Z_{t-1}
+$$
+
+temos:
+
+$$
+X_{t+k}
+=
+Z_{t+k}
++
+2Z_{t+k-1}
+$$
+
+---
+
+# 5. Caso k > 1
+
+Se:
+
+$$
+k>1
+$$
+
+todos os ruídos possuem índices diferentes.
+
+Não existe sobreposição entre eles.
+
+Logo:
+
+$$
+\boxed{
+\gamma(k)=0
+}
+$$
+
+---
+
+Esse é o mesmo comportamento esperado para qualquer MA(1).
+
+---
+
+# 6. Caso k = 0
+
+Quando:
+
+$$
+k=0
+$$
+
+estamos calculando a variância.
+
+Temos:
+
+$$
+\gamma(0)
+=
+Var(X_t)
+$$
+
+---
+
+Substituindo:
+
+$$
+Var(Z_t+2Z_{t-1})
+$$
+
+---
+
+Como os ruídos são independentes:
+
+$$
+Var(X_t)
+=
+Var(Z_t)
++
+4Var(Z_{t-1})
+$$
+
+---
+
+Portanto:
+
+$$
+\gamma(0)
+=
+\sigma_Z^2
++
+4\sigma_Z^2
+$$
+
+---
+
+Obtendo:
+
+$$
+\boxed{
+\gamma(0)
+=
+5\sigma_Z^2
+}
+$$
+
+---
+
+# 7. Caso k = 1
+
+Agora:
+
+$$
+\gamma(1)
+=
+Cov(X_{t+1},X_t)
+$$
+
+---
+
+Escrevemos:
+
+$$
+X_{t+1}
+=
+Z_{t+1}
++
+2Z_t
+$$
+
+---
+
+O único termo compartilhado é:
+
+$$
+Z_t
+$$
+
+---
+
+Logo:
+
+$$
+\gamma(1)
+=
+2\sigma_Z^2
+$$
+
+---
+
+# 8. A função de autocovariância
+
+Reunindo os resultados:
+
+$$
+\gamma(k)
+=
+\begin{cases}
+0,&k>1\\
+2\sigma_Z^2,&k=1\\
+5\sigma_Z^2,&k=0\\
+\gamma(-k),&k<0
+\end{cases}
+$$
+
+---
+
+# 9. Obtendo a ACF
+
+Lembre:
+
+$$
+\rho(k)
+=
+\frac{\gamma(k)}
+{\gamma(0)}
+$$
+
+---
+
+Logo:
+
+$$
+\rho(1)
+=
+\frac
+{2\sigma_Z^2}
+{5\sigma_Z^2}
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\rho(1)
+=
+\frac25
+}
+$$
+
+---
+
+Temos então:
+
+$$
+\rho(k)
+=
+\begin{cases}
+0,&k>1\\
+\frac25,&k=1\\
+1,&k=0
+\end{cases}
+$$
+
+---
+
+# 10. Agora analise o Modelo 2
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\frac12 Z_{t-1}
+$$
+
+---
+
+Repetindo os mesmos cálculos:
+
+$$
+\gamma(0)
+=
+\left(
+1+\frac14
+\right)
+\sigma_Z^2
+=
+\frac54\sigma_Z^2
+$$
+
+---
+
+E:
+
+$$
+\gamma(1)
+=
+\frac12
+\sigma_Z^2
+$$
+
+---
+
+Calculando a autocorrelação:
+
+$$
+\rho(1)
+=
+\frac
+{\frac12\sigma_Z^2}
+{\frac54\sigma_Z^2}
+$$
+
+---
+
+Obtemos:
+
+$$
+\boxed{
+\rho(1)
+=
+\frac25
+}
+$$
+
+---
+
+# 11. O problema
+
+Observe o resultado:
+
+$$
+\rho_1
+=
+\frac25
+$$
+
+para ambos os modelos.
+
+---
+
+Então:
+
+$$
+X_t
+=
+Z_t+2Z_{t-1}
+$$
+
+e
+
+$$
+X_t
+=
+Z_t+\frac12 Z_{t-1}
+$$
+
+produzem exatamente a mesma ACF.
+
+---
+
+Consequentemente:
+
+> A ACF sozinha não consegue distinguir os dois modelos.
+
+---
+
+# 12. Por que isso é problemático?
+
+Imagine uma situação real.
+
+Você observa uma série temporal.
+
+Calcula a ACF.
+
+Conclui que o comportamento lembra um MA(1).
+
+---
+
+Mas qual MA(1)?
+
+O primeiro?
+
+Ou o segundo?
+
+---
+
+Sem uma condição extra:
+
+não existe unicidade.
+
+---
+
+E isso torna o processo de modelagem ambíguo.
+
+---
+
+# 13. A ideia da invertibilidade
+
+Queremos eliminar modelos redundantes.
+
+Em outras palavras:
+
+queremos que uma ACF esteja associada a apenas um modelo.
+
+---
+
+A solução é exigir:
+
+$$
+\boxed{
+\text{Invertibilidade}
+}
+$$
+
+---
+
+# 14. O que significa inverter um processo?
+
+Considere um MA(1) genérico:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+---
+
+Queremos escrever:
+
+$$
+Z_t
+$$
+
+em função de:
+
+$$
+X_t
+\,,\,
+X_{t-1}
+\,,\,
+X_{t-2}
+\,,\ldots
+$$
+
+---
+
+Ou seja:
+
+queremos "desfazer" o modelo.
+
+---
+
+# 15. Isolando Zt
+
+A partir de:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+obtemos:
+
+$$
+Z_t
+=
+X_t
+-
+\beta Z_{t-1}
+$$
+
+---
+
+Mas ainda existe:
+
+$$
+Z_{t-1}
+$$
+
+na expressão.
+
+---
+
+# 16. Substituição sucessiva
+
+Aplicamos a mesma fórmula em:
+
+$$
+Z_{t-1}
+$$
+
+---
+
+Temos:
+
+$$
+Z_{t-1}
+=
+X_{t-1}
+-
+\beta Z_{t-2}
+$$
+
+---
+
+Substituindo:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 Z_{t-2}
+$$
+
+---
+
+Continuando:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 X_{t-2}
+-
+\beta^3 X_{t-3}
++\cdots
+$$
+
+---
+
+# 17. Surge um AR infinito
+
+Obtemos:
+
+$$
+\boxed{
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 X_{t-2}
+-
+\beta^3 X_{t-3}
++\cdots
+}
+$$
+
+---
+
+Ou seja:
+
+o processo MA(1) foi transformado em um AR($\infty$).
+
+---
+
+Essa é a primeira manifestação da dualidade AR-MA.
+
+---
+
+# 18. Obtenção usando o operador B
+
+Escrevemos:
+
+$$
+X_t
+=
+(1+\beta B)Z_t
+$$
+
+---
+
+Definimos:
+
+$$
+\beta(B)
+=
+1+\beta B
+$$
+
+---
+
+Queremos:
+
+$$
+Z_t
+=
+\beta(B)^{-1}X_t
+$$
+
+---
+
+Portanto:
+
+$$
+\beta(B)^{-1}
+=
+\frac1{1+\beta B}
+$$
+
+---
+
+# 19. Utilizando a série geométrica
+
+Do notebook anterior:
+
+$$
+\frac1{1-r}
+=
+1+r+r^2+r^3+\cdots
+$$
+
+---
+
+Tomando:
+
+$$
+r=-\beta B
+$$
+
+obtemos:
+
+$$
+\frac1{1+\beta B}
+=
+1
+-\beta B
++\beta^2B^2
+-\beta^3B^3
++\cdots
+$$
+
+---
+
+# 20. Aplicando ao processo
+
+Multiplicando por:
+
+$$
+X_t
+$$
+
+---
+
+Temos:
+
+$$
+Z_t
+=
+(1
+-\beta B
++\beta^2B^2
+-\beta^3B^3
++\cdots)X_t
+$$
+
+---
+
+Ou:
+
+$$
+Z_t
+=
+X_t
+-\beta X_{t-1}
++\beta^2 X_{t-2}
+-\beta^3 X_{t-3}
++\cdots
+$$
+
+---
+
+Mesmo resultado obtido por substituição sucessiva.
+
+---
+
+# 21. Surge um novo problema
+
+Agora temos uma série infinita:
+
+$$
+1
+-\beta
++\beta^2
+-\beta^3
++\cdots
+$$
+
+---
+
+Mas será que essa série converge?
+
+---
+
+Se não convergir:
+
+a representação deixa de fazer sentido.
+
+---
+
+Logo precisamos de uma condição adicional.
+
+---
+
+# 22. Condição de convergência
+
+A série geométrica converge se:
+
+$$
+|\beta|
+<1
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+|\beta|
+<1
+}
+$$
+
+---
+
+é a condição necessária para que a inversão exista.
+
+---
+
+# 23. Definição de invertibilidade
+
+Um processo é invertível quando:
+
+$$
+Z_t
+=
+\sum_{k=0}^{\infty}
+\pi_kX_{t-k}
+$$
+
+---
+
+e a série:
+
+$$
+\sum_{k=0}^{\infty}
+|\pi_k|
+$$
+
+é convergente.
+
+---
+
+Em palavras:
+
+> conseguimos expressar o ruído atual através de uma combinação infinita dos valores observados da série.
+
+---
+
+# 24. Aplicando aos dois modelos
+
+## Modelo 1
+
+$$
+\beta=2
+$$
+
+---
+
+Resulta em:
+
+$$
+\sum_{k=0}^{\infty}
+2^k
+$$
+
+---
+
+Essa série diverge.
+
+Logo:
+
+$$
+\boxed{
+\text{Não é invertível}
+}
+$$
+
+---
+
+## Modelo 2
+
+$$
+\beta=\frac12
+$$
+
+---
+
+Temos:
+
+$$
+\sum_{k=0}^{\infty}
+\left(\frac12\right)^k
+$$
+
+---
+
+Que converge.
+
+Logo:
+
+$$
+\boxed{
+\text{É invertível}
+}
+$$
+
+---
+
+# 25. Escolha do modelo
+
+Como ambos possuem a mesma ACF:
+
+$$
+\rho(1)
+=
+\frac25
+$$
+
+---
+
+Mantemos apenas o modelo invertível.
+
+Portanto:
+
+$$
+X_t
+=
+Z_t
++
+\frac12Z_{t-1}
+$$
+
+é o representante escolhido.
+
+---
+
+# 26. Resultado fundamental
+
+A condição de invertibilidade elimina ambiguidades.
+
+Assim:
+
+$$
+\boxed{
+\text{Uma ACF}
+\Rightarrow
+\text{um único modelo MA}
+}
+$$
+
+---
+
+Esse resultado é crucial para a identificação de modelos em séries temporais.
+
+---
+
+# 27. O que aprendemos?
+
+Aprendemos:
+
+- que dois processos MA podem compartilhar a mesma ACF;
+- por que isso gera um problema de identificação;
+- como inverter um processo MA(1);
+- como escrever MA(1) como AR($\infty$);
+- a utilização da série geométrica;
+- a definição de invertibilidade;
+- a condição:
+
+$$
+|\beta|<1
+$$
+
+- o papel da invertibilidade na unicidade dos modelos.
+
+Trecho do curso:
+
+> "For invertibility to hold, we choose the model with |β|<1."
+
+---
+
+# 28. Exercícios guiados
+
+## Exercício 1
+
+Mostre que:
+
+$$
+X_t
+=
+Z_t
++
+0.4Z_{t-1}
+$$
+
+é invertível.
+
+---
+
+## Exercício 2
+
+Mostre que:
+
+$$
+X_t
+=
+Z_t
++
+3Z_{t-1}
+$$
+
+não é invertível.
+
+---
+
+## Exercício 3
+
+Obtenha os três primeiros termos de:
+
+$$
+Z_t
+=
+(1+\beta B)^{-1}X_t
+$$
+
+---
+
+## Exercício 4
+
+Explique por que duas ACFs iguais podem gerar um problema de modelagem.
+
+---
+
+## Exercício 5
+
+Qual é a condição necessária para a convergência:
+
+$$
+1-\beta+\beta^2-\beta^3+\cdots
+$$
+
+?
+
+---
+
+# 29. Notas para gravação da aula
+
+- Mostrar claramente o problema dos dois modelos MA(1).
+- Derivar a ACF passo a passo.
+- Destacar a ambiguidade gerada pela mesma ACF.
+- Explicar a inversão tanto por substituição quanto por operadores.
+- Revisar rapidamente a série geométrica.
+- Dar grande destaque à condição:
+
+$$
+|\beta|<1
+$$
+
+- Preparar o terreno para o próximo notebook sobre dualidade AR-MA e condição geral de invertibilidade.

@@ -1,0 +1,982 @@
+---
+title: "Module 3 — Mean Square Convergence"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O conceito de convergência em média quadrática.
+- Como sequências de variáveis aleatórias podem convergir.
+- Por que convergência de séries infinitas é importante em séries temporais.
+- A justificativa matemática da invertibilidade de processos MA(1).
+- A condição necessária e suficiente para invertibilidade de MA(1).
+- A relação entre convergência, operador backshift e raízes do polinômio característico.
+
+Trecho do curso:
+
+> "The infinite sum is convergent in the mean-square sense if and only if |β| < 1."
+
+---
+
+# 2. Motivação
+
+No notebook anterior mostramos que:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+pode ser invertido em:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 X_{t-2}
+-
+\beta^3 X_{t-3}
++\cdots
+$$
+
+---
+
+Essa representação é extremamente importante.
+
+Entretanto surge uma questão fundamental:
+
+> Será que essa série infinita realmente converge?
+
+Se ela não convergir, a inversão deixa de fazer sentido matemático.
+
+Precisamos então definir o que significa convergência quando estamos trabalhando com variáveis aleatórias.
+
+---
+
+# 3. O problema da convergência
+
+Em Cálculo aprendemos que uma sequência:
+
+$$
+a_1,a_2,a_3,\ldots
+$$
+
+converge se:
+
+$$
+a_n
+\to
+a
+$$
+
+---
+
+Mas agora estamos trabalhando com:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+onde cada elemento é uma variável aleatória.
+
+---
+
+A pergunta é:
+
+> O que significa dizer que uma variável aleatória converge para outra?
+
+Existem diversas definições possíveis.
+
+Neste curso utilizaremos:
+
+$$
+\text{Convergência em Média Quadrática}
+$$
+
+---
+
+# 4. Definição de convergência em média quadrática
+
+Considere uma sequência de variáveis aleatórias:
+
+$$
+X_1,X_2,X_3,\ldots
+$$
+
+e uma variável aleatória limite:
+
+$$
+X
+$$
+
+---
+
+Dizemos que:
+
+$$
+X_n
+\stackrel{MS}{\longrightarrow}
+X
+$$
+
+quando:
+
+$$
+\boxed{
+E[(X_n-X)^2]
+\to 0
+}
+$$
+
+---
+
+à medida que:
+
+$$
+n\to\infty
+$$
+
+---
+
+# 5. Interpretando a definição
+
+Observe a expressão:
+
+$$
+(X_n-X)^2
+$$
+
+---
+
+Ela mede:
+
+> o erro quadrático entre as duas variáveis aleatórias.
+
+---
+
+Tomando a esperança:
+
+$$
+E[(X_n-X)^2]
+$$
+
+obtemos o erro quadrático médio.
+
+---
+
+Quando esse erro converge para zero, as duas variáveis tornam-se indistinguíveis em média quadrática.
+
+---
+
+# 6. Intuição geométrica
+
+Pense em:
+
+$$
+X_n
+$$
+
+como uma aproximação de:
+
+$$
+X
+$$
+
+---
+
+Quanto maior:
+
+$$
+n
+$$
+
+mais próxima fica a aproximação.
+
+---
+
+Quando:
+
+$$
+E[(X_n-X)^2]
+=
+0
+$$
+
+as duas variáveis coincidem perfeitamente.
+
+---
+
+Quando:
+
+$$
+E[(X_n-X)^2]
+\rightarrow 0
+$$
+
+estamos nos aproximando desse cenário.
+
+---
+
+# 7. Onde essa definição será utilizada?
+
+Queremos verificar a convergência da série:
+
+$$
+Z_t
+=
+\sum_{k=0}^{\infty}
+(-\beta)^k X_{t-k}
+$$
+
+---
+
+Que surgiu ao inverter:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+---
+
+Precisamos garantir que a soma infinita tenha significado matemático.
+
+---
+
+# 8. Relembrando o MA(1)
+
+Considere:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+---
+
+Sua representação invertida é:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 X_{t-2}
+-\cdots
+$$
+
+---
+
+Chamemos a soma parcial de ordem n:
+
+$$
+S_n
+=
+\sum_{k=0}^{n}
+(-\beta)^k X_{t-k}
+$$
+
+---
+
+# 9. O que precisamos provar?
+
+Precisamos mostrar que:
+
+$$
+S_n
+\to
+Z_t
+$$
+
+em média quadrática.
+
+---
+
+Ou seja:
+
+$$
+E[(S_n-Z_t)^2]
+\to 0
+$$
+
+---
+
+Essa será nossa condição de convergência.
+
+---
+
+# 10. Relembrando a autocovariância de MA(1)
+
+Para um processo:
+
+$$
+MA(1)
+$$
+
+temos:
+
+$$
+\gamma(k)
+=
+0
+\quad
+k>1
+$$
+
+---
+
+Além disso:
+
+$$
+\gamma(1)
+=
+\beta\sigma_Z^2
+$$
+
+---
+
+E:
+
+$$
+\gamma(0)
+=
+(1+\beta^2)
+\sigma_Z^2
+$$
+
+---
+
+Esses resultados serão utilizados na demonstração.
+
+---
+
+# 11. Construindo o erro quadrático
+
+Queremos calcular:
+
+$$
+E[(S_n-Z_t)^2]
+$$
+
+---
+
+Expandindo:
+
+$$
+E[S_n^2]
+-
+2E[S_nZ_t]
++
+E[Z_t^2]
+$$
+
+---
+
+Essa expressão parece complicada.
+
+Mas pode ser simplificada utilizando as propriedades da autocovariância.
+
+---
+
+# 12. Utilizando a estrutura MA(1)
+
+Lembre:
+
+Após lag 1:
+
+$$
+\gamma(k)=0
+$$
+
+---
+
+Isso significa que muitos produtos cruzados desaparecem.
+
+A álgebra fica muito mais simples do que parece inicialmente.
+
+---
+
+Após a simplificação completa chegamos ao resultado:
+
+$$
+\boxed{
+E[(S_n-Z_t)^2]
+=
+\sigma_Z^2
+\beta^{2n+2}
+}
+$$
+
+---
+
+Esse é o ponto central da demonstração.
+
+---
+
+# 13. Interpretando o resultado
+
+Temos:
+
+$$
+E[(S_n-Z_t)^2]
+=
+\sigma_Z^2
+\beta^{2n+2}
+$$
+
+---
+
+Como:
+
+$$
+\sigma_Z^2
+$$
+
+é constante,
+
+tudo depende do comportamento de:
+
+$$
+\beta^{2n+2}
+$$
+
+---
+
+# 14. Quando o erro converge para zero?
+
+Perguntamos:
+
+$$
+\beta^{2n+2}
+\to 0
+?
+$$
+
+---
+
+Em teoria de séries sabemos que isso acontece apenas quando:
+
+$$
+|\beta|<1
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+|\beta|<1
+}
+$$
+
+---
+
+é a condição necessária.
+
+---
+
+# 15. É também suficiente
+
+Observe:
+
+Se:
+
+$$
+|\beta|<1
+$$
+
+então:
+
+$$
+\beta^{2n+2}
+\to 0
+$$
+
+---
+
+Portanto:
+
+$$
+E[(S_n-Z_t)^2]
+\to 0
+$$
+
+---
+
+Concluímos:
+
+$$
+S_n
+\to
+Z_t
+$$
+
+em média quadrática.
+
+---
+
+Assim:
+
+$$
+|\beta|<1
+$$
+
+também é suficiente.
+
+---
+
+# 16. Resultado principal
+
+Obtivemos:
+
+$$
+\boxed{
+|\beta|<1
+}
+$$
+
+---
+
+como condição necessária e suficiente para a invertibilidade do MA(1).
+
+---
+
+Esse é exatamente o mesmo resultado obtido anteriormente utilizando:
+
+- séries geométricas;
+- expansão do operador;
+- raízes do polinômio.
+
+---
+
+Agora temos uma demonstração rigorosa.
+
+---
+
+# 17. Conexão com as raízes do polinômio
+
+Lembre que:
+
+$$
+\beta(B)
+=
+1+\beta B
+$$
+
+---
+
+A raiz é:
+
+$$
+B
+=
+-\frac1\beta
+$$
+
+---
+
+Se:
+
+$$
+|\beta|<1
+$$
+
+então:
+
+$$
+\left|
+-\frac1\beta
+\right|
+>1
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+\text{A raiz está fora do círculo unitário}
+}
+$$
+
+---
+
+# 18. Interpretando o círculo unitário
+
+A condição:
+
+$$
+|\beta|<1
+$$
+
+---
+
+equivale a:
+
+$$
+\left|
+-\frac1\beta
+\right|
+>1
+$$
+
+---
+
+Ou seja:
+
+a raiz do polinômio:
+
+$$
+1+\beta B
+$$
+
+está fora do círculo unitário.
+
+---
+
+Essa é a condição geral de invertibilidade que veremos para MA(q).
+
+---
+
+# 19. O que realmente está acontecendo?
+
+Quando:
+
+$$
+|\beta|<1
+$$
+
+os coeficientes:
+
+$$
+1,
+-\beta,
+\beta^2,
+-\beta^3,
+\ldots
+$$
+
+tornam-se cada vez menores.
+
+---
+
+A contribuição dos termos antigos desaparece progressivamente.
+
+A soma converge.
+
+---
+
+Quando:
+
+$$
+|\beta|>1
+$$
+
+os coeficientes crescem.
+
+A soma explode.
+
+A convergência falha.
+
+---
+
+# 20. Exemplo numérico
+
+Considere:
+
+$$
+\beta=0.5
+$$
+
+---
+
+Os coeficientes são:
+
+$$
+1
+,-
+0.5
+,
+0.25
+,
+-0.125
+,\ldots
+$$
+
+---
+
+Claramente:
+
+$$
+\beta^n
+\to 0
+$$
+
+---
+
+O erro quadrático tende a zero.
+
+O processo é invertível.
+
+---
+
+# 21. Exemplo não invertível
+
+Considere:
+
+$$
+\beta=2
+$$
+
+---
+
+Os coeficientes tornam-se:
+
+$$
+1,
+-2,
+4,
+-8,
+16,
+-32,
+\ldots
+$$
+
+---
+
+O valor absoluto cresce sem limite.
+
+Consequentemente:
+
+$$
+\beta^{2n+2}
+\nrightarrow 0
+$$
+
+---
+
+A convergência falha.
+
+---
+
+# 22. Conexão com a teoria futura
+
+A convergência em média quadrática aparecerá novamente quando estudarmos:
+
+- MA(q) invertíveis;
+- AR(p) estacionários;
+- AR($\infty$);
+- MA($\infty$);
+- representações infinitas.
+
+---
+
+Embora raramente façamos essas demonstrações na prática, elas justificam rigorosamente os resultados utilizados ao longo do curso.
+
+---
+
+# 23. Resumo conceitual
+
+Partimos de:
+
+$$
+X_t
+=
+Z_t
++
+\beta Z_{t-1}
+$$
+
+---
+
+Invertemos para:
+
+$$
+Z_t
+=
+X_t
+-
+\beta X_{t-1}
++
+\beta^2 X_{t-2}
+-\cdots
+$$
+
+---
+
+Definimos:
+
+$$
+S_n
+=
+\sum_{k=0}^{n}
+(-\beta)^k X_{t-k}
+$$
+
+---
+
+Calculamos:
+
+$$
+E[(S_n-Z_t)^2]
+$$
+
+---
+
+Obtivemos:
+
+$$
+\sigma_Z^2\beta^{2n+2}
+$$
+
+---
+
+Concluímos:
+
+$$
+|\beta|<1
+$$
+
+---
+
+Logo:
+
+$$
+MA(1)
+\text{ é invertível}
+$$
+
+quando:
+
+$$
+|\beta|<1
+$$
+
+---
+
+# 24. O que aprendemos?
+
+Aprendemos:
+
+- a definição de convergência em média quadrática;
+- como comparar variáveis aleatórias através do erro quadrático médio;
+- a justificativa matemática da invertibilidade do MA(1);
+- por que a série infinita precisa convergir;
+- a demonstração rigorosa da condição:
+
+$$
+|\beta|<1
+$$
+
+- a relação entre convergência e círculo unitário.
+
+Trecho do curso:
+
+> "The infinite series converges in the mean-square sense if and only if |β| < 1."
+
+---
+
+# 25. Exercícios guiados
+
+## Exercício 1
+
+Verifique se:
+
+$$
+\beta=0.7
+$$
+
+satisfaz a condição de invertibilidade.
+
+---
+
+## Exercício 2
+
+Verifique se:
+
+$$
+\beta=-1.2
+$$
+
+satisfaz a condição de invertibilidade.
+
+---
+
+## Exercício 3
+
+Explique por que:
+
+$$
+\beta^{2n+2}
+\rightarrow 0
+$$
+
+quando:
+
+$$
+|\beta|<1
+$$
+
+---
+
+## Exercício 4
+
+Determine a raiz do polinômio:
+
+$$
+1+0.4B
+$$
+
+e verifique sua posição em relação ao círculo unitário.
+
+---
+
+## Exercício 5
+
+Explique com suas palavras a diferença entre:
+
+- convergência de números;
+- convergência de variáveis aleatórias.
+
+---
+
+# 26. Notas para gravação da aula
+
+- Reforçar que esta é uma aula mais matemática e opcional.
+- Explicar cuidadosamente a motivação da convergência.
+- Mostrar por que a série infinita precisa convergir para a inversão fazer sentido.
+- Conectar continuamente a demonstração com a invertibilidade.
+- Destacar o resultado final:
+
+$$
+|\beta|<1
+$$
+
+- Relacionar esse resultado ao círculo unitário apresentado na aula anterior.
+- Mostrar que essa demonstração fornece a justificativa rigorosa para a condição de invertibilidade usada em toda a teoria AR-MA.

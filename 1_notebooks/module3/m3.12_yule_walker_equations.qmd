@@ -1,0 +1,977 @@
+---
+title: "Module 3 — Yule-Walker Equations"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- O que são as equações de Yule-Walker.
+- Como derivar a ACF de processos AR(p).
+- Como utilizar estacionariedade na derivação.
+- Como transformar um problema de autocorrelação em uma equação de diferença.
+- Como resolver a ACF de um AR(2).
+- Como conectar AR(p), equações de diferença e ACF.
+- Como validar teoricamente resultados observados em simulação.
+
+Trecho do curso:
+
+> "Yule-Walker equations are the difference equations governing the ACF of an autoregressive process."
+
+---
+
+# 2. Motivação
+
+No notebook anterior aprendemos a resolver equações de diferença.
+
+A pergunta agora é:
+
+> Como obter a ACF teórica de um processo AR(p)?
+
+Já vimos que para AR(1):
+
+$$
+\rho(k)
+=
+\phi^k
+$$
+
+Mas para:
+
+$$
+AR(2)
+$$
+
+ou
+
+$$
+AR(p)
+$$
+
+o problema torna-se mais complexo.
+
+---
+
+As equações de Yule-Walker fornecem exatamente a ferramenta necessária para resolver esse problema.
+
+---
+
+# 3. Ideia geral
+
+O procedimento será:
+
+1. Assumir que o processo é estacionário.
+2. Multiplicar o modelo AR por uma defasagem.
+3. Tomar esperança dos dois lados.
+4. Reescrever o resultado usando autocovariâncias.
+5. Obter uma equação de diferença para:
+
+$$
+\rho(k)
+$$
+
+6. Resolver essa equação.
+
+---
+
+# 4. O que são as Equações de Yule-Walker?
+
+As equações de Yule-Walker descrevem a relação entre:
+
+- os coeficientes AR;
+- a função de autocorrelação.
+
+---
+
+Em outras palavras:
+
+elas permitem obter a ACF teórica de um processo autoregressivo.
+
+---
+
+# 5. Processo AR(2) utilizado na aula
+
+Vamos trabalhar com:
+
+$$
+X_t
+=
+\frac13 X_{t-1}
++
+\frac12 X_{t-2}
++
+Z_t
+$$
+
+---
+
+onde:
+
+$$
+Z_t
+\sim iid(0,\sigma_Z^2)
+$$
+
+---
+
+Esse será nosso exemplo ao longo de toda a aula.
+
+---
+
+# 6. Verificando a estacionariedade
+
+O polinômio autoregressivo é:
+
+$$
+\Phi(B)
+=
+1
+-
+\frac13 B
+-
+\frac12 B^2
+$$
+
+---
+
+Calculando as raízes:
+
+$$
+\Phi(B)=0
+$$
+
+obtemos:
+
+$$
+B
+=
+\frac{-2\pm\sqrt{76}}{6}
+$$
+
+---
+
+Ambas possuem módulo maior que 1.
+
+Portanto:
+
+$$
+\boxed{
+AR(2)
+\text{ estacionário}
+}
+$$
+
+---
+
+Podemos então aplicar Yule-Walker.
+
+---
+
+# 7. Obtendo a média
+
+Antes de trabalhar com autocorrelações, vamos verificar a média.
+
+Tomando esperança:
+
+$$
+E[X_t]
+=
+\frac13E[X_{t-1}]
++
+\frac12E[X_{t-2}]
++
+E[Z_t]
+$$
+
+---
+
+Como o processo é estacionário:
+
+$$
+E[X_t]
+=
+E[X_{t-1}]
+=
+E[X_{t-2}]
+=
+\mu
+$$
+
+---
+
+Além disso:
+
+$$
+E[Z_t]=0
+$$
+
+---
+
+Portanto:
+
+$$
+\mu
+=
+\frac13\mu
++
+\frac12\mu
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+\mu=0
+}
+$$
+
+---
+
+# 8. Começando a derivação
+
+A ideia central consiste em multiplicar o modelo por:
+
+$$
+X_{t-k}
+$$
+
+---
+
+Temos:
+
+$$
+X_tX_{t-k}
+=
+\frac13X_{t-1}X_{t-k}
++
+\frac12X_{t-2}X_{t-k}
++
+Z_tX_{t-k}
+$$
+
+---
+
+Agora tomamos esperança dos dois lados.
+
+---
+
+# 9. Aplicando esperança
+
+Obtemos:
+
+$$
+E[X_tX_{t-k}]
+=
+\frac13E[X_{t-1}X_{t-k}]
++
+\frac12E[X_{t-2}X_{t-k}]
++
+E[Z_tX_{t-k}]
+$$
+
+---
+
+# 10. Utilizando autocovariâncias
+
+Como:
+
+$$
+\mu=0
+$$
+
+podemos escrever:
+
+$$
+E[X_tX_{t-k}]
+=
+\gamma(k)
+$$
+
+---
+
+Além disso:
+
+$$
+E[X_{t-1}X_{t-k}]
+=
+\gamma(k-1)
+$$
+
+---
+
+e
+
+$$
+E[X_{t-2}X_{t-k}]
+=
+\gamma(k-2)
+$$
+
+---
+
+# 11. Hipótese fundamental
+
+Assumimos que:
+
+$$
+E[Z_tX_{t-k}]
+=
+0
+$$
+
+---
+
+Em outras palavras:
+
+o choque atual não está correlacionado com estados passados.
+
+---
+
+Isso elimina o último termo.
+
+---
+
+# 12. Equação para a autocovariância
+
+Obtemos:
+
+$$
+\boxed{
+\gamma(k)
+=
+\frac13\gamma(k-1)
++
+\frac12\gamma(k-2)
+}
+$$
+
+---
+
+Observe:
+
+já encontramos uma equação de diferença.
+
+---
+
+# 13. Passando para autocorrelação
+
+Sabemos que:
+
+$$
+\rho(k)
+=
+\frac{\gamma(k)}
+{\gamma(0)}
+$$
+
+---
+
+Dividindo a equação inteira por:
+
+$$
+\gamma(0)
+$$
+
+---
+
+Resulta:
+
+$$
+\boxed{
+\rho(k)
+=
+\frac13\rho(k-1)
++
+\frac12\rho(k-2)
+}
+$$
+
+---
+
+Essas são as Equações de Yule-Walker para este processo.
+
+---
+
+# 14. Observação importante
+
+A partir deste ponto:
+
+o problema de séries temporais tornou-se um problema de equações de diferença.
+
+---
+
+Exatamente o conteúdo estudado no notebook anterior.
+
+---
+
+# 15. Resolvendo a equação de diferença
+
+Assumimos:
+
+$$
+\rho(k)
+=
+\lambda^k
+$$
+
+---
+
+Substituindo:
+
+$$
+\lambda^k
+=
+\frac13\lambda^{k-1}
++
+\frac12\lambda^{k-2}
+$$
+
+---
+
+Dividindo por:
+
+$$
+\lambda^{k-2}
+$$
+
+obtemos:
+
+$$
+\lambda^2
+-
+\frac13\lambda
+-
+\frac12
+=
+0
+$$
+
+---
+
+# 16. Equação característica
+
+Temos:
+
+$$
+\boxed{
+\lambda^2
+-
+\frac13\lambda
+-
+\frac12
+=
+0
+}
+$$
+
+---
+
+Essa é a equação característica da ACF.
+
+---
+
+# 17. Resolvendo as raízes
+
+Aplicando Bhaskara:
+
+$$
+\lambda_1
+=
+\frac{2+\sqrt{76}}{12}
+$$
+
+---
+
+$$
+\lambda_2
+=
+\frac{2-\sqrt{76}}{12}
+$$
+
+---
+
+# 18. Solução geral da ACF
+
+Portanto:
+
+$$
+\boxed{
+\rho(k)
+=
+c_1\lambda_1^k
++
+c_2\lambda_2^k
+}
+$$
+
+---
+
+Ainda precisamos descobrir:
+
+$$
+c_1
+\qquad
+e
+\qquad
+c_2
+$$
+
+---
+
+# 19. Primeira restrição
+
+Sabemos sempre que:
+
+$$
+\rho(0)=1
+$$
+
+---
+
+Logo:
+
+$$
+c_1+c_2=1
+$$
+
+---
+
+Essa é nossa primeira equação.
+
+---
+
+# 20. Segunda restrição
+
+Utilizamos:
+
+$$
+\rho(k)=\rho(-k)
+$$
+
+---
+
+Para:
+
+$$
+k=1
+$$
+
+temos:
+
+$$
+\rho(1)
+=
+\frac13\rho(0)
++
+\frac12\rho(-1)
+$$
+
+---
+
+Como:
+
+$$
+\rho(-1)=\rho(1)
+$$
+
+obtemos:
+
+$$
+\rho(1)
+=
+\frac13
++
+\frac12\rho(1)
+$$
+
+---
+
+# 21. Obtendo ρ(1)
+
+Resolvendo:
+
+$$
+\rho(1)
+-
+\frac12\rho(1)
+=
+\frac13
+$$
+
+---
+
+Temos:
+
+$$
+\frac12\rho(1)
+=
+\frac13
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\rho(1)
+=
+\frac23
+}
+$$
+
+---
+
+# 22. Construindo o sistema
+
+Substituindo na solução:
+
+$$
+c_1+c_2=1
+$$
+
+---
+
+e
+
+$$
+c_1\lambda_1
++
+c_2\lambda_2
+=
+\frac23
+$$
+
+---
+
+Temos um sistema de duas equações.
+
+---
+
+# 23. Solução dos coeficientes
+
+Resolvendo:
+
+$$
+c_1
+=
+\frac{4+\sqrt6}{8}
+$$
+
+---
+
+$$
+c_2
+=
+\frac{4-\sqrt6}{8}
+$$
+
+---
+
+# 24. ACF final do processo
+
+Finalmente:
+
+$$
+\boxed{
+\rho(k)
+=
+\frac{4+\sqrt6}{8}
+\left(
+\frac{2+\sqrt{76}}{12}
+\right)^k
++
+\frac{4-\sqrt6}{8}
+\left(
+\frac{2-\sqrt{76}}{12}
+\right)^k
+}
+$$
+
+---
+
+para:
+
+$$
+k\ge0
+$$
+
+---
+
+E:
+
+$$
+\rho(-k)
+=
+\rho(k)
+$$
+
+---
+
+# 25. Interpretação do resultado
+
+Obtivemos uma expressão fechada para a ACF.
+
+---
+
+Agora podemos calcular:
+
+$$
+\rho(1)
+$$
+
+$$
+\rho(2)
+$$
+
+$$
+\rho(10)
+$$
+
+ou qualquer outro valor.
+
+---
+
+Sem necessidade de simulação.
+
+---
+
+# 26. Comparação com simulação
+
+A aula compara:
+
+- ACF obtida via teoria;
+- ACF estimada via R.
+
+---
+
+O comportamento observado é muito semelhante.
+
+---
+
+A ACF teórica explica a estrutura observada na série simulada.
+
+---
+
+# 27. O papel das Equações de Yule-Walker
+
+As Equações de Yule-Walker transformam:
+
+$$
+AR(p)
+$$
+
+em:
+
+$$
+\text{equações de diferença}
+$$
+
+---
+
+Que podem ser resolvidas utilizando técnicas algébricas.
+
+---
+
+Essa é uma das conexões mais elegantes de toda a teoria de séries temporais.
+
+---
+
+# 28. Generalização
+
+Para um AR(p):
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+\cdots
++
+\phi_pX_{t-p}
++
+Z_t
+$$
+
+---
+
+As Equações de Yule-Walker assumem a forma:
+
+$$
+\boxed{
+\rho(k)
+=
+\phi_1\rho(k-1)
++
+\cdots
++
+\phi_p\rho(k-p)
+}
+$$
+
+---
+
+Essa é uma equação de diferença de ordem p.
+
+---
+
+# 29. Resumo do procedimento
+
+Etapa 1:
+
+Assuma estacionariedade.
+
+---
+
+Etapa 2:
+
+Multiplique por:
+
+$$
+X_{t-k}
+$$
+
+---
+
+Etapa 3:
+
+Tome esperança.
+
+---
+
+Etapa 4:
+
+Reescreva em termos de:
+
+$$
+\gamma(k)
+$$
+
+---
+
+Etapa 5:
+
+Divida por:
+
+$$
+\gamma(0)
+$$
+
+---
+
+Etapa 6:
+
+Obtenha a equação de diferença para:
+
+$$
+\rho(k)
+$$
+
+---
+
+Etapa 7:
+
+Resolva utilizando a equação característica.
+
+---
+
+# 30. O que aprendemos?
+
+Aprendemos:
+
+- o que são as Equações de Yule-Walker;
+- como derivá-las;
+- como obter a ACF de um AR(2);
+- como utilizar equações de diferença;
+- como determinar coeficientes da solução;
+- como validar resultados teóricos através de simulação.
+
+Trecho do curso:
+
+> "Yule-Walker equations govern the autocorrelation function of the underlying autoregressive process."
+
+---
+
+# 31. Exercícios guiados
+
+## Exercício 1
+
+Mostre que as Equações de Yule-Walker para:
+
+$$
+X_t
+=
+0.5X_{t-1}
++
+Z_t
+$$
+
+produzem:
+
+$$
+\rho(k)
+=
+0.5\rho(k-1)
+$$
+
+---
+
+## Exercício 2
+
+Determine:
+
+$$
+\rho(1)
+$$
+
+para o AR(2) utilizado nesta aula.
+
+---
+
+## Exercício 3
+
+Explique por que:
+
+$$
+\rho(k)=\rho(-k)
+$$
+
+---
+
+## Exercício 4
+
+Monte a equação característica associada ao AR(2).
+
+---
+
+## Exercício 5
+
+Explique a relação entre:
+
+- Yule-Walker;
+- equações de diferença;
+- ACF.
+
+---
+
+# 32. Notas para gravação da aula
+
+- Explicar cuidadosamente a motivação de Yule-Walker.
+- Mostrar a derivação linha por linha.
+- Conectar continuamente com o notebook anterior.
+- Reforçar o papel da estacionariedade.
+- Destacar a transformação para uma equação de diferença.
+- Resolver o exemplo AR(2) completamente.
+- Mostrar que a teoria e a simulação produzem resultados compatíveis.
+- Encerrar destacando como Yule-Walker conecta AR(p), ACF e recorrências matemáticas.
