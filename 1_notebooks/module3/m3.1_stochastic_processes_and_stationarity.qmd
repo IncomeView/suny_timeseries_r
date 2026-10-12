@@ -82,11 +82,7 @@ $$
 onde:
 
 $$
-X_i=
-\begin{cases}
-1,& \text{cara}\\
-0,& \text{coroa}
-\end{cases}
+X_i=\begin{cases}1,& \text{cara}\\0,& \text{coroa}\end{cases}
 $$
 
 Uma sequência observada pode ser:
@@ -198,16 +194,31 @@ Esse é exatamente o problema que a estacionariedade ajuda a resolver.
 
 ---
 
+
+
 # 6. Função média
+
+## preview
+
+Mean function: $\mu(t) \equiv \mu _t \equiv E[X(t)]$  
+Variance function: $\sigma^2(t) \equiv \sigma _t^2 \equiv Var(X(t))$
+
+|$X_1$|$X_2$|$X_3$|$...$|$X_N$|
+|-|-|-|-|-|-|
+|$E[X_1]=\mu _1$|$E[X_2]=\mu _2$|$E[X_3]=\mu _3$|$...$|$E[X_N]=\mu _N$|
+|$V[X_1]=\sigma _1^2$|$V[X_2]=\sigma _2^2$|$V[X_3]=\sigma _3^2$|$...$|$V[X_N]=\sigma _N^2$|
+
+<br>
+
+----
+
 
 Como cada posição do processo é uma variável aleatória, podemos calcular sua esperança.
 
 Definimos:
 
 $$
-\mu(t)
-=
-E[X_t]
+\mu(t)=E[X_t]
 $$
 
 Essa função é chamada de função média.

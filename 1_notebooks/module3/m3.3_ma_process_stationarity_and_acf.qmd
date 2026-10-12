@@ -33,22 +33,13 @@ Trecho do curso:
 Começamos com uma sequência de ruídos brancos:
 
 $$
-Z_t
-\sim iid(0,\sigma_Z^2)
+Z_t\sim iid(0,\sigma_Z^2)
 $$
 
 e construímos um novo processo:
 
 $$
-X_t
-=
-\beta_0 Z_t
-+
-\beta_1 Z_{t-1}
-+
-\cdots
-+
-\beta_q Z_{t-q}
+X_t=\beta_0 Z_t+\beta_1 Z_{t-1}+\cdots+\beta_q Z_{t-q}
 $$
 
 Esse modelo é chamado:
@@ -72,19 +63,13 @@ representa a quantidade máxima de defasagens utilizadas.
 Na aula anterior mostramos que:
 
 $$
-E[X_t]
-=
-0
+E[X_t]=0
 $$
 
 e
 
 $$
-Var(X_t)
-=
-\sigma_Z^2
-\sum_{i=0}^{q}
-\beta_i^2
+Var(X_t)=\sigma_Z^2\sum_{i=0}^{q}\beta_i^2
 $$
 
 Portanto:
@@ -109,19 +94,13 @@ a função de autocovariância.
 Para duas variáveis aleatórias:
 
 $$
-X_t
-\quad
-\text{e}
-\quad
-X_{t+k}
+X_t\quad\text{e}\quad X_{t+k}
 $$
 
 a autocovariância é:
 
 $$
-\gamma(k)
-=
-Cov(X_t,X_{t+k})
+\gamma(k)=Cov(X_t,X_{t+k})
 $$
 
 ---
@@ -129,11 +108,7 @@ $$
 Em geral:
 
 $$
-Cov(X,Y)
-=
-E[XY]
--
-E[X]E[Y]
+Cov(X,Y)=E[XY]-E[X]E[Y]
 $$
 
 ---
@@ -141,17 +116,13 @@ $$
 Como já sabemos que:
 
 $$
-E[X_t]
-=
-0
+E[X_t]=0
 $$
 
 temos a simplificação:
 
 $$
-\gamma(k)
-=
-E[X_t X_{t+k}]
+\gamma(k)=E[X_t X_{t+k}]
 $$
 
 Esse resultado tornará a derivação muito mais simples.
@@ -163,15 +134,7 @@ Esse resultado tornará a derivação muito mais simples.
 Escrevemos:
 
 $$
-X_t
-=
-\beta_0 Z_t
-+
-\beta_1 Z_{t-1}
-+
-\cdots
-+
-\beta_q Z_{t-q}
+X_t=\beta_0 Z_t+\beta_1 Z_{t-1}+\cdots+\beta_q Z_{t-q}
 $$
 
 ---
@@ -179,15 +142,7 @@ $$
 E:
 
 $$
-X_{t+k}
-=
-\beta_0 Z_{t+k}
-+
-\beta_1 Z_{t+k-1}
-+
-\cdots
-+
-\beta_q Z_{t+k-q}
+X_{t+k}=\beta_0 Z_{t+k}+\beta_1 Z_{t+k-1}+\cdots+\beta_q Z_{t+k-q}
 $$
 
 ---
@@ -195,9 +150,7 @@ $$
 Substituindo:
 
 $$
-\gamma(k)
-=
-E[X_tX_{t+k}]
+\gamma(k)=E[X_tX_{t+k}]
 $$
 
 obtemos um produto de duas somas.
@@ -261,11 +214,7 @@ são independentes,
 temos:
 
 $$
-E[Z_iZ_j]
-=
-0
-\quad
-(i\neq j)
+E[Z_iZ_j]=0\quad(i\neq j)
 $$
 
 ---
@@ -273,9 +222,7 @@ $$
 E:
 
 $$
-E[Z_i^2]
-=
-\sigma_Z^2
+E[Z_i^2]=\sigma_Z^2
 $$
 
 ---
@@ -283,12 +230,7 @@ $$
 Portanto:
 
 $$
-E[Z_iZ_j]
-=
-\begin{cases}
-0,& i\neq j\\
-\sigma_Z^2,& i=j
-\end{cases}
+E[Z_iZ_j]=\begin{cases}0,& i\neq j\\\sigma_Z^2,& i=j\end{cases}
 $$
 
 ---
@@ -306,25 +248,13 @@ Todos os demais desaparecem.
 Considere:
 
 $$
-X_t
-=
-\beta_0 Z_t
-+
-\beta_1 Z_{t-1}
-+
-\beta_2 Z_{t-2}
+X_t=\beta_0 Z_t+\beta_1 Z_{t-1}+\beta_2 Z_{t-2}
 $$
 
 e
 
 $$
-X_{t+1}
-=
-\beta_0 Z_{t+1}
-+
-\beta_1 Z_t
-+
-\beta_2 Z_{t-1}
+X_{t+1}=\beta_0 Z_{t+1}+\beta_1 Z_t+\beta_2 Z_{t-1}
 $$
 
 ---
@@ -470,11 +400,7 @@ $$
 obtemos:
 
 $$
-\gamma(k)
-=
-\sigma_Z^2
-\sum_{i=0}^{q-k}
-\beta_i\beta_{i+k}
+\gamma(k)=\sigma_Z^2\sum_{i=0}^{q-k}\beta_i\beta_{i+k}
 $$
 
 ---
@@ -484,21 +410,8 @@ $$
 Reunindo os dois casos:
 
 $$
-\boxed{
-\gamma(k)
-=
-\begin{cases}
-0,
-&
-k>q
-\\
-\sigma_Z^2
-\sum_{i=0}^{q-k}
-\beta_i\beta_{i+k},
-&
-k\le q
-\end{cases}
-}
+\boxed{\gamma(k)=\begin{cases}0,&k>q\\\sigma_Z^2\sum_{i=0}^{q-k}
+\beta_i\beta_{i+k},&k\le q\end{cases}}
 $$
 
 ---
@@ -536,9 +449,7 @@ Lembre que um processo fracamente estacionário exige:
 Já mostramos:
 
 $$
-E[X_t]
-=
-0
+E[X_t]=0
 $$
 
 ---
@@ -546,11 +457,7 @@ $$
 Também mostramos:
 
 $$
-Var(X_t)
-=
-\sigma_Z^2
-\sum_{i=0}^{q}
-\beta_i^2
+Var(X_t)=\sigma_Z^2\sum_{i=0}^{q}\beta_i^2
 $$
 
 ---
@@ -558,9 +465,7 @@ $$
 E acabamos de provar:
 
 $$
-\gamma(k)
-=
-\gamma(t,t+k)
+\gamma(k)=\gamma(t,t+k)
 $$
 
 depende apenas de:
@@ -574,10 +479,7 @@ $$
 Logo:
 
 $$
-\boxed{
-MA(q)
-\text{ é fracamente estacionário}
-}
+\boxed{MA(q)\text{ é fracamente estacionário}}
 $$
 
 ---
@@ -587,10 +489,7 @@ $$
 A definição de autocorrelação é:
 
 $$
-\rho(k)
-=
-\frac{\gamma(k)}
-{\gamma(0)}
+\rho(k)=\frac{\gamma(k)}{\gamma(0)}
 $$
 
 ---
@@ -606,11 +505,7 @@ $$
 Da fórmula geral:
 
 $$
-\gamma(0)
-=
-\sigma_Z^2
-\sum_{i=0}^{q}
-\beta_i^2
+\gamma(0)=\sigma_Z^2\sum_{i=0}^{q}\beta_i^2
 $$
 
 ---
@@ -618,18 +513,8 @@ $$
 Substituindo na definição:
 
 $$
-\rho(k)
-=
-\frac{
-\sigma_Z^2
-\sum_{i=0}^{q-k}
-\beta_i\beta_{i+k}
-}
-{
-\sigma_Z^2
-\sum_{i=0}^{q}
-\beta_i^2
-}
+\rho(k)=\frac{\sigma_Z^2\sum_{i=0}^{q-k}\beta_i\beta_{i+k}}
+{\sigma_Z^2\sum_{i=0}^{q}\beta_i^2}
 $$
 
 ---
@@ -643,18 +528,8 @@ $$
 obtemos:
 
 $$
-\boxed{
-\rho(k)
-=
-\frac{
-\sum_{i=0}^{q-k}
-\beta_i\beta_{i+k}
-}
-{
-\sum_{i=0}^{q}
-\beta_i^2
-}
-}
+\boxed{\rho(k)=\frac{\sum_{i=0}^{q-k}\beta_i\beta_{i+k}}
+{\sum_{i=0}^{q}\beta_i^2}}
 $$
 
 ---
@@ -664,9 +539,7 @@ $$
 Lembre:
 
 $$
-\gamma(k)=0
-\quad
-(k>q)
+\gamma(k)=0\quad(k>q)
 $$
 
 ---
@@ -674,9 +547,7 @@ $$
 Portanto:
 
 $$
-\rho(k)=0
-\quad
-(k>q)
+\rho(k)=0\quad(k>q)
 $$
 
 ---
@@ -684,11 +555,7 @@ $$
 ## Resultado principal
 
 $$
-\boxed{
-\rho(k)=0
-\qquad
-k>q
-}
+\boxed{\rho(k)=0\qquadk>q}
 $$
 
 ---
@@ -702,11 +569,7 @@ A ACF de um processo MA(q) corta exatamente após a defasagem q.
 Considere:
 
 $$
-X_t
-=
-Z_t
-+
-0.6 Z_{t-1}
+X_t=Z_t+0.6 Z_{t-1}
 $$
 
 ---
@@ -752,13 +615,7 @@ $$
 Considere:
 
 $$
-X_t
-=
-Z_t
-+
-0.7Z_{t-1}
-+
-0.2Z_{t-2}
+X_t=Z_t+0.7Z_{t-1}+0.2Z_{t-2}
 $$
 
 ---
@@ -786,9 +643,7 @@ $$
 Mas:
 
 $$
-\rho(k)=0
-\quad
-k>2
+\rho(k)=0\quadk>2
 $$
 
 ---
@@ -802,11 +657,7 @@ O correlograma corta após lag 2.
 Para um processo MA(q):
 
 $$
-\rho(k)
-=
-0
-\quad
-(k>q)
+\rho(k)=0\quad(k>q)
 $$
 
 ---
@@ -816,9 +667,7 @@ Para um processo AR(1):
 (veremos mais adiante)
 
 $$
-\rho(k)
-=
-\phi^k
+\rho(k)=\phi^k
 $$
 
 ---
@@ -913,11 +762,7 @@ Após qual lag a ACF deve cortar?
 Considere:
 
 $$
-X_t
-=
-Z_t
-+
-0.4Z_{t-1}
+X_t=Z_t+0.4Z_{t-1}
 $$
 
 Quais valores de:
@@ -935,13 +780,7 @@ devem ser exatamente zero?
 Considere:
 
 $$
-X_t
-=
-Z_t
-+
-0.8Z_{t-1}
-+
-0.5Z_{t-2}
+X_t=Z_t+0.8Z_{t-1}+0.5Z_{t-2}
 $$
 
 Determine:

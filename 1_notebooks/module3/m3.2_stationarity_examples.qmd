@@ -91,12 +91,10 @@ Esses processos aparecem constantemente na literatura de séries temporais.
 
 O Ruído Branco é o exemplo mais simples de processo estacionário.
 
-Considere:
+Considere:  
 
 $$
-X_t
-\overset{iid}{\sim}
-N(\mu,\sigma^2)
+X_t\overset{iid}{\sim}N(\mu,\sigma^2)
 $$
 
 onde todas as variáveis aleatórias:
@@ -105,6 +103,9 @@ onde todas as variáveis aleatórias:
 - possuem a mesma distribuição;
 - possuem mesma média;
 - possuem mesma variância.
+
+> iid = independent and identically distributed | (independente e identicamente distribuído)
+
 
 ---
 
