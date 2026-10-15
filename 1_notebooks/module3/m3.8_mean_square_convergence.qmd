@@ -980,3 +980,5 @@ $$
 
 - Relacionar esse resultado ao círculo unitário apresentado na aula anterior.
 - Mostrar que essa demonstração fornece a justificativa rigorosa para a condição de invertibilidade usada em toda a teoria AR-MA.
+
+

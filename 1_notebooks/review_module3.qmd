@@ -1,0 +1,605 @@
+---
+title: "Review - Pratical Time Series Analysis"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+<br>
+
+## 1. Stochastic Processes
+
+> Coleção de variáveis aleatórias indexadas pelo tempo $\to X_t$  
+> $\quad\Rightarrow$ distribution normal $\to\quad X_t \sim \mathcal{N}(\mu_t,\sigma^2_t)$
+
+
+* **Mean:** $\quad \mu_t = E[X_t]$
+* **Variance:** $\quad \sigma_t^2 = Var(X_t)$
+* **Covariance:** $\quad \gamma(t_1,t_2)= E[(X_{t_1}-\mu_{t_1})(X_{t_2}-\mu_{t_2})] =Cov(X_{t_1},X_{t_2})$
+    * Forma geral
+* **Autocovariance:** $\quad \gamma(k)=Cov(X_t,X_{t+k})$
+    * onde: $\quad k=t_2-t_1$
+    * caso especial em séries temporais
+
+    
+<br>
+
+## 2. ACF Autocorrelation Function
+
+$-1 \leq \quad \rho(k)=\frac{\gamma_k}{\gamma_0} \quad \leq 1$
+
+* $\gamma_k:\quad$ Autocovariância na defasagem do lag $k$
+* $\gamma_0:\quad$ Variância da série temporal (na defasagem zero)
+    * $\gamma_0=VAR(X_t)$
+* **Estimativa da ACF**: 
+    * $\quad \mathcal{r}_k=\frac{\mathcal{C}_k}{\mathcal{C}_0}$
+        * $\mathcal{C}_k:\quad$ Autocovariância amostral
+        * $\mathcal{C}_0:\quad$ Variância amostral
+* **Propriedades da ACF**:
+    * $\rho(0)=1$
+    * $\rho(k)=\rho(-k)$
+* **Interpretation**
+    * $\rho(k)=1$ → correlação perfeita positiva
+    * $\rho(k)=0$ → ausência de correlação linear
+    * $\rho(k)=-1$ → correlação perfeita negativa
+
+
+<br>
+
+## 3. Weak Stationarity
+
+Um processo é estacionário se:
+
+
+* **Mean is constant:** $\quad E[X_t]=\mu$
+* **Variance is constant:** $\quad Var(X_t)=\sigma^2$
+* **Covariance depends only on lag:** $\quad \gamma(t_1,t_2)=\gamma(k)$
+    * where: $k=t_2-t_1$
+
+> **Resultado:** $\text{Process is Stationary}$
+
+<br>
+
+### Examples
+
+| White Noise | Random Walk |
+|-------------|-------------|
+| $Z_t \sim iid(0,\sigma^2)$ | $X_t=X_{t-1}+Z_t$ |
+| $E[Z_t]=0$ | $E[X_t]=0$ |
+| $Var(Z_t)=\sigma^2$ | $Var(X_t)=t\sigma^2$ |
+| $\rho(k)=0,\quad k>0$ | Variância cresce com o tempo |
+| Stationary | Not Weakly Stationary |
+
+
+
+<br>
+
+## 4. Moving Average Process - MA(q)
+
+> Processo construído a partir de White Noise  
+
+* **Forma geral:** $\quad X_t=Z_t+\beta_1 Z_{t-1}+\beta_2 Z_{t-2}+\cdots+\beta_q Z_{t-q}$
+
+* **Innovation:** $\quad Z_t \sim iid(0,\sigma_Z^2)$
+    * independently and identically distributed
+    * $Cov(Z_t,Z_s)=0,\quad t\neq s$
+
+* **Coefficients:** $\quad\beta_1,\beta_2,\ldots,\beta_q$
+    * representam o peso dos choques passados.
+
+* **Memory:** $\quad q$
+    * representa a memória do processo.
+
+---
+
+
+### Exemplo MA(2)
+
+* $X_t=Z_t+0.7Z_{t-1}+0.2Z_{t-2}$
+    * Interpretação:
+        * choque atual → peso 1
+        * choque anterior → peso 0.7
+        * choque de dois períodos atrás → peso 0.2
+
+---
+
+
+### Properties of MA(q)
+
+* **Mean:** $\quad E[X_t]=0$
+* **Variance:** $\quad Var(X_t)=\sigma_Z^2\sum_{i=0}^{q}\beta_i^2$
+    * $Var(aX)=a^2Var(X)$
+    * $\beta_i$ controlam a contribuição de cada choque
+* **Weakly Stationary**
+    * ✓ Mean constant
+    * ✓ Variance constant
+    * ✓ Covariance depends only on lag
+
+
+> **Resultado:** Todo processo *$MA(q)$* é fracamente estacionário.
+
+<br>
+
+### ACF of MA(q)
+
+| pass | condiction |
+|-----|------|
+| **Autocovariance** | $$\gamma(k)=\begin{cases}\sigma_Z^2\sum_{i=0}^{q-k}\beta_i\beta_{i+k},&k\le q\\0,&k>q\end{cases}$$ |
+| **Autocorrelation Function** | $$\rho(k)=\frac{\gamma(k)}{\gamma(0)}$$ |
+| **Main Result** | $$\rho(k)=0\qquad k>q$$ |
+| **Interpretation** | $$\text{memória finita}$$ |
+
+<br>
+
+* **Interpretation**
+    * A memória do processo é finita.
+    * Após o lag: $\quad q$ não existe mais correlação.
+
+<br>
+
+
+> * **Identification Rule**
+>
+>   * ACF cuts off affter lag q $\quad\Rightarrow\quad$ Candidate MA(q)
+>
+>   * ACF decays gradually $\quad\Rightarrow\quad$ Candidate AR(p)
+
+
+<br>
+
+
+## 5. Series and Series Representation
+
+> Ferramenta matemática utilizada para expandir operadores e representar processos infinitos.
+
+
+* **Sequence:** $\quad \text{ex.:}\quad \frac{n}{n+1} \quad \Rightarrow \quad \frac{1}{2}, \frac{2}{3}, \frac{3}{4}, \ldots$
+
+    * **Divergence:** $\quad \lim_{n \to \infty} a_n=\infty \quad | \quad \lim_{n \to \infty} n = \infty$
+    * **Convergence absolute:** $\quad \sum_{n=1}^{\infty}|a_n| < \infty$
+        * **Convergence:** $\quad \lim_{n \to \infty} a_n=a \quad | \quad \lim_{n \to \infty} \frac{n}{n+1} = 1$
+        * **Convergence to zero:** $\quad \lim_{n \to \infty} a_n=0 \quad | \quad \lim_{n \to \infty} \frac{1}{n} = 0$
+
+
+
+* **Geometric Series: ** $\quad a+ar+ar^2+ar^3+\cdots$
+
+* **Condition:** $\quad |r|<1$
+
+* **Sum of Geometric Series: ** $\quad \sum_{k=0}^{\infty}ar^k=\frac{a}{1-r}$
+    * Example: $\quad \frac{1}{2}+\frac{1}{4}+\frac{1}{8}+\cdots\quad / \quad a=\frac{1}{2}, r=\frac{1}{2}$
+        * Sum: $\quad \sum_{k=0}^{\infty}\frac{1}{2^{k}}=\frac{\frac{1}{2}}{1-\frac{1}{2}}=1$
+
+---
+
+<br>
+
+### Series Representation - Most Important Expansion
+
+$$\forall\quad a=1, r=x \quad \Rightarrow \quad \frac{1}{1-x} = 1+x+x^2+x^3+\cdots$$
+
+* **Condition:** $\quad |x|<1$
+
+* **Example:** $\quad x=0.5$
+    * left side: $\quad\frac{1}{1-0.5}=2$
+    * right side: $\quad 1+0.5+0.25+0.125+\cdots=2$
+
+* **Interpretation:**
+    * uma função racional pode ser representada por uma série infinita;
+    * será utilizada posteriormente com operadores.
+
+
+---
+
+<br>
+
+### Why Series Matter?
+
+* **Main Goal:** $\quad \frac{1}{1-x}=1+x+x^2+\cdots$  
+
+$\qquad\qquad \Downarrow$
+
+* **replace:** $\quad x\rightarrow\phi B$  
+
+$\qquad\qquad \Downarrow$
+
+* **obtain:** $\quad \frac{1}{1-\phi B}=1+\phi B+\phi^2B^2+\cdots$
+
+$\qquad\qquad \Downarrow$
+
+* $\quad AR(p) \rightarrow MA(\infty)$
+
+
+
+---
+
+<br>
+
+### Backward Shift Operator
+
+> Operador responsável por deslocar observações para o passado.
+
+
+* **Definition:** $\quad B^kX_t=X_{t-k}$
+
+    * $\quad BX_t=X_{t-1}$ 
+    * $\quad B^2X_t=X_{t-2} \quad\Rightarrow\quad B^2 X_t = BB X_t$
+    * $\quad B^3X_t=X_{t-3} \quad\Rightarrow\quad B^3 X_t = BBB X_t$
+
+
+---
+
+<br>
+
+### MA(q) Representation
+
+* **Forma original:** $\quad X_t=Z_t+\beta_1Z_{t-1}+\beta_2Z_{t-2}+\cdots+\beta_qZ_{t-q}$
+
+* **Forma operacional:** $\quad X_t=\beta(B)Z_t$
+    
+    * **onde:** $\quad \beta(B)=1+\beta_1B+\beta_2B^2+\cdots+\beta_qB^q$
+
+
+---
+
+
+### AR(p) Representation
+
+* **Forma original:** $\quad X_t=\phi_1X_{t-1}+\phi_2X_{t-2}+\cdots+\phi_pX_{t-p}+Z_t$
+
+* **Forma operacional:** $\quad \phi(B)X_t = Z_t$
+
+    * **onde:** $\quad \phi(B)=1-\phi_1B-\phi_2B^2-\cdots-\phi_pB^p$
+
+
+---
+
+* **Interpretation:**
+
+    * transforma séries temporais em polinômios;
+    * permite manipulação algébrica;
+    * prepara o estudo de invertibilidade e estacionariedade.
+
+
+---
+
+<br>
+
+### Invertibility
+
+> Objetivo: obter uma representação única para processos MA(q).
+
+* **Problema:** Modelos diferentes podem produzir a mesma ACF.
+
+
+Exemplo:
+
+| | Model 1 | Model 2 |
+|-|-|-|
+| Modelos | $X_t=Z_t+2Z_{t-1}$ | $X_t=Z_t+\frac12 Z_{t-1}$ |
+| ACF | $\rho(1)=\frac{2}{5}$ | $\rho(1)=\frac{2}{5}$ |
+
+
+<br>
+
+> **Consequência:** $\text{ACF}\quad\rightarrow\quad\text{Mais de um modelo possível}$
+
+---
+
+<br>
+
+### Exemplos 
+
+* **MA(1):** $\quad X_t=Z_t+\beta Z_{t-1}$
+
+    * **Forma Backshift:** $\quad X_t=(1+\beta B)Z_t$
+
+    * **Invertendo:** $\quad Z_t=(1+\beta B)^{-1}X_t \qquad\Rightarrow\qquad Z_t= (\frac{1}{1+\beta B}) X_t$
+        * **Aplicando série geométrica:** $\quad\frac{1}{1+\beta B}=1-\beta B+\beta^2B^2-\beta^3B^3+\cdots$
+
+    * **Resultado:** $\quad Z_t=X_t-\beta X_{t-1}+\beta^2 X_{t-2}-\beta^3 X_{t-3}+\cdots$
+
+---
+
+* **MA(2)**: $\quad X_t=Z_t+\beta_1 Z_{t-1}+\beta_2 Z_{t-2}$
+
+    * **Forma Backshift:** $\quad X_t=(1+\beta_1 B+\beta_2 B^2)Z_t$
+
+    * **Invertendo:** $\quad Z_t=(1+\beta_1 B+\beta_2 B^2)^{-1}X_t \qquad\Rightarrow\qquad Z_t= (\frac{1}{1+\beta_1 B+\beta_2 B^2}) X_t$
+        * **Aplicando série geométrica:**  
+        $\quad\frac{1}{1+\beta_1 B+\beta_2 B^2}=1-(\beta_1 B+\beta_2 B^2)+(\beta_1 B+\beta_2 B^2)^2-(\beta_1 B+\beta_2 B^2)^3+\cdots$
+
+    * **Resultado:** $Z_t=\pi_0X_t+\pi_1X_{t-1}+\pi_2X_{t-2}+\cdots$
+        * onde: $\quad \pi(B)=(1+\beta_1B+\beta_2B^2)^{-1}$
+
+---
+
+<br>
+
+### Main Result
+
+* $MA(q) \quad\rightarrow\quad AR(\infty)$
+
+* **Condition:** $\quad \text{Invertibility} \qquad \text{or} \qquad |\beta|<1 \quad (\text{for MA(1)})$
+
+* **Interpretation:** 
+    * Um processo MA invertível pode ser escrito como um processo AR de ordem infinita.
+    * finite MA process $\quad\Rightarrow\quad$ infinite AR representation
+
+
+---
+
+<br>
+
+### Invertibility Condition
+
+* **Para MA(1):** $\quad |\beta|<1$
+
+* **Forma equivalente:**
+    * resolver: $\quad 1+\beta B=0$
+    * obtendo: $\quad B=-\frac1\beta$
+
+* **Condição:** $\quad |B|>1$
+
+* **Equivalent Statements**
+    * $\quad |\beta|<1$
+    * ⇔ raízes fora do círculo unitário
+    * ⇔ a expansão em série converge
+    * ⇔ o processo é invertível
+
+
+* **Interpretation:**
+
+    * raízes fora do círculo unitário;
+    * expansão infinita converge;
+    * representação é única.
+
+
+
+<br>
+
+### Summary
+
+| Concept | Main Result |
+|----------|----------|
+| Geometric Series | $$\frac{1}{1-x}=1+x+x^2+\cdots$$ |
+| Backshift | $$BX_t=X_{t-1}$$ |
+| MA(q) | $$X_t=\beta(B)Z_t$$ |
+| Invertibility | $$|\beta|<1$$ |
+| Main Consequence | $$MA(q)\rightarrow AR(\infty)$$ |
+
+
+<br>
+
+
+## 6. Duality Between MA and AR
+
+> Existe uma relação de equivalência entre as famílias MA(q) e AR(p).
+
+<br>
+
+### MA(q) Side
+
+* **Forma geral:** $\quad X_t=\beta(B)Z_t$
+    * onde: $\quad\beta(B)=1+\beta_1B+\cdots+\beta_qB^q$
+
+* **Quando o processo é invertível:** $\quad\beta(B)^{-1}$
+    * existe.
+
+* **Logo:** $\quad Z_t=\beta(B)^{-1}X_t$
+
+* **Resultado:** $\quad MA(q)\rightarrow AR(\infty)$
+
+---
+
+### AR(p) Side
+
+* **Forma geral:** $\quad \phi(B)X_t=Z_t$
+    * onde: $\quad\phi(B)=1-\phi_1B-\cdots-\phi_pB^p$
+
+* **Quando o processo é estacionário:** $\quad\phi(B)^{-1}$
+    * existe.
+
+* **Logo:** $\quad X_t=\phi(B)^{-1}Z_t$
+
+* **Resultado:** $\quad AR(p)\rightarrow MA(\infty)$
+
+---
+
+<br>
+
+### Duality
+
+| Condition | Transformation |
+|------------|------------|
+| Invertibility | $MA(q)\rightarrow AR(\infty)$ |
+| Stationarity | $AR(p)\rightarrow MA(\infty)$ |
+
+<br>
+
+* Interpretation:
+
+    * MA e AR não são famílias independentes;
+    * cada uma pode ser representada pela outra;
+    * a diferença está na representação utilizada.
+
+
+---
+
+<br>
+
+### Unit Circle
+
+> Ferramenta para verificar estacionariedade e invertibilidade.
+
+* **Definição:** $\quad |z|=1$
+
+* **Regiões:**
+
+| Region | Condition |
+|----------|----------|
+| Inside | $|z|<1$ |
+| On Circle | $|z|=1$ |
+| Outside | $|z|>1$ |
+
+
+<br>
+
+### Invertibility Condition
+
+* **Para:** $\quad \beta(B)=0$
+    * obter as raízes.
+
+* **Condição:** $\quad |B_i|>1$
+    * para todas as raízes.
+
+* **Resultado:** $\quad MA(q)\text{ invertível}$
+
+---
+
+### Example MA(1)
+
+* **Considere:** $\quad X_t=Z_t+\beta Z_{t-1}$
+
+* **Polinômio:** $\quad \beta(B)=1+\beta B$
+
+* **Raiz:** $\quad 1+\beta B=0 \quad\Rightarrow\quad B=-\frac1\beta$
+
+* **Condição:** $\quad \left|\frac1\beta\right|>1$
+
+* **Resultado:** $\quad |\beta|<1$
+
+---
+
+<br>
+
+### Stationarity Condition
+
+* **Para:** $\quad \phi(B)=0$
+    * obter as raízes.
+
+* **Condição:** $\quad |B_i|>1$
+    * para todas as raízes.
+
+* **Resultado:** $\quad AR(p)\text{ estacionário}$
+
+---
+
+### Example AR(1)
+
+* **Considere:** $\quad X_t=\phi X_{t-1}+Z_t$
+
+* **Polinômio:** $\quad \phi(B)=1-\phi B$
+
+* **Raiz:** $\quad 1-\phi B=0 \quad\Rightarrow\quad B=\frac1\phi$
+
+* **Condição:** $\quad \left|\frac1\phi\right|>1$
+
+* **Resultado:** $\quad |\phi|<1$
+
+---
+
+<br>
+
+### Main Idea
+
+* $MA(q)\overset{\text{invertibility}}{\longrightarrow}AR(\infty)$
+
+* $AR(p)\overset{\text{stationarity}}{\longrightarrow}MA(\infty)$
+
+> Essas duas transformações formam a dualidade fundamental entre processos MA e AR.
+
+---
+
+### Summary
+
+| Concept | Condition | Result |
+|----------|----------|----------|
+| MA(q) | Invertibility | $$MA(q)\rightarrow AR(\infty)$$ |
+| AR(p) | Stationarity | $$AR(p)\rightarrow MA(\infty)$$ |
+| Invertibility | Roots outside unit circle | Unique MA representation |
+| Stationarity | Roots outside unit circle | Finite variance and MA(\infty) representation |
+
+
+<br>
+
+
+
+## 7. Mean Square Convergence (optional)
+
+> Justifica matematicamente as expansões infinitas utilizadas
+> nas representações MA(q) ↔ AR(∞) e AR(p) ↔ MA(∞).
+
+* **Objective:** Garantir que séries infinitas de variáveis aleatórias convergem para um processo bem definido.
+
+* **Mean Square Convergence**
+
+    * Uma sequência de variáveis aleatórias $\quad X_n$
+    * converge em média quadrática para $\quad X$
+    * se $E[(X_n-X)^2] \rightarrow 0 \qquad (n\rightarrow\infty)$
+
+* **Interpretation**
+
+    * A distância quadrática média entre $\quad X_n \text{ e } X \quad$ torna-se arbitrariamente pequena.
+
+* **Application**
+
+    * Expansões do tipo $\quad 1+\beta B+\beta^2B^2+\cdots\quad$ precisam convergir.
+    * Isso exige: $\quad |\beta|<1$
+
+* **Example**
+    * $\quad\sum_{j=0}^{\infty}\beta^j Z_{t-j}$
+    * Converge em média quadrática se $\quad\sum_{j=0}^{\infty}\beta^{2j}<\infty$
+
+* **Geometric Series**
+
+    * $\quad\sum_{j=0}^{\infty}\beta^{2j}=\frac{1}{1-\beta^2}$
+    * existe somente quando $\quad |\beta|<1$
+
+* **Main Result**
+
+    * $\quad |\beta|<1 \Rightarrow AR(\infty) \text{ converge}$
+
+* **Consequence**
+
+    * Invertibility
+    * ⇔ Mean Square Convergence
+    * ⇔ Series Representation Valid
+
+
+
+<br>
+
+
+<br>
+
+## Knowledge Graph
+
+Stochastic Process  
+$\quad\downarrow$  
+Weak Stationarity  
+$\quad\downarrow$  
+White Noise  
+$\quad\downarrow$  
+MA(q)  
+$\quad\downarrow$  
+ACF  
+$\quad\downarrow$  
+Series Representation  
+$\quad\downarrow$  
+Backshift Operator  
+$\quad\downarrow$  
+Invertibility  
+$\quad\downarrow$  
+MA(q) → AR(∞)  
+$\quad\downarrow$  
+Duality  
+$\quad\downarrow$  
+AR(p) → MA(∞)
+
