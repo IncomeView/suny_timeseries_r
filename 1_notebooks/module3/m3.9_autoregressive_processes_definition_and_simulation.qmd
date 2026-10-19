@@ -338,7 +338,7 @@ for(t in 2:N){
 
 Primeiro:
 
-```{r}
+```
 Z = rnorm(N,0,1)
 ```
 
@@ -348,7 +348,7 @@ gera ruído branco gaussiano.
 
 Depois definimos:
 
-```{r}
+```
 X[1] = Z[1]
 ```
 
@@ -358,7 +358,7 @@ como condição inicial.
 
 Finalmente:
 
-```{r}
+```
 X[t] =
   Z[t] +
   phi*X[t-1]
@@ -378,7 +378,7 @@ $$
 
 # 11. Transformando em série temporal
 
-```{r}
+```
 X.ts = ts(X)
 ```
 
@@ -391,6 +391,7 @@ Isso adiciona a estrutura temporal utilizada pelas funções de séries temporai
 # 12. Visualizando a série e a ACF
 
 ```{r}
+X.ts = ts(X)
 par(mfrow=c(2,1))
 
 plot(
@@ -728,6 +729,8 @@ X.ts =
 A aula utiliza:
 
 ```{r}
+par(mfrow=c(2,1))
+
 plot(
   X.ts,
   main=paste(
@@ -737,6 +740,12 @@ plot(
     phi2
   )
 )
+
+acf(
+  X.ts,
+  main="Autocorrelation of AR(2) Time Series"
+)
+
 ```
 
 ---
