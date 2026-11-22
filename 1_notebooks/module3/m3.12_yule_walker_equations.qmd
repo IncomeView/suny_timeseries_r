@@ -37,31 +37,14 @@ A pergunta agora é:
 
 > Como obter a ACF teórica de um processo AR(p)?
 
-Já vimos que para AR(1):
-
-$$
-\rho(k)
-=
-\phi^k
-$$
-
-Mas para:
-
-$$
-AR(2)
-$$
-
-ou
-
-$$
-AR(p)
-$$
+|Sequência|Desenvolvimento|
+|-|-|
+|Já vimos que para AR(1): |$\rho(k)=\phi^k$|
+|Mas para:|$AR(2) \qquad \text{ou} \qquad AR(p)$|
 
 o problema torna-se mais complexo.
 
----
-
-As equações de Yule-Walker fornecem exatamente a ferramenta necessária para resolver esse problema.
+- As equações de Yule-Walker fornecem exatamente a ferramenta necessária para resolver esse problema.
 
 ---
 
@@ -73,12 +56,7 @@ O procedimento será:
 2. Multiplicar o modelo AR por uma defasagem.
 3. Tomar esperança dos dois lados.
 4. Reescrever o resultado usando autocovariâncias.
-5. Obter uma equação de diferença para:
-
-$$
-\rho(k)
-$$
-
+5. Obter uma equação de diferença para: $\rho(k)$
 6. Resolver essa equação.
 
 ---
@@ -100,26 +78,9 @@ elas permitem obter a ACF teórica de um processo autoregressivo.
 
 # 5. Processo AR(2) utilizado na aula
 
-Vamos trabalhar com:
+Vamos trabalhar com: $X_t=\frac13 X_{t-1}+\frac12 X_{t-2}+Z_t\quadd$
 
-$$
-X_t
-=
-\frac13 X_{t-1}
-+
-\frac12 X_{t-2}
-+
-Z_t
-$$
-
----
-
-onde:
-
-$$
-Z_t
-\sim iid(0,\sigma_Z^2)
-$$
+onde: $Z_t\sim iid(0,\sigma_Z^2)$
 
 ---
 
