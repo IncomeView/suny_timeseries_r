@@ -28,7 +28,6 @@ Trecho do curso:
 
 > "Difference equations will become extremely important when we study autocorrelation functions of autoregressive models."
 
----
 
 # 2. Motivação
 
@@ -36,784 +35,251 @@ Em muitos problemas não conhecemos diretamente a fórmula de uma sequência.
 
 Em vez disso, conhecemos apenas uma relação entre seus termos.
 
-Por exemplo:
+- **Por exemplo:** $a_n = 5a_{n-1} - 6a_{n-2}$
 
-$$
-a_n
-=
-5a_{n-1}
--
-6a_{n-2}
-$$
-
----
 
 Essa equação nos diz como calcular cada elemento a partir dos anteriores.
 
-Mas não nos fornece diretamente:
+- Mas não nos fornece diretamente: $a_n$
+- como função de: $n$
 
-$$
-a_n
-$$
-
-como função de:
-
-$$
-n
-$$
-
----
 
 Queremos encontrar essa fórmula explícita.
 
----
 
 # 3. Sequências explícitas
 
 Uma sequência explícita possui fórmula conhecida.
 
-Por exemplo:
+|Sequência|Desenvolvimento|
+|-|-|
+|Por exemplo:| $a_n = 2n+1$|
+|Os primeiros termos são:| $3,5,7,9,11,\ldots$|
+|$\to\quad$ Aqui não existe dificuldade.||
+|Basta substituir:| $n=1,2,3,\ldots$
 
-$$
-a_n
-=
-2n+1
-$$
-
----
-
-Os primeiros termos são:
-
-$$
-3,5,7,9,11,\ldots
-$$
-
----
-
-Aqui não existe dificuldade.
-
-Basta substituir:
-
-$$
-n=1,2,3,\ldots
-$$
-
----
 
 # 4. Sequências recursivas
 
 Em muitos casos recebemos apenas uma relação recursiva.
 
-Por exemplo:
+|Sequência|Desenvolvimento|
+|-|-|
+|Por exemplo:| $a_n = 5a_{n-1} - 6a_{n-2}$|
+|Agora não conhecemos:| $a_n$ diretamente.|
+|$\to\quad$ Conhecemos apenas a regra que liga os termos.||
+|Essa relação é chamada:| $\boxed{\text{Equação de Diferença}}$
 
-$$
-a_n
-=
-5a_{n-1}
--
-6a_{n-2}
-$$
-
----
-
-Agora não conhecemos:
-
-$$
-a_n
-$$
-
-diretamente.
-
-Conhecemos apenas a regra que liga os termos.
-
----
-
-Essa relação é chamada:
-
-$$
-\boxed{
-\text{Equação de Diferença}
-}
-$$
-
----
 
 # 5. O que é uma equação de diferença?
 
 Uma equação de diferença relaciona um termo da sequência com termos anteriores.
 
----
+- **Exemplo:** $a_n = 5a_{n-1} - 6a_{n-2}$
 
-Exemplo:
 
-$$
-a_n
-=
-5a_{n-1}
--
-6a_{n-2}
-$$
+O valor atual depende das duas observações anteriores.  
 
----
+- De forma análoga aos modelos AR(p),  
+  existe uma dependência temporal com memória finita.
 
-O valor atual depende das duas observações anteriores.
-
----
-
-De forma análoga aos modelos AR(p), existe uma dependência temporal com memória finita.
-
----
 
 # 6. Estratégia de solução
 
-Nossa ideia será procurar soluções da forma:
+Nossa ideia será procurar soluções da forma: 
 
-$$
-a_n
-=
-\lambda^n
-$$
-
----
-
-Essa escolha parece arbitrária inicialmente.
-
-Mas funciona de maneira extraordinariamente bem.
-
----
+- $a_n = \lambda^n$
+  - Essa escolha parece arbitrária inicialmente.
+  - Mas funciona de maneira extraordinariamente bem.
 
 Exatamente como:
 
-$$
-e^{\lambda t}
-$$
+- $e^{\lambda t}$
+  - aparece na solução de equações diferenciais.
 
-aparece na solução de equações diferenciais.
-
----
 
 # 7. Aplicando o método
 
-Tomemos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Tomemos:| $a_n = 5a_{n-1} - 6a_{n-2}$|
+|Suponha:| $a_n = \lambda^n$|
+|Substituindo:| $\lambda^n = 5\lambda^{n-1} - 6\lambda^{n-2}$|
 
-$$
-a_n
-=
-5a_{n-1}
--
-6a_{n-2}
-$$
-
----
-
-Suponha:
-
-$$
-a_n
-=
-\lambda^n
-$$
-
----
-
-Substituindo:
-
-$$
-\lambda^n
-=
-5\lambda^{n-1}
--
-6\lambda^{n-2}
-$$
-
----
 
 # 8. Obtendo a equação característica
 
-Dividindo por:
+|Sequência|Desenvolvimento|
+|-|-|
+|Dividindo por:| $\lambda^{n-2}$|
+|obtemos:| $\lambda^2 = 5\lambda - 6$|
+|Ou:| $\boxed{\lambda^2 - 5\lambda + 6 = 0}$|
+|Essa é chamada:| $\boxed{\text{Equação Característica}}$|
 
-$$
-\lambda^{n-2}
-$$
 
-obtemos:
-
-$$
-\lambda^2
-=
-5\lambda
--
-6
-$$
-
----
-
-Ou:
-
-$$
-\boxed{
-\lambda^2
--
-5\lambda
-+
-6
-=
-0
-}
-$$
-
----
-
-Essa é chamada:
-
-$$
-\boxed{
-\text{Equação Característica}
-}
-$$
-
----
 
 # 9. Resolvendo a equação característica
 
-Fatorando:
+|Sequência|Desenvolvimento|
+|-|-|
+|Fatorando:| $\lambda^2 - 5\lambda + 6 = 0$|
+|Temos:| $(\lambda-2) (\lambda-3) = 0$|
+|Logo:| $\lambda_1=2$|
+|| $\lambda_2=3$|
 
-$$
-\lambda^2
--
-5\lambda
-+
-6
-=
-0
-$$
 
----
-
-Temos:
-
-$$
-(\lambda-2)
-(\lambda-3)
-=
-0
-$$
-
----
-
-Logo:
-
-$$
-\lambda_1=2
-$$
-
-$$
-\lambda_2=3
-$$
-
----
 
 # 10. Construindo a solução geral
 
-Quando as raízes são distintas:
+|Sequência|Desenvolvimento|
+|-|-|
+|Quando as raízes são distintas:| $\lambda_1 \neq \lambda_2$|
+|A solução geral é:| $a_n = c_1\lambda_1^n + c_2\lambda_2^n$|
+|Portanto:| $\boxed{a_n = c_1 2^n + c_2 3^n}$|
 
-$$
-\lambda_1
-\neq
-\lambda_2
-$$
+$\to\quad$ **Observe que agora possuímos uma fórmula explícita.**
 
----
-
-A solução geral é:
-
-$$
-a_n
-=
-c_1\lambda_1^n
-+
-c_2\lambda_2^n
-$$
-
----
-
-Portanto:
-
-$$
-\boxed{
-a_n
-=
-c_1 2^n
-+
-c_2 3^n
-}
-$$
-
----
-
-Observe que agora possuímos uma fórmula explícita.
-
----
 
 # 11. O papel das condições iniciais
 
 Os coeficientes:
 
-$$
-c_1
-\quad
-\text{e}
-\quad
-c_2
-$$
+- $c_1\quad\text{e}\quad c_2$
+  - ainda são desconhecidos.
 
-ainda são desconhecidos.
+- Precisamos de informações adicionais.
+- Normalmente são fornecidos valores iniciais.
 
----
+|Sequência|Desenvolvimento|
+|-|-|
+|Por exemplo:| $a_0=3$|
+|e|$a_1=8$|
 
-Precisamos de informações adicionais.
-
----
-
-Normalmente são fornecidos valores iniciais.
-
-Por exemplo:
-
-$$
-a_0=3
-$$
-
-e
-
-$$
-a_1=8
-$$
-
----
 
 # 12. Determinando os coeficientes
 
-Substituindo:
+|Sequência|Desenvolvimento|
+|-|-|
+|Substituindo:|$n=0$|
+|Obtemos:|$c_1+c_2=3$|
+|Substituindo:|$n=1$|
+|Temos:|$2c_1+3c_2=8$|
 
-$$
-n=0
-$$
-
----
-
-Obtemos:
-
-$$
-c_1+c_2=3
-$$
-
----
-
-Substituindo:
-
-$$
-n=1
-$$
-
----
-
-Temos:
-
-$$
-2c_1+3c_2=8
-$$
-
----
 
 # 13. Resolvendo o sistema
 
-O sistema é:
+|Sequência|Desenvolvimento|
+|-|-|
+|O sistema é:|$c_1+c_2=3$|
+||$2c_1+3c_2=8$|
+|Resolvendo:|$c_1=1$|
+||$c_2=2$|
+|Logo:|$\boxed{a_n = 2^n + 2\cdot3^n}$|
 
-$$
-c_1+c_2=3
-$$
-
-$$
-2c_1+3c_2=8
-$$
-
----
-
-Resolvendo:
-
-$$
-c_1=1
-$$
-
-$$
-c_2=2
-$$
-
----
-
-Logo:
-
-$$
-\boxed{
-a_n
-=
-2^n
-+
-2\cdot3^n
-}
-$$
-
----
 
 # 14. Verificando a solução
 
-Para:
+|Sequência|Desenvolvimento|
+|-|-|
+|Para:|$n=0$|
+|Temos:|$a_0 = 1+2 = 3$|
+|Para:|$n=1$|
+|Temos:|$a_1 = 2+6 = 8$|
 
-$$
-n=0
-$$
+$\to\quad$ **A solução está correta.**
 
----
-
-Temos:
-
-$$
-a_0
-=
-1+2
-=
-3
-$$
-
----
-
-Para:
-
-$$
-n=1
-$$
-
----
-
-Temos:
-
-$$
-a_1
-=
-2+6
-=
-8
-$$
-
----
-
-A solução está correta.
-
----
 
 # 15. Equações de diferença de ordem k
 
-Considere:
+||Sequência|Desenvolvimento|
+|-|-|
+|Considere:|$a_n = \beta_1a_{n-1} + \beta_2a_{n-2} + \cdots + \beta_ka_{n-k}$|
+|Esse modelo utiliza:|$k$ defasagens.|
+|Dizemos então que ele é uma:|$\text{Equação de Diferença de Ordem k}$
 
-$$
-a_n
-=
-\beta_1a_{n-1}
-+
-\beta_2a_{n-2}
-+
-\cdots
-+
-\beta_ka_{n-k}
-$$
 
----
-
-Esse modelo utiliza:
-
-$$
-k
-$$
-
-defasagens.
-
----
-
-Dizemos então que ele é uma:
-
-$$
-\text{Equação de Diferença de Ordem k}
-$$
-
----
 
 # 16. Equação característica geral
 
-Assumimos novamente:
+|Sequência|Desenvolvimento|
+|-|-|
+|Assumimos novamente:|$a_n = \lambda^n$|
+|Substituindo:|$\boxed{\lambda^k - \beta_1\lambda^{k-1} - \cdots - \beta_k = 0}$|
 
-$$
-a_n
-=
-\lambda^n
-$$
+$\to\quad$ **Essa é a equação característica geral.**
 
----
-
-Substituindo:
-
-$$
-\lambda^k
--
-\beta_1\lambda^{k-1}
--
-\cdots
--
-\beta_k
-=
-0
-$$
-
----
-
-Essa é a equação característica geral.
-
----
 
 # 17. Caso com raízes distintas
 
 Suponha que o polinômio possua:
 
-$$
-\lambda_1,\lambda_2,\ldots,\lambda_k
-$$
+- $\lambda_1,\lambda_2,\ldots,\lambda_k$
+  - raízes reais distintas.
+- Então: $\boxed{a_n = c_1\lambda_1^n + c_2\lambda_2^n + \cdots + c_k\lambda_k^n}$
 
-raízes reais distintas.
+$\to\quad$ **Os coeficientes são determinados pelas condições iniciais**.
 
----
-
-Então:
-
-$$
-\boxed{
-a_n
-=
-c_1\lambda_1^n
-+
-c_2\lambda_2^n
-+
-\cdots
-+
-c_k\lambda_k^n
-}
-$$
-
----
-
-Os coeficientes são determinados pelas condições iniciais.
-
----
 
 # 18. Exemplo famoso: Fibonacci
 
-Considere a sequência:
+|Sequência|Desenvolvimento|
+|-|-|
+|Considere a sequência:|$1,1,2,3,5,8,13,21,\ldots$|
+||$\to\quad$ Cada termo é a soma dos dois anteriores.|
+|Logo:|$a_n = a_{n-1} + a_{n-2}$|
+|com:|$a_0=1$|
+||$a_1=1$|
 
-$$
-1,1,2,3,5,8,13,21,\ldots
-$$
-
----
-
-Cada termo é a soma dos dois anteriores.
-
----
-
-Logo:
-
-$$
-a_n
-=
-a_{n-1}
-+
-a_{n-2}
-$$
-
----
-
-com:
-
-$$
-a_0=1
-$$
-
-$$
-a_1=1
-$$
-
----
 
 # 19. Obtendo a equação característica
 
-Tomamos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Tomamos:|$a_n = \lambda^n$|
+|Substituindo:|$\lambda^n = \lambda^{n-1} + \lambda^{n-2}$|
+|Dividindo por:|$\lambda^{n-2}$|
+|Obtemos:|$\boxed{\lambda^2 - \lambda - 1 = 0}$|
 
-$$
-a_n
-=
-\lambda^n
-$$
 
----
-
-Substituindo:
-
-$$
-\lambda^n
-=
-\lambda^{n-1}
-+
-\lambda^{n-2}
-$$
-
----
-
-Dividindo por:
-
-$$
-\lambda^{n-2}
-$$
-
----
-
-Obtemos:
-
-$$
-\boxed{
-\lambda^2
--
-\lambda
--
-1
-=
-0
-}
-$$
-
----
 
 # 20. Resolvendo a equação
 
-Aplicando Bhaskara:
+|Sequência|Desenvolvimento|
+|-|-|
+|Aplicando Bhaskara:|$\lambda_1 = \frac{1-\sqrt5}{2}$|
+||$\lambda_2 = \frac{1+\sqrt5}{2}$|
+|A segunda raiz é conhecida como:|$\text{Razão Áurea}$|
 
-$$
-\lambda_1
-=
-\frac{1-\sqrt5}{2}
-$$
 
----
-
-$$
-\lambda_2
-=
-\frac{1+\sqrt5}{2}
-$$
-
----
-
-A segunda raiz é conhecida como:
-
-$$
-\text{Razão Áurea}
-$$
-
----
 
 # 21. Solução geral da Fibonacci
 
-Portanto:
+|Sequência|Desenvolvimento|
+|-|-|
+|Portanto:|$a_n = c_1 \left(\frac{1-\sqrt5}{2}\right)^n + c_2 \left(\frac{1+\sqrt5}{2}\right)^n$|
+|Utilizando:|$a_0=1 \quad\text{e}\quad a_1=1$|
+||$\to\quad$ determinamos os coeficientes.|
 
-$$
-a_n
-=
-c_1
-\left(
-\frac{1-\sqrt5}{2}
-\right)^n
-+
-c_2
-\left(
-\frac{1+\sqrt5}{2}
-\right)^n
-$$
 
----
-
-Utilizando:
-
-$$
-a_0=1
-$$
-
-e
-
-$$
-a_1=1
-$$
-
-determinamos os coeficientes.
-
----
 
 # 22. Fórmula final de Fibonacci
 
-Após resolver o sistema:
+Após resolver o sistema: $\boxed{a_n = -\frac1{\sqrt5}\left(\frac{1-\sqrt5}{2}\right)^{n+1} + \frac1{\sqrt5}\left(\frac{1+\sqrt5}{2}\right)^{n+1}}$
 
-$$
-\boxed{
-a_n
-=
--\frac1{\sqrt5}
-\left(
-\frac{1-\sqrt5}{2}
-\right)^{n+1}
-+
-\frac1{\sqrt5}
-\left(
-\frac{1+\sqrt5}{2}
-\right)^{n+1}
-}
-$$
+> É impressionante que uma sequência definida recursivamente admita uma fórmula fechada.
 
----
-
-É impressionante que uma sequência definida recursivamente admita uma fórmula fechada.
-
----
 
 # 23. Relação com séries temporais
 
 Por que estamos estudando isso?
 
-Porque as funções de autocorrelação dos processos AR(p) obedecem exatamente esse tipo de equação.
+- Porque as funções de autocorrelação dos processos AR(p) obedecem exatamente esse tipo de equação.
 
----
 
-Mais adiante veremos:
+- Mais adiante veremos: $\rho(k) = \frac13\rho(k-1) + \frac12\rho(k-2)$
+  - Isso é uma equação de diferença.
 
-$$
-\rho(k)
-=
-\frac13\rho(k-1)
-+
-\frac12\rho(k-2)
-$$
-
----
-
-Isso é uma equação de diferença.
-
----
-
-Resolver a ACF de um processo AR significa resolver uma equação de diferença.
+- Resolver a ACF de um processo AR significa resolver uma equação de diferença.
 
 ---
 
@@ -821,122 +287,43 @@ Resolver a ACF de um processo AR significa resolver uma equação de diferença.
 
 As equações de Yule-Walker produzem relações do tipo:
 
-$$
-\rho(k)
-=
-\phi_1\rho(k-1)
-+
-\phi_2\rho(k-2)
-+
-\cdots
-+
-\phi_p\rho(k-p)
-$$
+- $\rho(k) = \phi_1\rho(k-1) + \phi_2\rho(k-2) + \cdots + \phi_p\rho(k-p)$
 
----
+  - **Ou seja**: uma equação de diferença.
 
-Ou seja:
+> As técnicas desta aula serão utilizadas diretamente no próximo notebook.
 
-uma equação de diferença.
-
----
-
-As técnicas desta aula serão utilizadas diretamente no próximo notebook.
-
----
 
 # 25. Conexão com equações diferenciais
 
 Existe uma analogia muito forte.
 
----
-
-Equação diferencial:
-
-$$
-y''-5y'+6y=0
-$$
-
----
-
-Produz a característica:
-
-$$
-\lambda^2
--
-5\lambda
-+
-6
-=
-0
-$$
-
----
-
-Equação de diferença:
-
-$$
-a_n
-=
-5a_{n-1}
--
-6a_{n-2}
-$$
-
----
-
-Produz exatamente a mesma característica.
-
----
+|Sequência|Desenvolvimento|
+|-|-|
+|Equação diferencial:|$y''-5y'+6y=0$|
+|Produz a característica:|$\lambda^2 - 5\lambda + 6 = 0$|
+|Equação de diferença:|$a_n = 5a_{n-1} - 6a_{n-2}$|
+||$\to\quad$ Produz exatamente a mesma característica.|
 
 A principal diferença está no fato de:
 
 - uma ser contínua;
 - outra ser discreta.
 
----
+
 
 # 26. Resumo da metodologia
 
-Passo 1:
+|Sequência|Desenvolvimento|
+|-|-|
+|Passo 1:| Assuma: $a_n=\lambda^n$|
+|Passo 2:| Obtenha a equação característica.|
+|Passo 3:| Encontre as raízes.|
+|Passo 4:| Construa a solução geral.|
+|Passo 5:| Use as condições iniciais.|
+|Passo 6:| Obtenha a fórmula explícita.|
 
-Assuma:
 
-$$
-a_n=\lambda^n
-$$
-
----
-
-Passo 2:
-
-Obtenha a equação característica.
-
----
-
-Passo 3:
-
-Encontre as raízes.
-
----
-
-Passo 4:
-
-Construa a solução geral.
-
----
-
-Passo 5:
-
-Use as condições iniciais.
-
----
-
-Passo 6:
-
-Obtenha a fórmula explícita.
-
----
 
 # 27. O que aprendemos?
 
@@ -960,69 +347,30 @@ Trecho do curso:
 
 ## Exercício 1
 
-Resolva:
+Resolva: $a_n = 4a_{n-1} - 4a_{n-2}$
 
-$$
-a_n
-=
-4a_{n-1}
--
-4a_{n-2}
-$$
 
----
 
 ## Exercício 2
 
-Obtenha a equação característica de:
+Obtenha a equação característica de: $a_n = 3a_{n-1} + 2a_{n-2}$
 
-$$
-a_n
-=
-3a_{n-1}
-+
-2a_{n-2}
-$$
-
----
 
 ## Exercício 3
 
-Determine as raízes da característica:
+Determine as raízes da característica: $\lambda^2 - 7\lambda + 10 = 0$
 
-$$
-\lambda^2
--
-7\lambda
-+
-10
-=
-0
-$$
-
----
 
 ## Exercício 4
 
-Utilize:
+Utilize: $a_0=1 \quad | \quad a_1=4$
 
-$$
-a_0=1
-$$
-
-$$
-a_1=4
-$$
-
-para determinar os coeficientes da solução.
-
----
+- para determinar os coeficientes da solução.
 
 ## Exercício 5
 
 Explique por que o estudo desta aula será útil para resolver as equações de Yule-Walker.
 
----
 
 # 29. Notas para gravação da aula
 

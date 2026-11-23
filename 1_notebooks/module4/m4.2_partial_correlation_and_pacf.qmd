@@ -33,108 +33,51 @@ Trecho do curso:
 
 Na aula anterior observamos um fato curioso.
 
-Quando simulamos:
+|Seq.|Dev|
+|-|-|
+|Quando simulamos:|$AR(2)$ a PACF apresenta dois picos|
+|Quando simulamos:|$AR(3)$ a PACF apresenta três picos|
 
-$$
-AR(2)
-$$
-
-a PACF apresenta dois picos.
-
-Quando simulamos:
-
-$$
-AR(3)
-$$
-
-a PACF apresenta três picos.
-
----
-
-Também observamos o resultado fundamental:
-
-$$
-AR(p)
-\Longrightarrow
-PACF \text{ corta após } p
-\text{ defasagens}
-$$
-
----
+- Também observamos o resultado fundamental:$\quad\boxed{AR(p)\Longrightarrow PACF \text{ corta após } p \text{ defasagens}}$
 
 Mas ainda existe uma pergunta importante.
 
-O que exatamente a PACF mede?
-
-Por que ela funciona?
-
-Por que não utiliza simplesmente a correlação comum?
-
----
+- O que exatamente a PACF mede?
+- Por que ela funciona?
+- Por que não utiliza simplesmente a correlação comum?
 
 Nesta aula construiremos a resposta.
 
----
+
 
 # 3. Uma observação geral sobre correlação
 
 Suponha que temos várias variáveis relacionadas.
 
-Por exemplo:
+|Por exemplo:|ou|ou|
+|-|-|-|
+|altura|renda|gordura corporal|
+|peso|escolaridade|circunferência da coxa|
+|idade|experiência|espessura da dobra cutânea|
 
-- altura;
-- peso;
-- idade.
+- Quando muitas variáveis estão relacionadas, parte da informação pode aparecer repetidamente.
+  - Em outras palavras:  
+    **algumas correlações podem ser explicadas por outras correlações já existentes**.
 
-Ou:
-
-- renda;
-- escolaridade;
-- experiência.
-
-Ou:
-
-- gordura corporal;
-- circunferência da coxa;
-- espessura da dobra cutânea.
-
----
-
-Quando muitas variáveis estão relacionadas, parte da informação pode aparecer repetidamente.
-
-Em outras palavras:
-
-algumas correlações podem ser explicadas por outras correlações já existentes.
-
----
+<br>
 
 O professor resume essa situação informalmente da seguinte forma:
 
 > "You already told me that. Please tell me something new."
 
----
+- Queremos medir apenas a **informação nova introduzida** por uma variável.  
+  É exatamente daí que surge o c**onceito de correlação parcial**.
 
-Queremos medir apenas a informação nova introduzida por uma variável.
-
-É exatamente daí que surge o conceito de correlação parcial.
-
----
 
 # 4. Exemplo: gordura corporal
 
-O curso utiliza um conjunto de dados clássico disponível na biblioteca:
-
-```r
-isdals
-```
-
----
-
-O conjunto de dados chama-se:
-
-```r
-bodyfat
-```
+- O curso utiliza um conjunto de dados clássico disponível na biblioteca: `isdals`
+- O conjunto de dados chama-se: `bodyfat`
 
 e contém medidas de:
 
@@ -143,44 +86,31 @@ e contém medidas de:
 - circunferência da coxa;
 - circunferência média do braço.
 
----
 
-A motivação é simples.
+**A motivação é simples.**  
 
-Medir gordura corporal diretamente é caro e complicado.
+- Medir gordura corporal diretamente é caro e complicado.
 
 Seria interessante prever essa medida utilizando variáveis simples e baratas de obter.
 
----
 
 # 5. Carregando os dados
 
-Código do curso:
+Dados:
 
-```r
+```{r}
 library(isdals)
-
 data(bodyfat)
-
 attach(bodyfat)
 ```
 
----
-
 Para estudar as relações entre variáveis utilizamos:
 
-```r
+```{r}
 pairs(
-  cbind(
-    Fat,
-    Triceps,
-    Thigh,
-    Midarm
-  )
-)
+    cbind(Fat, Triceps, Thigh, Midarm))
 ```
 
----
 
 # 6. O que o gráfico mostra?
 
@@ -190,381 +120,178 @@ Visualmente observamos que:
 - Fat e Thigh estão fortemente relacionados;
 - Triceps e Thigh também estão fortemente relacionados.
 
----
 
 Isso gera uma situação interessante.
 
-Talvez a correlação observada entre:
+- Talvez a correlação observada entre: Fat e Triceps
+  - não seja totalmente direta.
+- Talvez boa parte dela exista porque ambas estão relacionadas a: Thigh.
 
-Fat e Triceps
 
-não seja totalmente direta.
+**Como descobrir?**
 
-Talvez boa parte dela exista porque ambas estão relacionadas a:
-
-Thigh.
-
----
-
-Como descobrir?
-
----
 
 # 7. Calculando as correlações
 
 O curso apresenta a matriz:
 
-```r
+```{r}
 cor(
-  cbind(
-    Fat,
-    Triceps,
-    Thigh,
-    Midarm
-  )
-)
+  cbind(Fat, Triceps, Thigh, Midarm))
 ```
 
----
+**Resultados importantes**:
 
-Resultados importantes:
+- Fat x Triceps = 0.843
+- Fat x Thigh = 0.878
+- Triceps x Thigh = 0.924
 
-```text
-Fat x Triceps = 0.843
-```
 
-```text
-Fat x Thigh = 0.878
-```
-
-```text
-Triceps x Thigh = 0.924
-```
-
----
-
-Todas são correlações elevadas.
-
+Todas são correlações elevadas.  
 Mas isso não responde nossa dúvida.
 
-Queremos saber:
+- Queremos saber:
+  - **quanto da correlação entre Fat e Triceps permanece depois de remover o efeito da coxa?**
 
-quanto da correlação entre Fat e Triceps permanece depois de remover o efeito da coxa?
-
----
 
 # 8. A ideia de "partialling out"
 
-Suponha que queremos analisar:
+|Seq.|Dev|
+|-|-|
+|Suponha que queremos analisar:| Fat ↔ Triceps|
+|mas eliminar a influência de:| Thigh|
+|**A estratégia será:**||
+|Passo 1:| usar Thigh para prever Fat|
+|Passo 2:|usar Thigh para prever Triceps|
+|Passo 3:|extrair os resíduos|
+|Passo 4:|correlacionar os resíduos|
 
-Fat ↔ Triceps
+- Essa nova correlação será chamada: **Correlação Parcial**.
 
-mas eliminar a influência de:
-
-Thigh
-
----
-
-A estratégia será:
-
-Passo 1:
-
-usar Thigh para prever Fat.
-
----
-
-Passo 2:
-
-usar Thigh para prever Triceps.
-
----
-
-Passo 3:
-
-extrair os resíduos.
-
----
-
-Passo 4:
-
-correlacionar os resíduos.
-
----
-
-Essa nova correlação será chamada:
-
-Correlação Parcial.
-
----
 
 # 9. Interpretando resíduos
 
-Quando ajustamos:
+|Seq.|Dev|
+|-|-|
+|Quando ajustamos:|`Fat ~ Thigh`|
+|estamos calculando:|`Fat.hat`|
+|Esse valor representa:|a parcela de Fat explicada linearmente por Thigh|
+|Se calcularmos:|`Fat - Fat.hat`|
+|obtemos:|a parte de Fat que não foi explicada pela coxa|
+|Ou seja:|removemos o efeito linear de Thigh.|
 
-```r
-Fat ~ Thigh
-```
-
-estamos calculando:
-
-```r
-Fat.hat
-```
-
----
-
-Esse valor representa:
-
-a parcela de Fat explicada linearmente por Thigh.
-
----
-
-Se calcularmos:
-
-```r
-Fat - Fat.hat
-```
-
-obtemos:
-
-a parte de Fat que não foi explicada pela coxa.
-
----
-
-Ou seja:
-
-removemos o efeito linear de Thigh.
-
----
-
-Fazemos exatamente a mesma coisa para Triceps.
-
----
+- Fazemos exatamente a mesma coisa para Triceps.
 
 # 10. Primeira correlação parcial
 
 Código do curso:
 
-```r
-Fat.hat =
-predict(
-  lm(Fat~Thigh)
-)
+```{r}
+Fat.hat = predict(lm(Fat~Thigh))
 
-Triceps.hat =
-predict(
-  lm(Triceps~Thigh)
-)
+Triceps.hat = predict(lm(Triceps~Thigh))
 
-cor(
-  Fat-Fat.hat,
-  Triceps-Triceps.hat
-)
+corr = cor(Fat-Fat.hat, Triceps-Triceps.hat)
+cat("Resultado:", corr, "\n")
 ```
 
----
 
-Resultado:
+|Observe o que aconteceu|Dev|
+|-|-|
+|A correlação simples era aproximadamente:| 0.843|
+|Após remover o efeito da coxa:|0.175|
 
-```text
-0.1749822
-```
 
----
+- A queda é enorme.
 
-Observe o que aconteceu.
 
-A correlação simples era aproximadamente:
-
-```text
-0.843
-```
-
----
-
-Após remover o efeito da coxa:
-
-```text
-0.175
-```
-
----
-
-A queda é enorme.
-
----
 
 # 11. Interpretação
 
-Isso significa que uma parcela muito grande da relação observada entre:
+- Isso significa que uma parcela muito grande da relação observada entre: **Fat e Triceps**
+  - era explicada indiretamente pela variável: **Thigh**.
 
-Fat
+- Quando **removemos a contribuição linear da coxa**:
+  - o relacionamento residual torna-se muito menor.
 
-e
-
-Triceps
-
-era explicada indiretamente pela variável:
-
-Thigh.
-
----
-
-Quando removemos a contribuição linear da coxa:
-
-o relacionamento residual torna-se muito menor.
-
----
 
 Essa é exatamente a informação que procurávamos.
 
----
+
 
 # 12. Por que isso é importante?
 
-Em regressão:
+- **Em regressão**:
+  - queremos descobrir quais variáveis realmente acrescentam informação.
+- **Em séries temporais**:
+  - queremos descobrir quais defasagens realmente acrescentam informação.
 
-queremos descobrir quais variáveis realmente acrescentam informação.
 
----
+A PACF é construída exatamente com essa lógica.  
+**Ela mede apenas a contribuição nova fornecida por uma determinada defasagem.**
 
-Em séries temporais:
 
-queremos descobrir quais defasagens realmente acrescentam informação.
-
----
-
-A PACF é construída exatamente com essa lógica.
-
-Ela mede apenas a contribuição nova fornecida por uma determinada defasagem.
-
----
 
 # 13. Removendo mais de uma variável
 
-Na seção anterior removemos apenas:
+- Na seção anterior removemos apenas: **Thigh**
+- da relação entre: **Fat e Triceps**
 
-```text
-Thigh
-```
 
-da relação entre:
-
-```text
-Fat
-```
-
-e
-
-```text
-Triceps
-```
-
----
-
-Mas nada impede que removamos várias variáveis simultaneamente.
-
+Mas nada impede que **removamos várias variáveis simultaneamente**.  
 Essa é uma situação bastante comum em regressão múltipla.
 
----
-
-Agora vamos remover:
+**Agora vamos remover ao mesmo tempo:**
 
 - Thigh
 - Midarm
 
-ao mesmo tempo.
 
----
 
 # 14. Nova regressão
 
 Código apresentado no curso:
 
-```r
-Fat.hat =
-predict(
-  lm(
-    Fat ~ Thigh + Midarm
-  )
-)
+```{r}
+Fat.hat = predict(lm(Fat ~ Thigh + Midarm))
 
-Triceps.hat =
-predict(
-  lm(
-    Triceps ~ Thigh + Midarm
-  )
-)
+Triceps.hat = predict(lm(Triceps ~ Thigh + Midarm))
 ```
-
----
 
 Observe o que está acontecendo.
 
-Estamos prevendo:
+- Estamos prevendo: **Fat**
+- utilizando:
+  - Thigh
+  - Midarm
 
-```r
-Fat
-```
+- E fazemos exatamente a mesma coisa para: **Triceps**
 
-utilizando:
-
-- Thigh
-- Midarm
-
----
-
-E fazemos exatamente a mesma coisa para:
-
-```r
-Triceps
-```
-
----
-
-Depois retiramos os valores explicados pelos modelos.
-
+Depois retiramos os valores explicados pelos modelos.  
 O que sobra são apenas os resíduos.
 
----
+
 
 # 15. Segunda correlação parcial
 
-Após removermos simultaneamente:
-
-- Thigh
-- Midarm
+- Após removermos simultaneamente:
+  - Thigh
+  - Midarm
 
 calculamos:
 
-```r
-cor(
-  Fat - Fat.hat,
-  Triceps - Triceps.hat
-)
+```{r}
+corr_2 = cor(Fat - Fat.hat, Triceps - Triceps.hat)
+cat("Resultado:", corr_2, "\n")
 ```
 
----
+- Curiosamente a correlação parcial agora é maior do que no experimento anterior.
 
-Resultado:
-
-```text
-0.33815
-```
-
----
-
-Curiosamente a correlação parcial agora é maior do que no experimento anterior.
-
----
 
 # 16. Por que aumentou?
 
-Isso muitas vezes surpreende estudantes.
-
+Isso muitas vezes surpreende estudantes.  
 Mas não existe regra dizendo que a correlação parcial deve diminuir.
-
----
 
 Quando removemos variáveis adicionais estamos alterando:
 
@@ -572,463 +299,186 @@ Quando removemos variáveis adicionais estamos alterando:
 - a informação remanescente;
 - a contribuição atribuída a cada componente.
 
----
+**O resultado final depende da geometria das relações entre as variáveis.**
 
-O resultado final depende da geometria das relações entre as variáveis.
+- Portanto:
+  - correlação parcial não significa necessariamente: **"correlação menor"**.
+  - Ela significa: "**correlação depois da remoção dos efeitos especificados**".
 
----
 
-Portanto:
-
-correlação parcial não significa necessariamente:
-
-"correlação menor".
-
----
-
-Ela significa:
-
-"correlação depois da remoção dos efeitos especificados".
-
----
 
 # 17. Utilizando uma rotina pronta
 
 O curso também apresenta uma biblioteca que automatiza esse processo.
 
-Biblioteca:
+- Biblioteca: `ppcor`
+- Função: `pcor()`
+- > Essa função produz toda a matriz de correlações parciais.
 
-```r
-ppcor
-```
 
----
-
-Função:
-
-```r
-pcor()
-```
-
----
 
 Exemplo:
 
-```r
-pcor(
-  cbind(
-    Fat,
-    Triceps,
-    Thigh,
-    Midarm
-  )
-)
+```{r}
+library(ppcor)
+pcor(cbind(Fat, Triceps, Thigh, Midarm))
 ```
 
----
 
-Essa função produz toda a matriz de correlações parciais.
 
----
 
 # 18. Resultado obtido
 
-A matriz retornada por:
+- A matriz retornada por: `pcor()`
+- confirma exatamente o valor calculado manualmente: **0.33815**
+- para a correlação parcial entre: **Fat e Triceps**
+- controlando as demais variáveis.
 
-```r
-pcor()
-```
-
-confirma exatamente o valor calculado manualmente:
-
-```text
-0.33815
-```
-
-para a correlação parcial entre:
-
-```text
-Fat
-```
-
-e
-
-```text
-Triceps
-```
-
-controlando as demais variáveis.
-
----
 
 Portanto:
 
-o procedimento manual e o automático produzem o mesmo resultado.
+- **o procedimento manual e o automático produzem o mesmo resultado**.
 
----
+
 
 # 19. Ligando regressão e séries temporais
 
-Agora chegamos ao ponto mais importante da aula.
-
+Agora chegamos ao ponto mais importante da aula.  
 Até aqui estávamos discutindo:
 
 - gordura corporal;
 - regressão;
 - variáveis explicativas.
 
----
+Mas nosso interesse real é: **PACF**
 
-Mas nosso interesse real é:
+- Precisamos transferir essa mesma ideia para séries temporais.
 
-PACF.
 
----
-
-Precisamos transferir essa mesma ideia para séries temporais.
-
----
 
 # 20. O raciocínio central
 
-Considere uma série temporal:
+- Considere uma série temporal: $\quad X_1,X_2,\ldots,X_t,\ldots$
+- Desejamos entender o relacionamento entre: $\quad X_t \quad\text{ e }\quad X_{t-k}$
 
-$$
-X_1,X_2,\ldots,X_t,\ldots
-$$
 
----
-
-Desejamos entender o relacionamento entre:
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-k}
-$$
-
----
-
-Mas existe um problema.
-
-Entre esses dois valores existem várias observações intermediárias.
-
+Mas existe um problema.  
+Entre esses dois valores existem várias observações intermediárias.  
 Por exemplo:
 
-para:
+- para: $\quad k=3$
+- temos: $\quad X_t, X_{t-1}, X_{t-2}, X_{t-3}$
+- Talvez parte da correlação entre: $\quad X_t \quad\text{ e }\quad X_{t-3}$
+  - seja explicada pelos valores que estão entre eles.
 
-$$
-k=3
-$$
 
-temos:
-
-$$
-X_t,
-X_{t-1},
-X_{t-2},
-X_{t-3}
-$$
-
----
-
-Talvez parte da correlação entre:
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-3}
-$$
-
-seja explicada pelos valores que estão entre eles.
-
----
 
 # 21. O que gostaríamos de medir?
 
 Queremos saber:
 
-Qual é a correlação entre:
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-k}
-$$
-
-depois de removermos o efeito linear das observações intermediárias?
-
----
+- Qual é a correlação entre: $\quad X_t \quad\text{ e }\quad X_{t-k}$
+  - depois de removermos o efeito linear das observações intermediárias?
 
 Esta é exatamente a pergunta respondida pela PACF.
 
----
 
 # 22. Definição intuitiva da PACF
 
-Para uma defasagem:
+- Para uma defasagem: $\quad k$
+- a PACF mede:
+  - A correlação entre $\quad X_t \quad\text{ e }\quad X_{t-k}$
+  - após remover os efeitos lineares de:  $\quad X_{t-1}, X_{t-2}, \dots, X_{t-k+1}$
 
-$$
-k
-$$
-
-a PACF mede:
-
-A correlação entre
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-k}
-$$
-
-após remover os efeitos lineares de:
-
-$$
-X_{t-1},
-X_{t-2},
-\dots,
-X_{t-k+1}
-$$
-
----
 
 Em outras palavras:
 
-a PACF procura apenas a contribuição exclusiva do lag k.
+- **a PACF procura apenas a contribuição exclusiva do lag k.**
 
----
 
 # 23. O caso k = 1
 
-Quando:
+- Quando: $\quad k=1$  
+  não existem observações intermediárias.
 
-$$
-k=1
-$$
+- Portanto: $\quad PACF(1)$  
+  é simplesmente: $\quad \rho(1)$
 
-não existem observações intermediárias.
+- Logo:  
+  ACF e PACF coincidem na primeira defasagem.
 
----
-
-Portanto:
-
-PACF(1)
-
-é simplesmente:
-
-$$
-\rho(1)
-$$
-
----
-
-Logo:
-
-ACF e PACF coincidem na primeira defasagem.
-
----
 
 # 24. O caso k = 2
 
-Agora existe uma observação intermediária:
+- Agora existe uma observação intermediária: $\quad X_{t-1}$
 
-$$
-X_{t-1}
-$$
+- PACF(2) mede a correlação entre: $\quad X_t \quad\text{ e }\quad X_{t-2}$
 
----
+- depois de remover o efeito de: $\quad X_{t-1}$
 
-PACF(2) mede a correlação entre:
+- Aqui surge a primeira diferença entre:
+  - ACF
+  - PACF
 
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-2}
-$$
-
-depois de remover o efeito de:
-
-$$
-X_{t-1}
-$$
-
----
-
-Aqui surge a primeira diferença entre:
-
-- ACF
-- PACF
-
----
 
 # 25. O caso k = 3
 
-Agora existem duas observações intermediárias:
+- Agora existem duas observações intermediárias: $\quad X_{t-1} \quad\text{ e }\quad X_{t-2}$
 
-$$
-X_{t-1}
-$$
+- PACF(3) corresponde à correlação residual entre: $\quad X_t \quad\text{ e }\quad X_{t-3}$  
+  após remover os efeitos dessas duas variáveis.
 
-e
 
-$$
-X_{t-2}
-$$
-
----
-
-PACF(3) corresponde à correlação residual entre:
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-3}
-$$
-
-após remover os efeitos dessas duas variáveis.
-
----
-
-A lógica é exatamente a mesma que utilizamos no exemplo da gordura corporal.
+- A lógica é exatamente a mesma que utilizamos no exemplo da gordura corporal.
 
 ---
 
 # 26. Generalização
 
-Para uma defasagem qualquer:
+- Para uma defasagem qualquer: $\quad k$
 
-$$
-k
-$$
+- a PACF remove os efeitos lineares de: $\quad X_{t-1}, X_{t-2}, \dots, X_{t-k+1}$
 
-a PACF remove os efeitos lineares de:
+- e então calcula a correlação residual entre: $\quad X_t \quad\text{ e }\quad X_{t-k}$
 
-$$
-X_{t-1},
-X_{t-2},
-\dots,
-X_{t-k+1}
-$$
 
----
-
-e então calcula a correlação residual entre:
-
-$$
-X_t
-$$
-
-e
-
-$$
-X_{t-k}
-$$
-
----
 
 # 27. A interpretação mais importante da aula
 
-O material apresenta uma interpretação extremamente útil.
-
+O material apresenta uma interpretação extremamente útil.  
 A correlação parcial no lag k é:
 
-> A correlação excedente no lag k que não foi explicada por um modelo de ordem k−1.
+> **A correlação excedente no lag k que não foi explicada por um modelo de ordem k−1**.
 
----
 
-Ou de forma matemática:
+- Ou de forma matemática:
+  - Se um modelo: $\quad AR(k-1)$  
+    já explicou tudo o que podia explicar,
 
-Se um modelo:
+  - a PACF mede exatamente o quanto ainda sobra no lag: $\quad k$
 
-$$
-AR(k-1)
-$$
 
-já explicou tudo o que podia explicar,
-
-a PACF mede exatamente o quanto ainda sobra no lag:
-
-$$
-k
-$$
-
----
 
 # 28. Por que a PACF identifica AR(p)?
 
 Agora podemos entender o resultado observado na aula anterior.
 
-Considere um processo:
+- Considere um processo: $\quad AR(2)$
 
-$$
-AR(2)
-$$
+- O modelo utiliza apenas: $\quad X_{t-1} \quad\text{ e }\quad X_{t-2}$
 
----
+- Logo:  
+  os lags posteriores não acrescentam informação nova.
 
-O modelo utiliza apenas:
+- Consequência:
+  - PACF apresenta:
+    - lag 1 significativo;
+    - lag 2 significativo;
+    - demais lags próximos de zero.
 
-$$
-X_{t-1}
-$$
+- Portanto: $\quad PACF \text{ corta após }2$
 
-e
 
-$$
-X_{t-2}
-$$
-
----
-
-Logo:
-
-os lags posteriores não acrescentam informação nova.
-
----
-
-Consequência:
-
-PACF apresenta:
-
-- lag 1 significativo;
-- lag 2 significativo;
-- demais lags próximos de zero.
-
----
-
-Portanto:
-
-$$
-PACF
-\text{ corta após }2
-$$
-
----
 
 # 29. Outra forma de dizer a mesma coisa
 
@@ -1036,15 +486,11 @@ O curso apresenta a seguinte frase:
 
 > "The excess correlation at lag k not accounted for by a (k−1)st order model is the partial correlation at lag k."
 
-Tradução:
+> **A correlação excedente na defasagem k que não é explicada por um modelo de ordem k−1 corresponde à correlação parcial na defasagem k**.
 
-A correlação excedente na defasagem k que não é explicada por um modelo de ordem k−1 corresponde à correlação parcial na defasagem k.
 
----
+- Essa frase é provavelmente a melhor definição intuitiva de PACF apresentada no curso.
 
-Essa frase é provavelmente a melhor definição intuitiva de PACF apresentada no curso.
-
----
 
 # 30. O que aprendemos?
 
@@ -1059,19 +505,11 @@ Nesta aula aprendemos:
 - o significado conceitual da PACF;
 - por que a PACF identifica a ordem de modelos AR(p).
 
-Resumo final:
+Resumo final: $\quad\boxed{\text{PACF} = \text{correlação residual}}$
 
-$$
-\boxed{
-\text{PACF}
-=
-\text{correlação residual}
-}
-$$
+- após remover as contribuições lineares das observações intermediárias.
 
-após remover as contribuições lineares das observações intermediárias.
 
----
 
 # 31. Preparação para a próxima aula
 
