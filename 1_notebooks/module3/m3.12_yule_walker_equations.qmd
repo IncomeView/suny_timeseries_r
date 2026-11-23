@@ -27,7 +27,6 @@ Trecho do curso:
 
 > "Yule-Walker equations are the difference equations governing the ACF of an autoregressive process."
 
----
 
 # 2. Motivação
 
@@ -46,7 +45,6 @@ o problema torna-se mais complexo.
 
 - As equações de Yule-Walker fornecem exatamente a ferramenta necessária para resolver esse problema.
 
----
 
 # 3. Ideia geral
 
@@ -59,7 +57,6 @@ O procedimento será:
 5. Obter uma equação de diferença para: $\rho(k)$
 6. Resolver essa equação.
 
----
 
 # 4. O que são as Equações de Yule-Walker?
 
@@ -67,785 +64,256 @@ As equações de Yule-Walker descrevem a relação entre:
 
 - os coeficientes AR;
 - a função de autocorrelação.
+- Em outras palavras:
+  * **elas permitem obter a ACF teórica de um processo autoregressivo.**
 
----
-
-Em outras palavras:
-
-elas permitem obter a ACF teórica de um processo autoregressivo.
-
----
 
 # 5. Processo AR(2) utilizado na aula
 
-Vamos trabalhar com: $X_t=\frac13 X_{t-1}+\frac12 X_{t-2}+Z_t\quadd$
+**Vamos trabalhar com:** $\boxed{X_t=\frac13 X_{t-1}+\frac12 X_{t-2}+Z_t\qquad | \qquad \text{onde: } Z_t\sim iid(0,\sigma_Z^2)}$
 
-onde: $Z_t\sim iid(0,\sigma_Z^2)$
+> - **Esse será nosso exemplo ao longo de toda a aula.**
 
----
-
-Esse será nosso exemplo ao longo de toda a aula.
-
----
 
 # 6. Verificando a estacionariedade
 
-O polinômio autoregressivo é:
+|Sequência|Desenvolvimento|
+|-|-|
+|O polinômio autoregressivo é:| $\Phi(B)=1-\frac13 B-\frac12 B^2$|
+|Calculando as raízes:|$\Phi(B)=0$|
+|obtemos:|$B=\frac{-2\pm\sqrt{76}}{6}$|
+|$\to\qquad$**Ambas possuem módulo maior que 1.**<br> ||
+|Portanto:|$\boxed{AR(2)\text{ estacionário}}$|
+|$\to\qquad$ **Podemos então aplicar Yule-Walker.**||
 
-$$
-\Phi(B)
-=
-1
--
-\frac13 B
--
-\frac12 B^2
-$$
-
----
-
-Calculando as raízes:
-
-$$
-\Phi(B)=0
-$$
-
-obtemos:
-
-$$
-B
-=
-\frac{-2\pm\sqrt{76}}{6}
-$$
-
----
-
-Ambas possuem módulo maior que 1.
-
-Portanto:
-
-$$
-\boxed{
-AR(2)
-\text{ estacionário}
-}
-$$
-
----
-
-Podemos então aplicar Yule-Walker.
-
----
 
 # 7. Obtendo a média
 
 Antes de trabalhar com autocorrelações, vamos verificar a média.
 
-Tomando esperança:
+|Sequência|Desenvolvimento|
+|-|-|
+|Tomando expectativa:|$E[X_t]=\frac13E[X_{t-1}]+\frac12E[X_{t-2}]+E[Z_t]$|
+|Como o processo é estacionário:|$E[X_t]=E[X_{t-1}]=E[X_{t-2}]=\mu$|
+|Além disso:|$E[Z_t]=0$|
+|Portanto:|$\mu=\frac13\mu+\frac12\mu$|
+|Logo:|$\boxed{\mu=0}$|
 
-$$
-E[X_t]
-=
-\frac13E[X_{t-1}]
-+
-\frac12E[X_{t-2}]
-+
-E[Z_t]
-$$
-
----
-
-Como o processo é estacionário:
-
-$$
-E[X_t]
-=
-E[X_{t-1}]
-=
-E[X_{t-2}]
-=
-\mu
-$$
-
----
-
-Além disso:
-
-$$
-E[Z_t]=0
-$$
-
----
-
-Portanto:
-
-$$
-\mu
-=
-\frac13\mu
-+
-\frac12\mu
-$$
-
----
-
-Logo:
-
-$$
-\boxed{
-\mu=0
-}
-$$
-
----
 
 # 8. Começando a derivação
 
-A ideia central consiste em multiplicar o modelo por:
+|Sequência|Desenvolvimento|
+|-|-|
+|A ideia central consiste em multiplicar o modelo por:|$X_{t-k}$|
+|Temos:|$X_tX_{t-k}=\frac13X_{t-1}X_{t-k}+\frac12X_{t-2}X_{t-k}+Z_tX_{t-k}$|
+|$\to\qquad$ **Agora tomamos expectativa dos dois lados.**||
 
-$$
-X_{t-k}
-$$
-
----
-
-Temos:
-
-$$
-X_tX_{t-k}
-=
-\frac13X_{t-1}X_{t-k}
-+
-\frac12X_{t-2}X_{t-k}
-+
-Z_tX_{t-k}
-$$
-
----
-
-Agora tomamos esperança dos dois lados.
-
----
 
 # 9. Aplicando esperança
 
-Obtemos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Obtemos:|$E[X_tX_{t-k}]=\frac13E[X_{t-1}X_{t-k}]+\frac12E[X_{t-2}X_{t-k}]+E[Z_tX_{t-k}]$|
 
-$$
-E[X_tX_{t-k}]
-=
-\frac13E[X_{t-1}X_{t-k}]
-+
-\frac12E[X_{t-2}X_{t-k}]
-+
-E[Z_tX_{t-k}]
-$$
-
----
 
 # 10. Utilizando autocovariâncias
 
-Como:
+|Sequência|Desenvolvimento|
+|-|-|
+|Como:|$\mu=0$|
+|podemos escrever:|$E[X_tX_{t-k}]=\gamma(k)$|
+|Além disso:|$E[X_{t-1}X_{t-k}]=\gamma(k-1)$|
+|e|$E[X_{t-2}X_{t-k}]=\gamma(k-2)$|
 
-$$
-\mu=0
-$$
-
-podemos escrever:
-
-$$
-E[X_tX_{t-k}]
-=
-\gamma(k)
-$$
-
----
-
-Além disso:
-
-$$
-E[X_{t-1}X_{t-k}]
-=
-\gamma(k-1)
-$$
-
----
-
-e
-
-$$
-E[X_{t-2}X_{t-k}]
-=
-\gamma(k-2)
-$$
-
----
 
 # 11. Hipótese fundamental
 
-Assumimos que:
-
-$$
-E[Z_tX_{t-k}]
-=
-0
-$$
-
----
-
-Em outras palavras:
-
-o choque atual não está correlacionado com estados passados.
-
----
+- Assumimos que: $\quad E[Z_tX_{t-k}] = 0$
+- Em outras palavras:
+  * o choque atual não está correlacionado com estados passados.
 
 Isso elimina o último termo.
 
----
 
 # 12. Equação para a autocovariância
 
-Obtemos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Obtemos: | $\boxed{ \gamma(k) = \frac13\gamma(k-1) + \frac12\gamma(k-2)}$|
 
-$$
-\boxed{
-\gamma(k)
-=
-\frac13\gamma(k-1)
-+
-\frac12\gamma(k-2)
-}
-$$
+- Observe:
+  * já encontramos uma equação de diferença.
 
----
-
-Observe:
-
-já encontramos uma equação de diferença.
-
----
 
 # 13. Passando para autocorrelação
 
-Sabemos que:
+|Sequência|Desenvolvimento|
+|-|-|
+|Sabemos que:| $\rho(k) = \frac{\gamma(k)} {\gamma(0)}$|
+|Dividindo a equação inteira por:| $\gamma(0)$|
+|**Resulta:**| $\boxed{ \rho(k) = \frac13\rho(k-1) + \frac12\rho(k-2)}$|
 
-$$
-\rho(k)
-=
-\frac{\gamma(k)}
-{\gamma(0)}
-$$
+$\to\qquad$ **Essas são as Equações de Yule-Walker para este processo.**
 
----
-
-Dividindo a equação inteira por:
-
-$$
-\gamma(0)
-$$
-
----
-
-Resulta:
-
-$$
-\boxed{
-\rho(k)
-=
-\frac13\rho(k-1)
-+
-\frac12\rho(k-2)
-}
-$$
-
----
-
-Essas são as Equações de Yule-Walker para este processo.
-
----
 
 # 14. Observação importante
 
-A partir deste ponto:
+- A partir deste ponto:
+  - **o problema de séries temporais tornou-se um problema de equações de diferença.**
+  - **Exatamente o conteúdo estudado no notebook anterior.**
 
-o problema de séries temporais tornou-se um problema de equações de diferença.
-
----
-
-Exatamente o conteúdo estudado no notebook anterior.
-
----
 
 # 15. Resolvendo a equação de diferença
 
-Assumimos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Assumimos:|$\rho(k) = \lambda^k$|
+|Substituindo:| $\lambda^k = \frac13\lambda^{k-1} + \frac12\lambda^{k-2}$ |
+|Dividindo por:|$\lambda^{k-2}$|
+|obtemos:|$\lambda^2 - \frac13\lambda - \frac12 = 0$|
 
-$$
-\rho(k)
-=
-\lambda^k
-$$
-
----
-
-Substituindo:
-
-$$
-\lambda^k
-=
-\frac13\lambda^{k-1}
-+
-\frac12\lambda^{k-2}
-$$
-
----
-
-Dividindo por:
-
-$$
-\lambda^{k-2}
-$$
-
-obtemos:
-
-$$
-\lambda^2
--
-\frac13\lambda
--
-\frac12
-=
-0
-$$
-
----
 
 # 16. Equação característica
 
-Temos:
+|Sequência|Desenvolvimento|
+|-|-|
+|**Temos:**|$\boxed{ \lambda^2 - \frac13\lambda - \frac12 = 0 }$|
 
-$$
-\boxed{
-\lambda^2
--
-\frac13\lambda
--
-\frac12
-=
-0
-}
-$$
+- **Essa é a equação característica da ACF.**
 
----
-
-Essa é a equação característica da ACF.
-
----
 
 # 17. Resolvendo as raízes
 
-Aplicando Bhaskara:
+|Sequência|Desenvolvimento|
+|-|-|
+|Aplicando Bhaskara:|$\lambda_1 = \frac{2+\sqrt{76}}{12}$|
+||$\lambda_2 = \frac{2-\sqrt{76}}{12}$|
 
-$$
-\lambda_1
-=
-\frac{2+\sqrt{76}}{12}
-$$
-
----
-
-$$
-\lambda_2
-=
-\frac{2-\sqrt{76}}{12}
-$$
-
----
 
 # 18. Solução geral da ACF
 
-Portanto:
+|Sequência|Desenvolvimento|
+|-|-|
+|Portanto:|$\boxed{\rho(k) = c_1\lambda_1^k + c_2\lambda_2^k}$|
+|Ainda precisamos descobrir:| $c_1 \qquad \text{e} \qquad c_2$|
 
-$$
-\boxed{
-\rho(k)
-=
-c_1\lambda_1^k
-+
-c_2\lambda_2^k
-}
-$$
-
----
-
-Ainda precisamos descobrir:
-
-$$
-c_1
-\qquad
-e
-\qquad
-c_2
-$$
-
----
 
 # 19. Primeira restrição
 
-Sabemos sempre que:
+|Sequência|Desenvolvimento|
+|-|-|
+|Sabemos sempre que:|$\rho(0)=1$|
+|Logo:|$c_1+c_2=1$|
 
-$$
-\rho(0)=1
-$$
+$\to\qquad$ **Essa é nossa primeira equação.**
 
----
-
-Logo:
-
-$$
-c_1+c_2=1
-$$
-
----
-
-Essa é nossa primeira equação.
-
----
 
 # 20. Segunda restrição
 
-Utilizamos:
+|Sequência|Desenvolvimento|
+|-|-|
+|Utilizamos:|$\rho(k)=\rho(-k)$|
+|Para:|$k=1$|
+|temos:|$\rho(1) = \frac13\rho(0) + \frac12\rho(-1)$|
+|Como:|$\rho(-1)=\rho(1)$|
+|obtemos:|$\rho(1) = \frac13 + \frac12\rho(1)$|
 
-$$
-\rho(k)=\rho(-k)
-$$
-
----
-
-Para:
-
-$$
-k=1
-$$
-
-temos:
-
-$$
-\rho(1)
-=
-\frac13\rho(0)
-+
-\frac12\rho(-1)
-$$
-
----
-
-Como:
-
-$$
-\rho(-1)=\rho(1)
-$$
-
-obtemos:
-
-$$
-\rho(1)
-=
-\frac13
-+
-\frac12\rho(1)
-$$
-
----
 
 # 21. Obtendo ρ(1)
 
-Resolvendo:
+|Sequência|Desenvolvimento|
+|-|-|
+|Resolvendo:|$\rho(1) - \frac12\rho(1) = \frac13$|
+|Temos:|$\frac12\rho(1) = \frac13$|
+|Portanto:|$\boxed{\rho(1) = \frac23}$|
 
-$$
-\rho(1)
--
-\frac12\rho(1)
-=
-\frac13
-$$
-
----
-
-Temos:
-
-$$
-\frac12\rho(1)
-=
-\frac13
-$$
-
----
-
-Portanto:
-
-$$
-\boxed{
-\rho(1)
-=
-\frac23
-}
-$$
-
----
 
 # 22. Construindo o sistema
 
-Substituindo na solução:
+|Sequência|Desenvolvimento|
+|-|-|
+|Substituindo na solução:|$c_1+c_2=1$|
+|e|$c_1\lambda_1 + c_2\lambda_2 = \frac23$|
 
-$$
-c_1+c_2=1
-$$
+$\to\qquad$ **Temos um sistema de duas equações.**
 
----
-
-e
-
-$$
-c_1\lambda_1
-+
-c_2\lambda_2
-=
-\frac23
-$$
-
----
-
-Temos um sistema de duas equações.
-
----
 
 # 23. Solução dos coeficientes
 
-Resolvendo:
-
-$$
-c_1
-=
-\frac{4+\sqrt6}{8}
-$$
-
----
-
-$$
-c_2
-=
-\frac{4-\sqrt6}{8}
-$$
+|Sequência|Desenvolvimento|
+|-|-|
+|Resolvendo:|$c_1 = \frac{4+\sqrt6}{8}$|
+||$c_2 = \frac{4-\sqrt6}{8}$|
 
 ---
 
 # 24. ACF final do processo
 
-Finalmente:
+|Sequência|Desenvolvimento|
+|-|-|
+|Finalmente:|$\boxed{\rho(k) = \frac{4+\sqrt6}{8} \left(\frac{2+\sqrt{76}}{12}\right)^k + \frac{4-\sqrt6}{8} \left(\frac{2-\sqrt{76}}{12}\right)^k}$|
+|para:|$k\ge0$|
+|E:|$\rho(-k) = \rho(k)$|
 
-$$
-\boxed{
-\rho(k)
-=
-\frac{4+\sqrt6}{8}
-\left(
-\frac{2+\sqrt{76}}{12}
-\right)^k
-+
-\frac{4-\sqrt6}{8}
-\left(
-\frac{2-\sqrt{76}}{12}
-\right)^k
-}
-$$
-
----
-
-para:
-
-$$
-k\ge0
-$$
-
----
-
-E:
-
-$$
-\rho(-k)
-=
-\rho(k)
-$$
-
----
 
 # 25. Interpretação do resultado
 
-Obtivemos uma expressão fechada para a ACF.
+- **Obtivemos uma expressão fechada para a ACF.**
 
----
+|Sequência|Desenvolvimento|
+|-|-|
+|Agora podemos calcular:| $\rho(1)$|
+||$\rho(2)$|
+||$\rho(10)$|
+||$\to\quad$ ou qualquer outro valor.|
 
-Agora podemos calcular:
+- Sem necessidade de simulação.
 
-$$
-\rho(1)
-$$
-
-$$
-\rho(2)
-$$
-
-$$
-\rho(10)
-$$
-
-ou qualquer outro valor.
-
----
-
-Sem necessidade de simulação.
-
----
 
 # 26. Comparação com simulação
 
-A aula compara:
-
-- ACF obtida via teoria;
-- ACF estimada via R.
-
----
-
-O comportamento observado é muito semelhante.
-
----
+- A aula compara:
+  - ACF obtida via teoria;
+  - ACF estimada via R.
+    - O comportamento observado é muito semelhante.
 
 A ACF teórica explica a estrutura observada na série simulada.
 
----
+
 
 # 27. O papel das Equações de Yule-Walker
 
-As Equações de Yule-Walker transformam:
+|Sequência|Desenvolvimento|
+|-|-|
+|**As Equações de Yule-Walker transformam:**| $AR(p)$|
+|**em:**|$\text{equações de diferença}$|
 
-$$
-AR(p)
-$$
+- Que podem ser resolvidas utilizando técnicas algébricas.
 
-em:
+> **Essa é uma das conexões mais elegantes de toda a teoria de séries temporais.**
 
-$$
-\text{equações de diferença}
-$$
 
----
-
-Que podem ser resolvidas utilizando técnicas algébricas.
-
----
-
-Essa é uma das conexões mais elegantes de toda a teoria de séries temporais.
-
----
 
 # 28. Generalização
 
-Para um AR(p):
+|Sequência|Desenvolvimento|
+|-|-|
+|Para um AR(p):|$X_t = \phi_1X_{t-1} + \cdots + \phi_pX_{t-p} + Z_t$|
+|**As Equações de Yule-Walker assumem a forma:**|$\boxed{\rho(k) = \phi_1\rho(k-1) + \cdots + \phi_p\rho(k-p)}$|
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\cdots
-+
-\phi_pX_{t-p}
-+
-Z_t
-$$
+$\to\qquad$ **Essa é uma equação de diferença de ordem p.**
 
----
-
-As Equações de Yule-Walker assumem a forma:
-
-$$
-\boxed{
-\rho(k)
-=
-\phi_1\rho(k-1)
-+
-\cdots
-+
-\phi_p\rho(k-p)
-}
-$$
-
----
-
-Essa é uma equação de diferença de ordem p.
-
----
 
 # 29. Resumo do procedimento
 
-Etapa 1:
+- **Etapa 1:** Assuma estacionariedade.
+- **Etapa 2:** Multiplique por: $X_{t-k}$
+- **Etapa 3:** Tome esperança.
+- **Etapa 4:** Reescreva em termos de: $\gamma(k)$
+- **Etapa 5:** Divida por: $\gamma(0)$
+- **Etapa 6:** Obtenha a equação de diferença para: $\rho(k)$
+- **Etapa 7:** Resolva utilizando a equação característica.
 
-Assuma estacionariedade.
-
----
-
-Etapa 2:
-
-Multiplique por:
-
-$$
-X_{t-k}
-$$
-
----
-
-Etapa 3:
-
-Tome esperança.
-
----
-
-Etapa 4:
-
-Reescreva em termos de:
-
-$$
-\gamma(k)
-$$
-
----
-
-Etapa 5:
-
-Divida por:
-
-$$
-\gamma(0)
-$$
-
----
-
-Etapa 6:
-
-Obtenha a equação de diferença para:
-
-$$
-\rho(k)
-$$
-
----
-
-Etapa 7:
-
-Resolva utilizando a equação característica.
-
----
 
 # 30. O que aprendemos?
 

@@ -1,0 +1,1029 @@
+---
+title: "Module 4 — Partial Autocorrelation and the PACF First Examples"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- por que a ACF nem sempre é suficiente para identificar um modelo;
+- o que é a função de autocorrelação parcial (PACF);
+- como construir gráficos PACF em R;
+- como a PACF ajuda a identificar a ordem de processos AR(p);
+- interpretar PACFs de processos AR(2) e AR(3);
+- analisar um conjunto de dados clássico em séries temporais;
+- utilizar a função ar() para estimar automaticamente modelos autoregressivos.
+
+Trecho do curso:
+
+> "The Partial Autocorrelation Function, or PACF, will help us to find the order of an AR(p) process."
+
+---
+
+# 2. Motivação
+
+Considere que recebemos uma série temporal observada na natureza.
+
+Talvez sejam:
+
+- preços de commodities;
+- vendas;
+- temperatura;
+- produção industrial;
+- lucro de empresas;
+- dados coletados em laboratório.
+
+Ao observar apenas o gráfico da série temporal, normalmente não é óbvio determinar o mecanismo que gerou os dados.
+
+Nos módulos anteriores estudamos:
+
+- processos MA(q);
+- processos AR(p);
+- funções de autocorrelação (ACF);
+- comportamento teórico dessas funções.
+
+A ACF é uma ferramenta extremamente poderosa.
+
+Por exemplo, para um processo MA(q):
+
+$$
+MA(q)
+$$
+
+a ACF apresenta um corte após q defasagens.
+
+Assim, quando a ACF corta após o lag 4, existe uma forte evidência de que estamos observando um:
+
+$$
+MA(4)
+$$
+
+processo.
+
+---
+
+Entretanto surge uma dificuldade.
+
+Considere um processo:
+
+$$
+AR(p)
+$$
+
+A ACF não apresenta um corte claro.
+
+Ela normalmente decai gradualmente.
+
+Portanto, apenas observando a ACF, muitas vezes é extremamente difícil determinar a ordem correta do processo.
+
+Precisamos de uma nova ferramenta.
+
+É exatamente nesse contexto que surge a:
+
+$$
+\boxed{
+\text{Partial Autocorrelation Function}
+}
+$$
+
+ou simplesmente:
+
+$$
+PACF
+$$
+
+---
+
+# 3. A ideia da PACF
+
+A PACF foi desenvolvida justamente para resolver um problema extremamente importante:
+
+Determinar a ordem de processos autoregressivos.
+
+Enquanto:
+
+- a ACF é especialmente útil para identificar MA(q),
+
+a PACF é especialmente útil para identificar:
+
+$$
+AR(p)
+$$
+
+---
+
+O resultado fundamental desta aula será:
+
+$$
+\boxed{
+AR(p)
+\Longrightarrow
+PACF \text{ corta após } p
+}
+$$
+
+---
+
+Isso significa que:
+
+- AR(1) → PACF corta no lag 1;
+- AR(2) → PACF corta no lag 2;
+- AR(3) → PACF corta no lag 3;
+- AR(4) → PACF corta no lag 4.
+
+Esse resultado se tornará uma das ferramentas mais importantes do restante do curso.
+
+---
+
+# 4. Primeiro experimento: simulando um AR(2)
+
+Vamos gerar artificialmente um processo autoregressivo de ordem 2.
+
+Código do curso:
+
+```r
+rm(list=ls(all=TRUE))
+
+par(mfrow=c(3,1))
+
+phi.1=.6
+phi.2=.2
+
+data.ts=arima.sim(
+  n=500,
+  list(ar=c(phi.1,phi.2))
+)
+
+plot(
+  data.ts,
+  main=paste(
+    "Autoregressive Process with phi1=",
+    phi.1,
+    " phi2=",
+    phi.2
+  )
+)
+
+acf(data.ts)
+
+acf(
+  data.ts,
+  type="partial"
+)
+```
+
+---
+
+# 5. O que observamos?
+
+O experimento produz três gráficos:
+
+1. série temporal;
+2. ACF;
+3. PACF.
+
+Visualmente:
+
+- a série temporal parece um processo estacionário;
+- a ACF decai gradualmente;
+- a PACF apresenta dois picos estatisticamente significativos.
+
+Os picos aparecem em:
+
+- lag 1;
+- lag 2.
+
+Após isso os valores ficam essencialmente dentro da região de ruído.
+
+---
+
+Observe o contraste.
+
+A partir da ACF é difícil concluir imediatamente que estamos diante de um AR(2).
+
+Já a PACF fornece uma indicação muito mais clara.
+
+---
+
+# 6. Interpretação inicial
+
+Essa primeira experiência sugere uma hipótese.
+
+Talvez:
+
+$$
+AR(2)
+\Rightarrow
+PACF
+\text{ com dois picos}
+$$
+
+Mas ainda não temos evidência suficiente.
+
+Pode ser coincidência.
+
+Precisamos testar outro processo.
+
+---
+
+# 7. Segundo experimento: simulando um AR(3)
+
+Agora construiremos um processo autoregressivo de terceira ordem.
+
+Código do curso:
+
+```r
+phi.1=.9
+phi.2=-.6
+phi.3=.3
+
+data.ts=arima.sim(
+  n=500,
+  list(ar=c(
+    phi.1,
+    phi.2,
+    phi.3
+  ))
+)
+```
+
+---
+
+Novamente geramos:
+
+- série temporal;
+- ACF;
+- PACF.
+
+---
+
+# 8. O que observamos agora?
+
+A ACF continua sendo relativamente difícil de interpretar.
+
+Ela apresenta um padrão de decaimento complexo.
+
+Entretanto a PACF mostra algo muito interessante.
+
+Agora aparecem:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- lag 3 significativo.
+
+Após isso os valores ficam próximos de zero.
+
+---
+
+A evidência torna-se muito mais convincente.
+
+Temos:
+
+$$
+AR(3)
+\Rightarrow
+PACF
+\text{ com três picos}
+$$
+
+---
+
+# 9. Primeira regra prática
+
+Os dois experimentos sugerem uma regra extremamente útil.
+
+Para um processo:
+
+$$
+AR(p)
+$$
+
+a PACF tende a apresentar:
+
+$$
+p
+$$
+
+picos estatisticamente significativos.
+
+Depois disso:
+
+$$
+PACF \approx 0
+$$
+
+---
+
+Em outras palavras:
+
+a PACF "corta".
+
+---
+
+# 10. Experimente por conta própria
+
+Uma recomendação importante do curso é produzir suas próprias simulações.
+
+Modifique:
+
+- os coeficientes;
+- a ordem do processo;
+- o número de observações.
+
+Observe:
+
+- a série temporal;
+- a ACF;
+- a PACF.
+
+O objetivo é desenvolver intuição visual.
+
+Quanto mais exemplos forem estudados, mais natural se tornará identificar a estrutura dos modelos.
+
+---
+
+# 11. Um conjunto de dados clássico: Beveridge Wheat Price Data
+
+Agora deixaremos as simulações artificiais.
+
+Vamos observar um conjunto de dados real.
+
+O conjunto utilizado é:
+
+Beveridge Wheat Price Data.
+
+Esses dados foram apresentados originalmente no artigo:
+
+> Weather and Harvest Cycles (Beveridge, 1921)
+
+e posteriormente reanalisados por diversos autores.
+
+---
+
+Os dados representam uma longa série histórica de preços do trigo.
+
+O objetivo não será discutir os méritos da análise original.
+
+Nosso objetivo será apenas observar o comportamento da PACF.
+
+---
+
+# 12. Construindo uma versão suavizada
+
+O primeiro passo é criar uma média móvel.
+
+Código:
+
+```r
+beveridge=read.table(
+  "beveridge.txt",
+  header=TRUE
+)
+
+beveridge.ts=
+  ts(beveridge[,2],
+  start=1500)
+
+plot(
+  beveridge.ts,
+  ylab="price",
+  main="Beveridge Wheat Price Data"
+)
+
+beveridge.MA=
+  filter(
+    beveridge.ts,
+    rep(1/31,31),
+    sides=2
+)
+
+lines(
+  beveridge.MA,
+  col="red"
+)
+```
+
+---
+
+A média móvel utiliza:
+
+31 observações
+
+compostas por:
+
+- 15 pontos anteriores;
+- ponto central;
+- 15 pontos posteriores.
+
+O resultado é uma curva suavizada que reduz flutuações de curto prazo.
+
+---
+
+# 13. Transformação utilizada por Beveridge
+
+Beveridge propôs dividir cada observação pelo valor suavizado correspondente.
+
+Ou seja:
+
+$$
+Y_t
+=
+\frac{
+\text{Preço Original}
+}{
+\text{Média Móvel}
+}
+$$
+
+---
+
+Código:
+
+```r
+par(mfrow=c(3,1))
+
+Y=
+beveridge.ts/
+beveridge.MA
+
+plot(Y)
+
+acf(
+  na.omit(Y)
+)
+
+acf(
+  na.omit(Y),
+  type="partial"
+)
+```
+
+---
+
+# 14. O problema dos valores ausentes
+
+Como a média móvel utiliza observações futuras e passadas,
+
+os primeiros e últimos 15 pontos não possuem valores calculados.
+
+Isso gera observações:
+
+```r
+NA
+```
+
+Por isso usamos:
+
+```r
+na.omit()
+```
+
+antes de calcular:
+
+- ACF;
+- PACF.
+
+---
+
+# 15. O que a PACF revela?
+
+Ao observar o gráfico da PACF encontramos algo muito interessante.
+
+Existem aproximadamente:
+
+dois picos significativos.
+
+Após esses dois picos:
+
+- os valores tornam-se pequenos;
+- oscilam ao redor de zero.
+
+Isso sugere:
+
+$$
+AR(2)
+$$
+
+---
+
+# 16. Confirmação usando ajuste automático
+
+Até agora utilizamos apenas inspeção visual.
+
+Observamos:
+
+- dois picos significativos na PACF;
+- comportamento compatível com um AR(2).
+
+Mas seria interessante obter uma segunda evidência.
+
+Para isso utilizaremos uma rotina automática do R:
+
+```r
+ar()
+```
+
+---
+
+# 17. O que faz a função ar()?
+
+A função
+
+```r
+ar()
+```
+
+ajusta automaticamente processos autoregressivos aos dados.
+
+De forma conceitual ela desempenha um papel semelhante ao que:
+
+```r
+lm()
+```
+
+desempenha em regressão linear.
+
+---
+
+Fornecemos a série temporal.
+
+A rotina:
+
+- estima coeficientes;
+- compara modelos de diferentes ordens;
+- escolhe a estrutura que melhor explica os dados.
+
+---
+
+No curso é utilizado:
+
+```r
+ar(
+  na.omit(Y),
+  order.max=5
+)
+```
+
+---
+
+# 18. Por que escolher order.max = 5?
+
+A ideia é permitir que o algoritmo procure modelos:
+
+$$
+AR(1)
+$$
+
+$$
+AR(2)
+$$
+
+$$
+AR(3)
+$$
+
+$$
+AR(4)
+$$
+
+$$
+AR(5)
+$$
+
+e determine qual deles fornece o melhor ajuste.
+
+---
+
+Assim não estamos impondo previamente um modelo de ordem 2.
+
+Deixamos os dados falarem por si próprios.
+
+---
+
+# 19. Resultado obtido
+
+A rotina retorna:
+
+```text
+Order selected 2
+```
+
+e coeficientes aproximadamente iguais a:
+
+```text
+0.7239
+-0.2957
+```
+
+com
+
+```text
+sigma^2 = 0.02692
+```
+
+---
+
+O resultado mais importante não são os coeficientes.
+
+O resultado mais importante é:
+
+```text
+Order selected 2
+```
+
+---
+
+# 20. Comparando as evidências
+
+Temos agora duas conclusões independentes.
+
+Primeira:
+
+A PACF apresenta dois picos significativos.
+
+---
+
+Segunda:
+
+O algoritmo automático seleciona:
+
+$$
+AR(2)
+$$
+
+---
+
+As duas análises apontam exatamente para a mesma conclusão.
+
+---
+
+# 21. O resultado fundamental da aula
+
+Chegamos ao principal resultado deste notebook.
+
+Para um processo:
+
+$$
+AR(p)
+$$
+
+a PACF apresenta um corte após:
+
+$$
+p
+$$
+
+defasagens.
+
+---
+
+Ou seja:
+
+$$
+AR(1)
+\Rightarrow
+PACF
+\text{ corta em }1
+$$
+
+---
+
+$$
+AR(2)
+\Rightarrow
+PACF
+\text{ corta em }2
+$$
+
+---
+
+$$
+AR(3)
+\Rightarrow
+PACF
+\text{ corta em }3
+$$
+
+---
+
+$$
+AR(4)
+\Rightarrow
+PACF
+\text{ corta em }4
+$$
+
+---
+
+Esse resultado desempenha para processos AR(p) o mesmo papel que a ACF desempenha para processos MA(q).
+
+---
+
+# 22. Interpretação intuitiva
+
+A PACF está tentando medir a contribuição "nova" introduzida por uma determinada defasagem.
+
+Se uma defasagem adicional realmente faz parte do mecanismo gerador dos dados:
+
+- surge um pico significativo.
+
+Quando ultrapassamos a verdadeira ordem do modelo:
+
+- os novos lags não acrescentam informação relevante;
+- os valores tornam-se próximos de zero.
+
+---
+
+Por isso observamos um corte.
+
+---
+
+# 23. Comparação entre ACF e PACF
+
+## Para processos MA(q)
+
+A ferramenta principal é:
+
+$$
+ACF
+$$
+
+pois:
+
+$$
+\rho(k)=0
+\qquad
+k>q
+$$
+
+---
+
+A ACF corta exatamente após q defasagens.
+
+---
+
+## Para processos AR(p)
+
+A ferramenta principal é:
+
+$$
+PACF
+$$
+
+pois a PACF corta após:
+
+$$
+p
+$$
+
+defasagens.
+
+---
+
+Essa distinção será utilizada repetidamente nos próximos módulos.
+
+---
+
+# 24. Como usar na prática
+
+Ao receber uma série temporal:
+
+Passo 1:
+
+Gerar o gráfico da série.
+
+---
+
+Passo 2:
+
+Gerar a ACF.
+
+---
+
+Passo 3:
+
+Gerar a PACF.
+
+---
+
+Passo 4:
+
+Observar onde a PACF deixa de apresentar picos significativos.
+
+---
+
+Passo 5:
+
+Utilizar esse número como candidato para:
+
+$$
+AR(p)
+$$
+
+---
+
+Passo 6:
+
+Ajustar o modelo e validar os resultados.
+
+---
+
+# 25. Resumo visual
+
+## Processos MA(q)
+
+A ACF:
+
+- apresenta corte;
+- identifica a ordem do modelo.
+
+A PACF:
+
+- normalmente decai.
+
+---
+
+## Processos AR(p)
+
+A ACF:
+
+- normalmente decai.
+
+A PACF:
+
+- apresenta corte;
+- identifica a ordem do modelo.
+
+---
+
+## Exemplo
+
+PACF:
+
+```text
+Lag 1  *
+Lag 2  *
+Lag 3
+Lag 4
+Lag 5
+```
+
+Sugere:
+
+$$
+AR(2)
+$$
+
+---
+
+PACF:
+
+```text
+Lag 1  *
+Lag 2  *
+Lag 3  *
+Lag 4
+Lag 5
+```
+
+Sugere:
+
+$$
+AR(3)
+$$
+
+---
+
+# 26. O que aprendemos?
+
+Aprendemos:
+
+- a motivação para introduzir a PACF;
+- por que a ACF nem sempre identifica AR(p);
+- como gerar PACFs em R;
+- como interpretar PACFs de processos simulados;
+- como utilizar a PACF para estimar a ordem de modelos AR;
+- como analisar um conjunto de dados real;
+- como utilizar a função ar();
+- o resultado fundamental:
+
+$$
+\boxed{
+AR(p)
+\Longrightarrow
+PACF \text{ corta após } p \text{ defasagens}
+}
+$$
+
+Trecho do curso:
+
+> "An autoregressive process of order p has a PACF that cuts off after p lags."
+
+---
+
+# 27. Exercícios guiados
+
+## Exercício 1
+
+Simule um processo:
+
+$$
+AR(1)
+$$
+
+com:
+
+$$
+\phi=0.8
+$$
+
+Gere:
+
+- série temporal;
+- ACF;
+- PACF.
+
+Verifique onde ocorre o corte.
+
+---
+
+## Exercício 2
+
+Simule um processo:
+
+$$
+AR(2)
+$$
+
+com:
+
+$$
+\phi_1=0.5
+\qquad
+\phi_2=0.3
+$$
+
+Conte quantos picos significativos aparecem na PACF.
+
+---
+
+## Exercício 3
+
+Simule um processo:
+
+$$
+AR(3)
+$$
+
+utilizando coeficientes escolhidos por você.
+
+Verifique se o comportamento previsto continua acontecendo.
+
+---
+
+## Exercício 4
+
+Explique por que a PACF fornece mais informação que a ACF para determinação da ordem de modelos autoregressivos.
+
+---
+
+## Exercício 5
+
+Utilize a rotina:
+
+```r
+ar()
+```
+
+em um conjunto de dados de sua escolha.
+
+Compare:
+
+- a ordem sugerida pela PACF;
+- a ordem escolhida automaticamente pelo algoritmo.
+
+---
+
+# 28. Notas para estudo e revisão
+
+- Reforçar a diferença entre ACF e PACF.
+- Destacar que ainda não sabemos exatamente como a PACF é calculada.
+- Enfatizar a observação empírica dos cortes.
+- Reproduzir várias simulações próprias.
+- Utilizar PACF sempre junto com ACF.
+- Memorizar:
+
+MA(q) → ACF corta.
+
+AR(p) → PACF corta.
+
+- Preparar o terreno para a próxima aula, onde veremos a construção conceitual da autocorrelação parcial.

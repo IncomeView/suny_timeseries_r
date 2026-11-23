@@ -1,0 +1,1319 @@
+---
+title: "Module 4 — Yule-Walker Estimation for AR(2)"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- estimar coeficientes de um processo AR(2);
+- utilizar as Equações de Yule-Walker na forma matricial;
+- estimar a variância do ruído branco;
+- construir a matriz R a partir da ACF amostral;
+- utilizar a função solve() do R;
+- comparar parâmetros verdadeiros e estimados;
+- interpretar os erros de estimação causados pela amostragem.
+
+Trecho do curso:
+
+> "Estimate coefficients of a simulated AR(2) process using Yule-Walker equations in matrix form."
+
+---
+
+# 2. Motivação
+
+Na aula anterior desenvolvemos toda a teoria.
+
+Obtivemos:
+
+$$
+b = R\phi
+$$
+
+e consequentemente:
+
+$$
+\phi
+=
+R^{-1}b
+$$
+
+---
+
+Mas ainda não utilizamos essa fórmula em um conjunto de dados.
+
+---
+
+Agora vamos fazer exatamente isso.
+
+---
+
+Vamos gerar artificialmente um processo:
+
+$$
+AR(2)
+$$
+
+cujos parâmetros verdadeiros são conhecidos.
+
+---
+
+Depois tentaremos recuperar esses parâmetros usando apenas:
+
+- os dados simulados;
+- a ACF amostral;
+- as Equações de Yule-Walker.
+
+---
+
+Se tudo funcionar corretamente:
+
+os coeficientes estimados deverão ficar muito próximos dos parâmetros originais.
+
+---
+
+# 3. O modelo que será simulado
+
+Consideraremos:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
++
+Z_t
+$$
+
+onde:
+
+$$
+Z_t
+\sim N(0,\sigma_Z^2)
+$$
+
+---
+
+Os parâmetros escolhidos pelo curso são:
+
+$$
+\phi_1=\frac13
+$$
+
+$$
+\phi_2=\frac12
+$$
+
+---
+
+e:
+
+$$
+\sigma_Z=4
+$$
+
+---
+
+Portanto:
+
+$$
+\sigma_Z^2=16
+$$
+
+---
+
+Esses serão nossos valores verdadeiros.
+
+---
+
+# 4. Fixando a semente aleatória
+
+O notebook começa utilizando:
+
+```r
+set.seed(2017)
+```
+
+---
+
+Por que fazemos isso?
+
+---
+
+Porque séries simuladas possuem aleatoriedade.
+
+---
+
+Sem uma semente fixa:
+
+cada execução produziria uma série diferente.
+
+---
+
+Com:
+
+```r
+set.seed(2017)
+```
+
+todos os alunos obtêm exatamente a mesma simulação.
+
+---
+
+# 5. Definindo os parâmetros
+
+Código:
+
+```r
+sigma=4
+
+phi=NULL
+
+phi[1:2]=c(1/3,1/2)
+
+phi
+```
+
+---
+
+Estamos armazenando:
+
+$$
+\phi_1
+=
+\frac13
+$$
+
+e
+
+$$
+\phi_2
+=
+\frac12
+$$
+
+em um vetor.
+
+---
+
+Esses são os parâmetros que tentaremos recuperar mais tarde.
+
+---
+
+# 6. Definindo o tamanho da amostra
+
+Código:
+
+```r
+n=10000
+```
+
+---
+
+O curso utiliza:
+
+$$
+n=10000
+$$
+
+observações.
+
+---
+
+Uma amostra grande reduz os efeitos do erro amostral.
+
+---
+
+Consequentemente:
+
+esperamos obter estimativas muito próximas dos valores verdadeiros.
+
+---
+
+# 7. Gerando a série temporal
+
+Código:
+
+```r
+ar.process=
+arima.sim(
+  n,
+  model=list(
+    ar=c(1/3,1/2)
+  ),
+  sd=4
+)
+```
+
+---
+
+A função:
+
+```r
+arima.sim()
+```
+
+gera um processo autoregressivo artificial.
+
+---
+
+Neste caso:
+
+```r
+ar=c(1/3,1/2)
+```
+
+indica um:
+
+$$
+AR(2)
+$$
+
+---
+
+com os coeficientes especificados.
+
+---
+
+# 8. Visualizando os primeiros dados
+
+Código:
+
+```r
+ar.process[1:5]
+```
+
+---
+
+O curso obtém algo semelhante a:
+
+```text
+4.087685
+5.598492
+3.019295
+2.442354
+5.398302
+```
+
+---
+
+Os valores individuais não possuem grande importância.
+
+---
+
+O que importa é que foram produzidos por um modelo conhecido.
+
+---
+
+# 9. Obtendo as autocorrelações amostrais
+
+Agora calculamos:
+
+```r
+r=NULL
+
+r[1:2]=
+acf(
+  ar.process,
+  plot=FALSE
+)$acf[2:3]
+
+r
+```
+
+---
+
+Lembre:
+
+```r
+acf[1]
+```
+
+corresponde a:
+
+$$
+r(0)
+$$
+
+---
+
+Enquanto:
+
+```r
+acf[2]
+```
+
+corresponde a:
+
+$$
+r(1)
+$$
+
+---
+
+e:
+
+```r
+acf[3]
+```
+
+corresponde a:
+
+$$
+r(2)
+$$
+
+---
+
+# 10. Resultado obtido
+
+O curso encontra aproximadamente:
+
+$$
+r_1
+=
+0.6814103
+$$
+
+$$
+r_2
+=
+0.7255825
+$$
+
+---
+
+Esses valores serão usados para construir as Equações de Yule-Walker.
+
+---
+
+# 11. Construindo a matriz R
+
+Para um processo:
+
+$$
+AR(2)
+$$
+
+a forma matricial é:
+
+$$
+\begin{bmatrix}
+r_1\\
+r_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+1&r_1\\
+r_1&1
+\end{bmatrix}
+\begin{bmatrix}
+\phi_1\\
+\phi_2
+\end{bmatrix}
+$$
+
+---
+
+Portanto:
+
+$$
+R
+=
+\begin{bmatrix}
+1&r_1\\
+r_1&1
+\end{bmatrix}
+$$
+
+---
+
+# 12. Criando a matriz em R
+
+Código:
+
+```r
+R=matrix(1,2,2)
+```
+
+---
+
+Inicialmente obtemos:
+
+$$
+R=
+\begin{bmatrix}
+1&1\\
+1&1
+\end{bmatrix}
+$$
+
+---
+
+Precisamos editar os elementos fora da diagonal principal.
+
+---
+
+# 13. Atualizando a matriz
+
+Código:
+
+```r
+R[1,2]=r[1]
+
+R[2,1]=r[1]
+```
+
+---
+
+Obtendo:
+
+$$
+R=
+\begin{bmatrix}
+1&r_1\\
+r_1&1
+\end{bmatrix}
+$$
+
+---
+
+Substituindo:
+
+$$
+r_1
+=
+0.6814103
+$$
+
+---
+
+Temos:
+
+$$
+R=
+\begin{bmatrix}
+1&0.6814103\\
+0.6814103&1
+\end{bmatrix}
+$$
+
+---
+
+# 14. Construindo o vetor b
+
+O lado direito das Equações de Yule-Walker é:
+
+$$
+b=
+\begin{bmatrix}
+r_1\\
+r_2
+\end{bmatrix}
+$$
+
+---
+
+Código:
+
+```r
+b=
+matrix(
+ r,
+ nrow=2,
+ ncol=1
+)
+
+b
+```
+
+---
+
+Obtendo:
+
+$$
+b=
+\begin{bmatrix}
+0.6814103\\
+0.7255825
+\end{bmatrix}
+$$
+
+---
+
+# 15. O problema agora
+
+Chegamos à situação:
+
+$$
+R\phi=b
+$$
+
+---
+
+Sabemos:
+
+- R
+- b
+
+---
+
+Queremos determinar:
+
+$$
+\phi
+$$
+
+---
+
+Ou seja:
+
+$$
+\phi_1
+\quad
+e
+\quad
+\phi_2
+$$
+
+---
+
+Para isso utilizaremos:
+
+```r
+solve(R,b)
+```
+
+---
+
+# 16. Resolvendo o sistema linear
+
+Agora utilizamos:
+
+```r
+solve(R,b)
+```
+
+---
+
+Essa função resolve:
+
+$$
+Rx=b
+$$
+
+---
+
+e retorna:
+
+$$
+x
+=
+R^{-1}b
+$$
+
+---
+
+No nosso caso:
+
+$$
+x
+=
+\phi
+$$
+
+---
+
+Portanto:
+
+```r
+solve(R,b)
+```
+
+produz diretamente as estimativas de:
+
+$$
+\phi_1
+$$
+
+e
+
+$$
+\phi_2
+$$
+
+---
+
+# 17. Obtendo φ̂
+
+Código do curso:
+
+```r
+phi.hat=
+matrix(
+ c(
+  solve(R,b)[1,1],
+  solve(R,b)[2,1]
+ ),
+ 2,
+ 1
+)
+
+phi.hat
+```
+
+---
+
+O resultado encontrado é:
+
+$$
+\hat\phi_1
+=
+0.3490720
+$$
+
+$$
+\hat\phi_2
+=
+0.4877212
+$$
+
+---
+
+# 18. Comparando com os valores reais
+
+Lembre que os parâmetros verdadeiros eram:
+
+$$
+\phi_1
+=
+\frac13
+=
+0.333333
+$$
+
+---
+
+$$
+\phi_2
+=
+\frac12
+=
+0.500000
+$$
+
+---
+
+As estimativas obtidas foram:
+
+$$
+\hat\phi_1
+=
+0.349072
+$$
+
+$$
+\hat\phi_2
+=
+0.487721
+$$
+
+---
+
+O acordo é excelente.
+
+---
+
+# 19. Por que não recuperamos os valores exatos?
+
+É importante entender um detalhe.
+
+Os dados foram gerados por um modelo conhecido.
+
+---
+
+Mesmo assim:
+
+$$
+\hat\phi_1
+\neq
+\phi_1
+$$
+
+---
+
+e
+
+$$
+\hat\phi_2
+\neq
+\phi_2
+$$
+
+---
+
+Isso ocorre porque estamos trabalhando com uma amostra finita.
+
+---
+
+A ACF utilizada não é a ACF teórica.
+
+É uma:
+
+$$
+\text{ACF amostral}
+$$
+
+---
+
+Logo existe erro de estimação.
+
+---
+
+# 20. A próxima tarefa
+
+Já estimamos os coeficientes.
+
+Mas ainda falta estimar:
+
+$$
+\sigma_Z^2
+$$
+
+---
+
+ou seja,
+
+a variância do ruído branco.
+
+---
+
+# 21. Começando a derivação
+
+Partimos de:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+\phi_2X_{t-2}
++
+Z_t
+$$
+
+---
+
+Calculando a variância:
+
+$$
+Var(X_t)
+=
+\phi_1^2Var(X_{t-1})
++
+\phi_2^2Var(X_{t-2})
++
+2\phi_1\phi_2Cov(X_{t-1},X_{t-2})
++
+\sigma_Z^2
+$$
+
+---
+
+Como o processo é estacionário:
+
+$$
+Var(X_t)
+=
+Var(X_{t-1})
+=
+Var(X_{t-2})
+=
+\gamma_0
+$$
+
+---
+
+# 22. Expressão para a variância do ruído
+
+Depois de simplificações algébricas realizadas nos slides do curso obtemos:
+
+$$
+\sigma_Z^2
+=
+\gamma_0
+\Big[
+1
+-
+\phi_1\rho_1
+-
+\phi_2\rho_2
+\Big]
+$$
+
+---
+
+Substituindo quantidades teóricas por amostrais:
+
+$$
+\boxed{
+\hat\sigma_Z^2
+=
+c_0
+\Big[
+1
+-
+\hat\phi_1r_1
+-
+\hat\phi_2r_2
+\Big]
+}
+$$
+
+---
+
+Esse é o estimador de Yule-Walker para a variância.
+
+---
+
+# 23. Obtendo c₀
+
+Precisamos primeiro estimar:
+
+$$
+c_0
+$$
+
+---
+
+que corresponde à autocovariância na defasagem zero.
+
+---
+
+Código:
+
+```r
+c0=
+acf(
+ ar.process,
+ type='covariance',
+ plot=FALSE
+)$acf[1]
+```
+
+---
+
+Observe:
+
+```r
+type='covariance'
+```
+
+solicita à função que retorne autocovariâncias em vez de autocorrelações.
+
+---
+
+# 24. Estimando a variância
+
+Código:
+
+```r
+var.hat=
+c0*
+(
+ 1-
+ sum(phi.hat*r)
+)
+
+var.hat
+```
+
+---
+
+O produto:
+
+```r
+sum(phi.hat*r)
+```
+
+calcula:
+
+$$
+\hat\phi_1r_1
++
+\hat\phi_2r_2
+$$
+
+---
+
+exatamente como exige a fórmula de Yule-Walker.
+
+---
+
+# 25. Resultado obtido
+
+O curso encontra aproximadamente:
+
+$$
+\hat\sigma_Z^2
+=
+16.37169
+$$
+
+---
+
+Lembre:
+
+o valor verdadeiro era:
+
+$$
+\sigma_Z^2
+=
+16
+$$
+
+---
+
+Mais uma vez:
+
+a aproximação é excelente.
+
+---
+
+# 26. Comparando modelo verdadeiro e modelo estimado
+
+## Modelo verdadeiro
+
+$$
+X_t
+=
+0.3333X_{t-1}
++
+0.5000X_{t-2}
++
+Z_t
+$$
+
+$$
+Z_t
+\sim
+N(0,16)
+$$
+
+---
+
+## Modelo estimado
+
+$$
+X_t
+=
+0.3491X_{t-1}
++
+0.4877X_{t-2}
++
+Z_t
+$$
+
+$$
+Z_t
+\sim
+N(0,16.37169)
+$$
+
+---
+
+Praticamente indistinguíveis.
+
+---
+
+# 27. Visualizando o processo
+
+O notebook termina produzindo:
+
+```r
+par(
+ mfrow=c(3,1)
+)
+
+plot(ar.process)
+
+acf(ar.process)
+
+pacf(ar.process)
+```
+
+---
+
+Obtemos:
+
+1. série temporal simulada;
+2. ACF;
+3. PACF.
+
+---
+
+# 28. O que observamos na ACF?
+
+A ACF:
+
+- decai gradualmente;
+- permanece significativa por vários lags.
+
+---
+
+Exatamente o comportamento típico de um processo autoregressivo.
+
+---
+
+Ela não apresenta corte.
+
+---
+
+# 29. O que observamos na PACF?
+
+A PACF:
+
+- possui dois picos significativos;
+- corta após a segunda defasagem.
+
+---
+
+Portanto:
+
+$$
+\boxed{
+PACF
+\Rightarrow
+AR(2)
+}
+$$
+
+---
+
+Mais uma confirmação da teoria estudada anteriormente.
+
+---
+
+# 30. Interpretação estatística
+
+Observe a sequência lógica do curso:
+
+Passo 1:
+
+gerar dados.
+
+---
+
+Passo 2:
+
+obter ACF amostral.
+
+---
+
+Passo 3:
+
+construir R.
+
+---
+
+Passo 4:
+
+construir b.
+
+---
+
+Passo 5:
+
+resolver
+
+$$
+R\phi=b
+$$
+
+---
+
+Passo 6:
+
+obter
+
+$$
+\hat\phi
+$$
+
+---
+
+Passo 7:
+
+estimar
+
+$$
+\hat\sigma_Z^2
+$$
+
+---
+
+Todo o procedimento é completamente sistemático.
+
+---
+
+# 31. O que aprendemos?
+
+Aprendemos:
+
+- como simular um processo AR(2);
+- como obter autocorrelações amostrais;
+- como construir a matriz R;
+- como construir o vetor b;
+- como utilizar solve();
+- como estimar:
+
+$$
+\phi_1
+\quad \text{e} \quad
+\phi_2
+$$
+
+- como estimar a variância do ruído branco;
+- como comparar parâmetros estimados e verdadeiros.
+
+Resultado principal:
+
+$$
+\boxed{
+\hat\phi
+=
+\hat R^{-1}\hat b
+}
+$$
+
+---
+
+# 32. Exercícios guiados
+
+## Exercício 1
+
+Explique por que as estimativas não coincidem exatamente com os parâmetros verdadeiros.
+
+### Resolução
+
+Porque utilizamos:
+
+$$
+r_k
+$$
+
+em vez de:
+
+$$
+\rho(k)
+$$
+
+---
+
+As autocorrelações amostrais possuem erro de estimação.
+
+---
+
+## Exercício 2
+
+Qual o papel da função:
+
+```r
+solve(R,b)
+```
+
+?
+
+### Resolução
+
+Ela resolve:
+
+$$
+R\phi=b
+$$
+
+e retorna:
+
+$$
+\phi
+=
+R^{-1}b
+$$
+
+---
+
+## Exercício 3
+
+Por que utilizamos:
+
+```r
+type='covariance'
+```
+
+?
+
+### Resolução
+
+Porque precisamos obter:
+
+$$
+c_0
+=
+\gamma(0)
+$$
+
+para estimar:
+
+$$
+\sigma_Z^2
+$$
+
+---
+
+## Exercício 4
+
+Qual evidência gráfica confirma que estamos lidando com um AR(2)?
+
+### Resolução
+
+A PACF apresenta:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- corte após o lag 2.
+
+---
+
+## Exercício 5
+
+Compare:
+
+$$
+\phi_1=\frac13
+$$
+
+com:
+
+$$
+\hat\phi_1=0.349072
+$$
+
+A estimação foi satisfatória?
+
+### Resolução
+
+Sim.
+
+A diferença é pequena e decorre apenas da variabilidade amostral.
+
+O estimador recuperou corretamente o parâmetro verdadeiro.

@@ -1,0 +1,1621 @@
+---
+title: "Module 4 — Johnson & Johnson Model Fitting"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- analisar os lucros trimestrais da Johnson & Johnson;
+- identificar problemas de não-estacionariedade;
+- compreender a transformação de log-retorno;
+- aplicar log-retornos para estabilizar a série;
+- utilizar PACF para identificar a ordem do modelo;
+- ajustar um modelo AR(4);
+- estimar parâmetros usando as Equações de Yule-Walker.
+
+Trecho do curso:
+
+> "We cannot simply fit a stationary AR model to this original dataset."
+
+---
+
+# 2. Motivação
+
+Até agora ajustamos modelos para:
+
+- processos simulados AR(2);
+- processos simulados AR(3);
+- dados Recruitment.
+
+---
+
+Entretanto existe uma dificuldade importante que ainda não enfrentamos.
+
+Nem toda série temporal é estacionária.
+
+---
+
+Em aplicações financeiras e econômicas é extremamente comum observar:
+
+- tendência;
+- crescimento;
+- mudanças de variância;
+- crescimento exponencial.
+
+---
+
+A série da Johnson & Johnson é um exemplo clássico desse comportamento.
+
+---
+
+# 3. O conjunto de dados
+
+Utilizaremos:
+
+```r
+JohnsonJohnson
+```
+
+---
+
+Esse conjunto de dados contém:
+
+lucros trimestrais por ação da Johnson & Johnson.
+
+---
+
+Período:
+
+```text
+1960–1980
+```
+
+---
+
+É um dos conjuntos de dados clássicos presentes no R.
+
+---
+
+Também aparece no livro:
+
+Shumway & Stoffer
+
+Time Series Analysis and Its Applications.
+
+---
+
+# 4. Visualizando os dados
+
+Código:
+
+```r
+plot(
+  JohnsonJohnson,
+  main='Johnson&Johnson earnings per share',
+  col='blue',
+  lwd=3
+)
+```
+
+---
+
+O gráfico apresenta comportamento muito diferente dos conjuntos anteriores.
+
+---
+
+# 5. O problema da não-estacionariedade
+
+Ao observar a série vemos:
+
+- crescimento ao longo do tempo;
+- tendência positiva;
+- aumento gradual da variabilidade.
+
+---
+
+Em outras palavras:
+
+a média muda.
+
+---
+
+A variância também muda.
+
+---
+
+Isso viola os pressupostos básicos dos modelos AR estacionários.
+
+---
+
+Portanto:
+
+não podemos aplicar diretamente:
+
+$$
+AR(p)
+$$
+
+à série original.
+
+---
+
+# 6. Precisamos transformar os dados
+
+O professor introduz uma transformação extremamente importante em séries temporais.
+
+O chamado:
+
+$$
+\boxed{
+\text{Log-Return}
+}
+$$
+
+---
+
+Essa transformação é amplamente utilizada em:
+
+- economia;
+- finanças;
+- modelagem de ativos;
+- séries de crescimento.
+
+---
+
+# 7. Definição de log-retorno
+
+Se:
+
+$$
+X_t
+$$
+
+é uma série temporal,
+
+definimos:
+
+$$
+r_t
+=
+\log
+\left(
+\frac{X_t}{X_{t-1}}
+\right)
+$$
+
+---
+
+Utilizando propriedades dos logaritmos:
+
+$$
+r_t
+=
+\log(X_t)
+-
+\log(X_{t-1})
+$$
+
+---
+
+Essa forma costuma ser mais conveniente.
+
+---
+
+# 8. Por que utilizar log-retornos?
+
+Quando uma série cresce aproximadamente de forma exponencial,
+
+os log-retornos frequentemente produzem uma nova série que é aproximadamente estacionária.
+
+---
+
+Isso ocorre porque:
+
+- removem tendências multiplicativas;
+- estabilizam variações relativas;
+- transformam crescimento em diferenças.
+
+---
+
+Por essa razão, log-retornos são extremamente populares em séries financeiras.
+
+---
+
+# 9. Construindo os log-retornos
+
+Código:
+
+```r
+jj.log.return=
+diff(
+ log(
+  JohnsonJohnson
+ )
+)
+```
+
+---
+
+Observe:
+
+```r
+log()
+```
+
+calcula o logaritmo.
+
+---
+
+E:
+
+```r
+diff()
+```
+
+calcula as diferenças consecutivas.
+
+---
+
+Portanto:
+
+```r
+diff(log())
+```
+
+implementa exatamente:
+
+$$
+\log(X_t)-\log(X_{t-1})
+$$
+
+---
+
+# 10. Removendo a média
+
+Assim como nas aulas anteriores:
+
+```r
+jj.log.return.mean.zero=
+jj.log.return
+-
+mean(jj.log.return)
+```
+
+---
+
+Agora trabalharemos com uma série de média zero.
+
+---
+
+# 11. Produzindo os gráficos
+
+Código:
+
+```r
+par(mfrow=c(3,1))
+
+plot(
+ jj.log.return.mean.zero,
+ main='Log-return (mean zero)'
+)
+
+acf(
+ jj.log.return.mean.zero,
+ main='ACF'
+)
+
+pacf(
+ jj.log.return.mean.zero,
+ main='PACF'
+)
+```
+
+---
+
+São produzidos:
+
+- gráfico temporal;
+- ACF;
+- PACF.
+
+---
+
+Esses três gráficos serão a base da identificação do modelo.
+
+---
+
+# 12. O que observamos?
+
+Comparada à série original:
+
+a nova série parece muito mais estacionária.
+
+---
+
+A tendência desapareceu.
+
+---
+
+As oscilações parecem ocorrer ao redor de um nível constante.
+
+---
+
+Isso é exatamente o que pretendíamos obter com a transformação.
+
+---
+
+# 13. Interpretando a ACF
+
+A ACF apresenta:
+
+- alternância de sinais;
+- decaimento gradual;
+- comportamento compatível com um processo autoregressivo.
+
+---
+
+Ainda assim:
+
+a ordem do processo não é evidente apenas pela ACF.
+
+---
+
+# 14. Interpretando a PACF
+
+A PACF é muito mais reveladora.
+
+---
+
+Observamos aproximadamente:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- lag 3 significativo;
+- lag 4 significativo.
+
+---
+
+Após isso:
+
+não aparecem lags relevantes.
+
+---
+
+# 15. Aplicando o princípio da parcimônia
+
+Agora utilizamos uma das ideias centrais de todo o curso:
+
+$$
+\boxed{
+\text{Princípio da Parcimônia}
+}
+$$
+
+---
+
+O professor o resume da seguinte forma:
+
+> Choose the simplest explanation that fits the evidence.
+
+---
+
+Ou seja:
+
+entre vários modelos plausíveis,
+
+escolhemos o modelo mais simples capaz de explicar os dados.
+
+---
+
+# 16. Escolhendo a ordem do modelo
+
+Como observamos:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- lag 3 significativo;
+- lag 4 significativo;
+
+na PACF,
+
+o modelo mais simples consistente com as evidências é:
+
+$$
+\boxed{
+AR(4)
+}
+$$
+
+---
+
+Portanto:
+
+```r
+p=4
+```
+
+---
+
+Esse será o valor utilizado no restante do notebook. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 17. Obtendo as autocorrelações amostrais
+
+Código:
+
+```r
+r=NULL
+
+r[1:p]=
+acf(
+ jj.log.return.mean.zero,
+ plot=FALSE
+)$acf[2:(p+1)]
+
+r
+```
+
+---
+
+Agora estamos extraindo:
+
+$$
+r_1,r_2,r_3,r_4
+$$
+
+---
+
+Essas autocorrelações formam toda a informação necessária para construir as Equações de Yule-Walker. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 18. Construindo a matriz R
+
+Lembre da forma matricial:
+
+$$
+R\phi=b
+$$
+
+---
+
+Agora:
+
+$$
+p=4
+$$
+
+---
+
+Logo:
+
+$$
+R
+$$
+
+será uma matriz:
+
+$$
+4\times4
+$$
+
+---
+
+Código:
+
+```r
+R=matrix(1,p,p)
+```
+
+---
+
+Em seguida:
+
+```r
+for(i in 1:p){
+
+ for(j in 1:p){
+
+  if(i!=j)
+
+   R[i,j]=r[abs(i-j)]
+
+ }
+
+}
+```
+
+---
+
+Essa rotina implementa:
+
+$$
+R_{ij}=r_{|i-j|}
+$$
+
+---
+
+Exatamente como apresentado na teoria das Equações de Yule-Walker. 【2-ae8d50】【3-33e642】
+
+---
+
+# 19. Construindo o vetor b
+
+Código:
+
+```r
+b=
+matrix(
+ r,
+ p,
+ 1
+)
+
+b
+```
+
+---
+
+Obtendo:
+
+$$
+b=
+\begin{bmatrix}
+r_1\\
+r_2\\
+r_3\\
+r_4
+\end{bmatrix}
+$$
+
+---
+
+Esse vetor contém as autocorrelações observadas utilizadas pelo algoritmo. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 20. Estimando os coeficientes
+
+Código:
+
+```r
+phi.hat=
+solve(R,b)[,1]
+
+phi.hat
+```
+
+---
+
+A função:
+
+```r
+solve()
+```
+
+resolve:
+
+$$
+R\phi=b
+$$
+
+---
+
+retornando:
+
+$$
+\hat{\phi}
+=
+R^{-1}b
+$$
+
+---
+
+Agora obtemos as estimativas:
+
+$$
+\hat\phi_1,
+\hat\phi_2,
+\hat\phi_3,
+\hat\phi_4
+$$
+
+---
+
+# 21. Resultado obtido
+
+O notebook encontra:
+
+$$
+\hat\phi_1
+=
+-0.6293492
+$$
+
+$$
+\hat\phi_2
+=
+-0.5171526
+$$
+
+$$
+\hat\phi_3
+=
+-0.4883374
+$$
+
+$$
+\hat\phi_4
+=
+0.2651266
+$$
+
+---
+
+Esses coeficientes definem a parte autoregressiva do modelo ajustado. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 22. Estimando a variância
+
+Primeiro obtemos:
+
+```r
+c0=
+acf(
+ jj.log.return.mean.zero,
+ type='covariance',
+ plot=FALSE
+)$acf[1]
+```
+
+---
+
+Esse valor corresponde a:
+
+$$
+c_0
+=
+\gamma(0)
+$$
+
+---
+
+ou seja,
+
+a autocovariância amostral na defasagem zero. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 23. Estimador de Yule-Walker
+
+Código:
+
+```r
+var.hat=
+c0*
+(
+ 1-
+ sum(phi.hat*r)
+)
+```
+
+---
+
+Produzindo:
+
+$$
+\boxed{
+\hat\sigma_Z^2
+=
+0.01419242
+}
+$$
+
+---
+
+Esse é o estimador da variância do ruído branco. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 24. Recuperando a constante
+
+Como a série foi centralizada,
+
+precisamos reconstruir o intercepto.
+
+---
+
+Código:
+
+```r
+phi0.hat=
+mean(jj.log.return)
+*
+(
+ 1-
+ sum(phi.hat)
+)
+```
+
+---
+
+Resultado:
+
+$$
+\boxed{
+\hat\phi_0
+=
+0.079781
+}
+$$
+
+---
+
+Agora possuímos um modelo completo. 【1-edcf2f】【2-ae8d50】【3-33e642】
+
+---
+
+# 25. Modelo ajustado
+
+Definindo:
+
+$$
+r_t
+=
+\log(X_t)-\log(X_{t-1})
+$$
+
+---
+
+o modelo final torna-se:
+
+$$
+\boxed{
+r_t
+=
+0.079781
+-
+0.6293492r_{t-1}
+-
+0.5171526r_{t-2}
+-
+0.4883374r_{t-3}
++
+0.2651266r_{t-4}
++
+Z_t
+}
+$$
+
+---
+
+com:
+
+$$
+\boxed{
+Z_t
+\sim N(0,0.01419242)
+}
+$$
+
+---
+
+Esse é exatamente o modelo apresentado pelo curso. 【2-ae8d50】【3-33e642】
+
+---
+
+# 26. Interpretação do modelo
+
+Observe que:
+
+$$
+\phi_1<0
+$$
+
+$$
+\phi_2<0
+$$
+
+$$
+\phi_3<0
+$$
+
+---
+
+enquanto:
+
+$$
+\phi_4>0
+$$
+
+---
+
+Esse padrão sugere dependências temporais relativamente complexas nos retornos logarítmicos.
+
+---
+
+O ponto principal da aula não é interpretar economicamente cada coeficiente.
+
+---
+
+O principal objetivo é mostrar o processo completo de modelagem.
+
+---
+
+# 27. Fluxo completo do módulo
+
+Observe tudo o que fizemos ao longo das últimas aulas.
+
+---
+
+Passo 1:
+
+Identificação através da PACF.
+
+---
+
+Passo 2:
+
+Escolha da ordem.
+
+---
+
+Passo 3:
+
+Construção de R.
+
+---
+
+Passo 4:
+
+Construção de b.
+
+---
+
+Passo 5:
+
+Resolução de:
+
+$$
+R\phi=b
+$$
+
+---
+
+Passo 6:
+
+Estimação da variância.
+
+---
+
+Passo 7:
+
+Reconstrução da constante.
+
+---
+
+Esse é o fluxo completo de modelagem apresentado no módulo. 【2-ae8d50】【3-33e642】
+
+---
+
+# 28. Resumo visual
+
+Johnson & Johnson
+↓
+
+Série não estacionária
+
+↓
+
+Log-retorno
+
+$$
+r_t
+=
+\log(X_t)-\log(X_{t-1})
+$$
+
+↓
+
+PACF
+
+↓
+
+Quatro lags significativos
+
+↓
+
+$$
+AR(4)
+$$
+
+↓
+
+Yule-Walker
+
+↓
+
+Modelo ajustado
+
+---
+
+# 29. O que aprendemos?
+
+Aprendemos:
+
+- identificar problemas de não-estacionariedade;
+- utilizar transformações de log-retorno;
+- interpretar PACF após transformação;
+- aplicar o princípio da parcimônia;
+- ajustar um modelo AR(4);
+- utilizar Equações de Yule-Walker;
+- estimar coeficientes;
+- estimar variância;
+- construir um modelo completo para dados reais.
+
+Resultado final:
+
+$$
+\boxed{
+r_t
+=
+0.079781
+-
+0.6293492r_{t-1}
+-
+0.5171526r_{t-2}
+-
+0.4883374r_{t-3}
++
+0.2651266r_{t-4}
++
+Z_t
+}
+$$
+
+---
+
+# 30. Exercícios guiados (com resolução)
+
+## Exercício 1
+
+Explique por que não ajustamos diretamente um modelo AR aos lucros trimestrais originais da Johnson & Johnson.
+
+---
+
+### Resolução
+
+Ao observar o gráfico original dos lucros trimestrais, percebemos:
+
+- tendência crescente ao longo do tempo;
+- aumento gradual da variabilidade;
+- mudança no nível médio da série.
+
+---
+
+Essas características indicam que a série não é estacionária.
+
+---
+
+Modelos AR(p) estudados até aqui pressupõem estacionariedade.
+
+Ou seja:
+
+- média aproximadamente constante;
+- variância aproximadamente constante;
+- dependência temporal estável.
+
+---
+
+Como essas hipóteses são violadas,
+
+não podemos aplicar diretamente:
+
+$$
+AR(p)
+$$
+
+sobre:
+
+$$
+X_t
+$$
+
+---
+
+Primeiro precisamos transformar os dados.
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\text{A série original não é estacionária}
+}
+$$
+
+e por isso uma transformação é necessária. 【1-166434】【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 2
+
+Mostre que o log-retorno pode ser escrito de duas formas equivalentes.
+
+---
+
+### Resolução
+
+A definição é:
+
+$$
+r_t
+=
+\log
+\left(
+\frac{X_t}{X_{t-1}}
+\right)
+$$
+
+---
+
+Utilizando a propriedade:
+
+$$
+\log(a/b)
+=
+\log(a)-\log(b)
+$$
+
+obtemos:
+
+$$
+r_t
+=
+\log(X_t)
+-
+\log(X_{t-1})
+$$
+
+---
+
+Logo:
+
+$$
+\boxed{
+r_t
+=
+\log
+\left(
+\frac{X_t}{X_{t-1}}
+\right)
+=
+\log(X_t)-\log(X_{t-1})
+}
+$$
+
+---
+
+Essa é exatamente a transformação implementada em R por:
+
+```r
+diff(log(JohnsonJohnson))
+```
+
+【1-166434】【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 3
+
+Explique por que utilizamos:
+
+```r
+jj.log.return.mean.zero
+=
+jj.log.return
+-
+mean(jj.log.return)
+```
+
+---
+
+### Resolução
+
+As Equações de Yule-Walker foram desenvolvidas assumindo:
+
+$$
+E[X_t]=0
+$$
+
+---
+
+Por essa razão centralizamos os dados.
+
+---
+
+Se:
+
+$$
+\bar r
+=
+mean(jj.log.return)
+$$
+
+então:
+
+$$
+r_t^*
+=
+r_t-\bar r
+$$
+
+---
+
+e:
+
+$$
+E[r_t^*]
+\approx
+0
+$$
+
+---
+
+Assim podemos aplicar diretamente:
+
+$$
+R\phi=b
+$$
+
+sem precisar carregar explicitamente a constante durante a estimação.
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\text{Subtraímos a média para obter uma série centrada em zero}
+}
+$$
+
+【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 4
+
+Por que a PACF sugere um modelo AR(4)?
+
+---
+
+### Resolução
+
+No gráfico PACF observamos:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- lag 3 significativo;
+- lag 4 significativo.
+
+---
+
+Após o quarto lag:
+
+os valores tornam-se próximos de zero.
+
+---
+
+Sabemos que:
+
+$$
+AR(p)
+\Longrightarrow
+PACF
+\text{ corta após }p
+$$
+
+---
+
+Como o corte ocorre aproximadamente após a quarta defasagem,
+
+o modelo candidato natural é:
+
+$$
+\boxed{
+AR(4)
+}
+$$
+
+---
+
+Essa foi exatamente a conclusão utilizada pelo professor antes da estimação. 【1-166434】【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 5
+
+Explique como os coeficientes autoregressivos são estimados.
+
+---
+
+### Resolução
+
+Primeiro calculamos:
+
+$$
+r_1,r_2,r_3,r_4
+$$
+
+utilizando a ACF amostral.
+
+---
+
+Construímos então:
+
+$$
+R=
+\begin{bmatrix}
+1&r_1&r_2&r_3\\
+r_1&1&r_1&r_2\\
+r_2&r_1&1&r_1\\
+r_3&r_2&r_1&1
+\end{bmatrix}
+$$
+
+---
+
+e:
+
+$$
+b=
+\begin{bmatrix}
+r_1\\
+r_2\\
+r_3\\
+r_4
+\end{bmatrix}
+$$
+
+---
+
+O sistema de Yule-Walker é:
+
+$$
+R\phi=b
+$$
+
+---
+
+Multiplicando por:
+
+$$
+R^{-1}
+$$
+
+obtemos:
+
+$$
+\boxed{
+\hat\phi
+=
+R^{-1}b
+}
+$$
+
+---
+
+Em R:
+
+```r
+phi.hat=
+solve(R,b)
+```
+
+---
+
+Assim encontramos:
+
+$$
+\hat\phi_1,
+\hat\phi_2,
+\hat\phi_3,
+\hat\phi_4
+$$
+
+【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 6
+
+Mostre como a constante do modelo é recuperada após a estimação.
+
+---
+
+### Resolução
+
+Durante a estimação trabalhamos com:
+
+$$
+r_t-\bar r
+$$
+
+---
+
+No modelo original:
+
+$$
+r_t
+=
+\phi_0
++
+\phi_1r_{t-1}
++
+\cdots
++
+\phi_4r_{t-4}
++
+Z_t
+$$
+
+---
+
+Utilizamos:
+
+$$
+\boxed{
+\phi_0
+=
+\bar r
+\left(
+1-
+\sum_{i=1}^{4}
+\phi_i
+\right)
+}
+$$
+
+---
+
+Substituindo:
+
+```r
+phi0.hat=
+mean(jj.log.return)
+*
+(
+1-sum(phi.hat)
+)
+```
+
+---
+
+obtemos:
+
+$$
+\boxed{
+\hat\phi_0
+=
+0.079781
+}
+$$
+
+【1-166434】【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 7
+
+Escreva o modelo ajustado completo para os log-retornos da Johnson & Johnson.
+
+---
+
+### Resolução
+
+Os coeficientes estimados foram:
+
+$$
+\hat\phi_0
+=
+0.079781
+$$
+
+$$
+\hat\phi_1
+=
+-0.6293492
+$$
+
+$$
+\hat\phi_2
+=
+-0.5171526
+$$
+
+$$
+\hat\phi_3
+=
+-0.4883374
+$$
+
+$$
+\hat\phi_4
+=
+0.2651266
+$$
+
+---
+
+Portanto:
+
+$$
+\boxed{
+r_t
+=
+0.079781
+-
+0.6293492r_{t-1}
+-
+0.5171526r_{t-2}
+-
+0.4883374r_{t-3}
++
+0.2651266r_{t-4}
++
+Z_t
+}
+$$
+
+onde:
+
+$$
+\boxed{
+Z_t
+\sim
+N(0,0.01419242)
+}
+$$
+
+---
+
+Esse é o modelo final obtido usando PACF + Equações de Yule-Walker. 【1-166434】【2-5c171f】【3-284fae】
+
+---
+
+## Exercício 8 (Integração do módulo)
+
+Descreva todo o fluxo de modelagem utilizado neste módulo.
+
+---
+
+### Resolução
+
+Passo 1:
+
+Plotar a série temporal.
+
+---
+
+Passo 2:
+
+Verificar estacionariedade.
+
+---
+
+Passo 3:
+
+Se necessário, transformar os dados.
+
+No caso da Johnson & Johnson:
+
+$$
+r_t
+=
+\log(X_t)-\log(X_{t-1})
+$$
+
+---
+
+Passo 4:
+
+Construir:
+
+- ACF;
+- PACF.
+
+---
+
+Passo 5:
+
+Usar a PACF para escolher um valor plausível de:
+
+$$
+p
+$$
+
+---
+
+Passo 6:
+
+Aplicar o princípio da parcimônia.
+
+---
+
+Passo 7:
+
+Construir:
+
+$$
+R
+\quad\text{e}\quad
+b
+$$
+
+---
+
+Passo 8:
+
+Resolver:
+
+$$
+R\phi=b
+$$
+
+---
+
+Passo 9:
+
+Estimar:
+
+$$
+\sigma_Z^2
+$$
+
+---
+
+Passo 10:
+
+Reconstruir a constante.
+
+---
+
+Resultado:
+
+um modelo autoregressivo completo ajustado aos dados.
+
+---
+
+Esse é exatamente o fluxo apresentado ao longo do Módulo 4.
+
+---
+
+# 31. Encerramento do módulo
+
+Neste módulo aprendemos:
+
+- PACF;
+- correlação parcial;
+- identificação de modelos AR;
+- Equações de Yule-Walker;
+- forma matricial;
+- estimação AR(2);
+- estimação AR(3);
+- ajuste em dados reais;
+- transformações de estacionarização.
+
+Esses conceitos serão fundamentais para os módulos seguintes do curso.

@@ -1,0 +1,1191 @@
+---
+title: "Module 4 — PACF and AR Model Identification"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- utilizar a PACF para identificar modelos autoregressivos;
+- distinguir ACF e PACF durante o processo de modelagem;
+- aplicar o princípio da parcimônia;
+- reconhecer padrões típicos de processos AR;
+- determinar a ordem p de um modelo AR(p);
+- compreender limitações da inspeção visual.
+
+Trecho do curso:
+
+> "The PACF gives us plausible autoregressive models."
+
+---
+
+# 2. Relembrando o que aprendemos
+
+No notebook anterior aprendemos que:
+
+A PACF mede a correlação residual entre:
+
+$$
+X_t
+$$
+
+e
+
+$$
+X_{t-k}
+$$
+
+após remover os efeitos lineares das observações intermediárias.
+
+---
+
+Também aprendemos que:
+
+$$
+AR(p)
+\Longrightarrow
+PACF
+\text{ corta após } p
+\text{ defasagens}
+$$
+
+---
+
+Agora vamos transformar essa ideia em uma ferramenta prática de modelagem.
+
+---
+
+# 3. O problema da identificação
+
+Considere uma série temporal qualquer observada no mundo real.
+
+Normalmente não sabemos:
+
+- qual processo a gerou;
+- quantas defasagens são necessárias;
+- se o modelo correto é AR(1), AR(2), AR(5) ou outro.
+
+---
+
+Antes de ajustar qualquer modelo precisamos responder:
+
+$$
+\text{Qual valor de } p?
+$$
+
+---
+
+Essa etapa recebe o nome de:
+
+Identificação do modelo.
+
+---
+
+# 4. ACF versus PACF
+
+Já sabemos que:
+
+## MA(q)
+
+A ACF corta após:
+
+$$
+q
+$$
+
+defasagens.
+
+---
+
+## AR(p)
+
+A PACF corta após:
+
+$$
+p
+$$
+
+defasagens.
+
+---
+
+Portanto:
+
+- ACF é a ferramenta principal para MA;
+- PACF é a ferramenta principal para AR.
+
+---
+
+# 5. O significado visual do corte
+
+Imagine uma PACF com comportamento:
+
+```text
+lag 1   *
+lag 2   *
+lag 3
+lag 4
+lag 5
+lag 6
+```
+
+---
+
+Existem apenas dois picos significativos.
+
+Após isso os valores oscilam próximos de zero.
+
+---
+
+Interpretação:
+
+$$
+AR(2)
+$$
+
+---
+
+A informação relevante termina na segunda defasagem.
+
+---
+
+# 6. Outro exemplo
+
+Suponha agora:
+
+```text
+lag 1   *
+lag 2   *
+lag 3   *
+lag 4
+lag 5
+lag 6
+```
+
+---
+
+Existem três picos significativos.
+
+---
+
+Interpretação:
+
+$$
+AR(3)
+$$
+
+---
+
+# 7. A lógica por trás da identificação
+
+Quando chegamos ao lag:
+
+$$
+k=p
+$$
+
+ainda existe informação nova sendo adicionada.
+
+---
+
+Quando ultrapassamos:
+
+$$
+p
+$$
+
+não há mais contribuição relevante.
+
+---
+
+Consequentemente:
+
+as correlações parciais tornam-se aproximadamente nulas.
+
+---
+
+É exatamente isso que produz o corte visual.
+
+---
+
+# 8. O princípio da parcimônia
+
+Uma ideia enfatizada diversas vezes no curso é:
+
+$$
+\boxed{
+\text{Princípio da Parcimônia}
+}
+$$
+
+---
+
+Em palavras:
+
+Entre vários modelos plausíveis devemos preferir o mais simples.
+
+---
+
+Ou ainda:
+
+> Choose the simplest explanation that fits the evidence.
+
+---
+
+Esse princípio aparece continuamente em modelagem estatística.
+
+---
+
+# 9. Aplicando parcimônia à PACF
+
+Suponha que observamos:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- após isso apenas ruído.
+
+---
+
+Poderíamos tentar:
+
+$$
+AR(5)
+$$
+
+ou
+
+$$
+AR(6)
+$$
+
+---
+
+Mas isso adicionaria parâmetros desnecessários.
+
+---
+
+O modelo mais simples consistente com as evidências é:
+
+$$
+AR(2)
+$$
+
+---
+
+# 10. O que significa "significativo"?
+
+Nos gráficos PACF produzidos pelo R aparecem bandas horizontais de confiança.
+
+---
+
+Quando um pico ultrapassa essas bandas:
+
+consideramos evidência de correlação parcial diferente de zero.
+
+---
+
+Quando permanece dentro delas:
+
+tratamos o valor como compatível com ruído.
+
+---
+
+Essa é a mesma interpretação utilizada na ACF.
+
+---
+
+# 11. Cuidado com séries pequenas
+
+Na teoria:
+
+$$
+AR(p)
+\Rightarrow
+PACF
+\text{ corta exatamente}
+$$
+
+---
+
+Na prática:
+
+trabalhamos com amostras finitas.
+
+---
+
+Portanto:
+
+nem sempre o corte será perfeito.
+
+---
+
+Podem surgir:
+
+- pequenos picos espúrios;
+- oscilações residuais;
+- ruído amostral.
+
+---
+
+Por isso interpretação estatística e bom senso continuam importantes.
+
+---
+
+# 12. Exemplo revisitado: AR(2)
+
+Considere:
+
+$$
+X_t
+=
+0.6X_{t-1}
++
+0.2X_{t-2}
++
+Z_t
+$$
+
+---
+
+Nas simulações vistas anteriormente observamos:
+
+- ACF com decaimento gradual;
+- PACF cortando após a segunda defasagem.
+
+---
+
+Logo:
+
+$$
+AR(2)
+$$
+
+foi corretamente identificado.
+
+---
+
+# 13. Exemplo revisitado: AR(3)
+
+Considere agora um processo:
+
+$$
+X_t
+=
+0.9X_{t-1}
+-0.6X_{t-2}
++0.3X_{t-3}
++Z_t
+$$
+
+---
+
+Quando simulamos esse modelo observamos:
+
+- ACF com comportamento relativamente complexo;
+- PACF com três picos significativos;
+- corte após a terceira defasagem.
+
+---
+
+Logo:
+
+$$
+AR(3)
+$$
+
+---
+
+foi corretamente identificado pela PACF.
+
+---
+
+# 14. O que vemos na ACF?
+
+Um erro muito comum é tentar identificar diretamente a ordem de um modelo AR observando apenas a ACF.
+
+---
+
+Para processos AR:
+
+a ACF normalmente:
+
+- decai gradualmente;
+- oscila;
+- pode apresentar alternância de sinais;
+- pode parecer bastante complexa.
+
+---
+
+Por isso:
+
+a ACF raramente fornece uma indicação clara da ordem.
+
+---
+
+# 15. O que vemos na PACF?
+
+A PACF foi construída exatamente para resolver esse problema.
+
+---
+
+Em um:
+
+$$
+AR(p)
+$$
+
+ela tende a apresentar:
+
+- p picos significativos;
+- corte após a defasagem p.
+
+---
+
+Isso simplifica enormemente o processo de identificação.
+
+---
+
+# 16. O conceito de modelo plausível
+
+Observe com cuidado.
+
+A PACF não prova que um modelo é correto.
+
+---
+
+Ela sugere modelos plausíveis.
+
+---
+
+Por exemplo:
+
+se a PACF parece cortar após:
+
+$$
+2
+$$
+
+defasagens,
+
+temos evidência para investigar:
+
+$$
+AR(2)
+$$
+
+---
+
+Não significa que todos os outros modelos sejam impossíveis.
+
+---
+
+Significa apenas que:
+
+$$
+AR(2)
+$$
+
+é um forte candidato.
+
+---
+
+# 17. Por que a inspeção visual continua importante?
+
+Modelagem estatística não é apenas aplicar fórmulas.
+
+---
+
+Ao longo do curso o professor enfatiza repetidamente:
+
+produza muitos gráficos.
+
+---
+
+Observe:
+
+- séries simuladas;
+- ACFs;
+- PACFs.
+
+---
+
+A familiaridade visual se torna uma ferramenta extremamente poderosa.
+
+---
+
+Um analista experiente frequentemente reconhece padrões antes mesmo de realizar cálculos formais.
+
+---
+
+# 18. Exercício mental
+
+Suponha a seguinte PACF:
+
+```text
+lag 1   *
+lag 2   *
+lag 3   *
+lag 4   *
+lag 5
+lag 6
+```
+
+---
+
+Qual seria o candidato mais natural?
+
+---
+
+Resposta:
+
+$$
+AR(4)
+$$
+
+---
+
+Porque o último pico significativo aparece na quarta defasagem.
+
+---
+
+# 19. Relação com a aula anterior
+
+Na aula anterior aprendemos:
+
+PACF representa:
+
+correlação excedente não explicada pelos lags anteriores.
+
+---
+
+Agora podemos reinterpretar o corte.
+
+---
+
+Quando:
+
+$$
+k>p
+$$
+
+não existe mais informação excedente relevante.
+
+---
+
+Por isso:
+
+a PACF torna-se aproximadamente zero.
+
+---
+
+# 20. Exemplo conceitual
+
+Considere:
+
+$$
+AR(2)
+$$
+
+---
+
+Quando analisamos:
+
+lag 1
+
+há informação útil.
+
+---
+
+Quando analisamos:
+
+lag 2
+
+ainda existe informação útil.
+
+---
+
+Quando chegamos ao:
+
+lag 3
+
+toda informação relevante já foi explicada pelos dois primeiros lags.
+
+---
+
+Logo:
+
+PACF(3)
+
+aproxima-se de zero.
+
+---
+
+O mesmo raciocínio vale para:
+
+- lag 4;
+- lag 5;
+- lag 6;
+- etc.
+
+---
+
+# 21. Comparação resumida
+
+## Processo MA(q)
+
+Identificação:
+
+$$
+ACF
+$$
+
+---
+
+Regra:
+
+$$
+ACF
+\text{ corta após }
+q
+$$
+
+---
+
+## Processo AR(p)
+
+Identificação:
+
+$$
+PACF
+$$
+
+---
+
+Regra:
+
+$$
+PACF
+\text{ corta após }
+p
+$$
+
+---
+
+# 22. Fluxo básico de modelagem
+
+Ao receber uma nova série temporal:
+
+Passo 1:
+
+plotar a série.
+
+---
+
+Passo 2:
+
+obter a ACF.
+
+---
+
+Passo 3:
+
+obter a PACF.
+
+---
+
+Passo 4:
+
+procurar cortes.
+
+---
+
+Passo 5:
+
+propor modelos candidatos.
+
+---
+
+Passo 6:
+
+ajustar os modelos.
+
+---
+
+Passo 7:
+
+comparar resultados.
+
+---
+
+Essa será exatamente a metodologia utilizada nos próximos notebooks.
+
+---
+
+# 23. Resumo visual
+
+PACF com padrão:
+
+```text
+*  * 
+```
+
+Sugere:
+
+$$
+AR(2)
+$$
+
+---
+
+PACF com padrão:
+
+```text
+*  *  *
+```
+
+Sugere:
+
+$$
+AR(3)
+$$
+
+---
+
+PACF com padrão:
+
+```text
+*  *  *  *
+```
+
+Sugere:
+
+$$
+AR(4)
+$$
+
+---
+
+# 24. O que aprendemos?
+
+Aprendemos:
+
+- como utilizar a PACF para identificar AR(p);
+- o significado do corte da PACF;
+- por que a ACF não costuma identificar diretamente a ordem de modelos AR;
+- o papel do princípio da parcimônia;
+- como propor modelos candidatos;
+- por que a inspeção visual continua importante.
+
+Resultado central:
+
+$$
+\boxed{
+AR(p)
+\Longrightarrow
+PACF
+\text{ corta após } p
+\text{ defasagens}
+}
+$$
+
+---
+
+# 25. Exercícios guiados (com resolução)
+
+## Exercício 1
+
+Uma PACF apresenta picos significativos apenas nos lags:
+
+$$
+1
+\quad \text{e} \quad
+2
+$$
+
+Qual modelo seria o candidato mais natural?
+
+---
+
+### Resolução
+
+Pela regra fundamental da PACF:
+
+$$
+AR(p)
+\Longrightarrow
+PACF
+\text{ corta após } p
+$$
+
+Observamos:
+
+- lag 1 significativo;
+- lag 2 significativo;
+- após isso apenas ruído.
+
+Portanto:
+
+$$
+\boxed{
+AR(2)
+}
+$$
+
+é o modelo autoregressivo mais plausível.
+
+---
+
+## Exercício 2
+
+Uma PACF apresenta picos significativos até:
+
+$$
+lag=4
+$$
+
+Qual ordem autoregressiva seria sugerida?
+
+---
+
+### Resolução
+
+A PACF fornece diretamente uma estimativa visual da ordem do processo.
+
+Se existem picos significativos em:
+
+$$
+1,2,3,4
+$$
+
+e depois ocorre o corte:
+
+$$
+PACF(k)\approx0
+\quad
+k>4
+$$
+
+então o candidato natural é:
+
+$$
+\boxed{
+AR(4)
+}
+$$
+
+---
+
+## Exercício 3
+
+Explique por que a ACF de um AR(3) pode ser mais difícil de interpretar do que a PACF.
+
+---
+
+### Resolução
+
+Para processos autoregressivos:
+
+$$
+AR(p)
+$$
+
+a ACF normalmente:
+
+- não corta;
+- decai gradualmente;
+- pode oscilar;
+- pode alternar sinais.
+
+Assim, ao observar apenas a ACF, não é fácil identificar exatamente onde termina a dependência temporal do modelo.
+
+---
+
+Por outro lado:
+
+a PACF elimina os efeitos dos lags intermediários.
+
+Ela mede apenas a contribuição nova de cada defasagem.
+
+Consequentemente:
+
+$$
+AR(3)
+\Rightarrow
+PACF
+\text{ corta após o lag 3}
+$$
+
+o que é muito mais fácil de identificar visualmente.
+
+---
+
+Portanto:
+
+$$
+\boxed{
+\text{ACF indica o padrão geral}
+}
+$$
+
+enquanto
+
+$$
+\boxed{
+\text{PACF indica a ordem do AR}
+}
+$$
+
+---
+
+## Exercício 4
+
+Explique o papel do princípio da parcimônia na escolha entre:
+
+$$
+AR(2)
+$$
+
+e
+
+$$
+AR(5)
+$$
+
+---
+
+### Resolução
+
+O princípio da parcimônia afirma:
+
+> Devemos escolher a explicação mais simples compatível com as evidências.
+
+---
+
+Suponha que a PACF apresente:
+
+- dois picos significativos;
+- corte após o lag 2.
+
+Nesse caso:
+
+- AR(2) explica adequadamente os dados;
+- AR(5) adiciona três parâmetros extras.
+
+---
+
+Esses parâmetros adicionais:
+
+- aumentam a complexidade;
+- dificultam a interpretação;
+- podem introduzir sobreajuste.
+
+---
+
+Assim:
+
+entre dois modelos que explicam adequadamente os dados,
+
+preferimos:
+
+$$
+\boxed{
+AR(2)
+}
+$$
+
+porque é mais simples.
+
+---
+
+## Exercício 5
+
+Suponha que as seguintes PACFs foram observadas.
+
+### Caso A
+
+```text
+lag 1   *
+lag 2
+lag 3
+lag 4
+```
+
+Qual o modelo sugerido?
+
+---
+
+### Resolução
+
+Existe apenas um pico significativo.
+
+Logo:
+
+$$
+\boxed{
+AR(1)
+}
+$$
+
+---
+
+### Caso B
+
+```text
+lag 1   *
+lag 2   *
+lag 3
+lag 4
+```
+
+Qual o modelo sugerido?
+
+---
+
+### Resolução
+
+Existem dois picos significativos.
+
+Logo:
+
+$$
+\boxed{
+AR(2)
+}
+$$
+
+---
+
+### Caso C
+
+```text
+lag 1   *
+lag 2   *
+lag 3   *
+lag 4
+lag 5
+```
+
+Qual o modelo sugerido?
+
+---
+
+### Resolução
+
+Existem três picos significativos.
+
+Logo:
+
+$$
+\boxed{
+AR(3)
+}
+$$
+
+---
+
+### Caso D
+
+```text
+lag 1   *
+lag 2   *
+lag 3   *
+lag 4   *
+lag 5
+```
+
+Qual o modelo sugerido?
+
+---
+
+### Resolução
+
+Existem quatro picos significativos.
+
+Logo:
+
+$$
+\boxed{
+AR(4)
+}
+$$
+
+---
+
+## Exercício 6 (Síntese)
+
+Complete a tabela.
+
+| Processo | Ferramenta principal | Comportamento observado |
+|-----------|-----------|-----------|
+| MA(q) | ? | ? |
+| AR(p) | ? | ? |
+
+---
+
+### Resolução
+
+| Processo | Ferramenta principal | Comportamento observado |
+|-----------|-----------|-----------|
+| MA(q) | ACF | corta após q |
+| AR(p) | PACF | corta após p |
+
+---
+
+Resultado final:
+
+$$
+\boxed{
+MA(q)
+\Rightarrow
+ACF\;corta
+}
+$$
+
+e
+
+$$
+\boxed{
+AR(p)
+\Rightarrow
+PACF\;corta
+}
+$$
+
+Essas duas regras são uma das ferramentas centrais de identificação de modelos em toda a metodologia Box-Jenkins.
+
+---
+
+# 26. Preparação para a próxima aula
+
+Até aqui aprendemos:
+
+- o que é PACF;
+- como interpretá-la;
+- como identificar a ordem de processos AR.
+
+---
+
+Na próxima aula avançaremos para um dos tópicos mais importantes de todo o curso:
+
+$$
+\boxed{
+\text{Equações de Yule-Walker}
+}
+$$
+
+que permitem relacionar:
+
+- coeficientes autoregressivos;
+- autocorrelações;
+- estimação de parâmetros.
+
+Elas serão a base matemática dos notebooks seguintes.
