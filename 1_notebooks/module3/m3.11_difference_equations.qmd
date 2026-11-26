@@ -257,7 +257,7 @@ $\to\quad$ **Os coeficientes são determinados pelas condições iniciais**.
 |Sequência|Desenvolvimento|
 |-|-|
 |Portanto:|$a_n = c_1 \left(\frac{1-\sqrt5}{2}\right)^n + c_2 \left(\frac{1+\sqrt5}{2}\right)^n$|
-|Utilizando:|$a_0=1 \quad\text{e}\quad a_1=1$|
+|Utilizando:|$a_0=0 \quad\text{e}\quad a_1=1$|
 ||$\to\quad$ determinamos os coeficientes.|
 
 

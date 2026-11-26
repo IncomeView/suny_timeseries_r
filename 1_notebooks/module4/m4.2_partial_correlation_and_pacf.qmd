@@ -1,5 +1,5 @@
 ---
-title: "Module 4 — Partial Correlation and the PACF"
+title: "Module 4 — m4.2 | Partial Correlation and the PACF"
 format:
   html:
     theme: cosmo
@@ -27,7 +27,6 @@ Trecho do curso:
 
 > "We would like to measure a correlation between some random variables of interest with the effect of other variables removed."
 
----
 
 # 2. O problema que queremos resolver
 

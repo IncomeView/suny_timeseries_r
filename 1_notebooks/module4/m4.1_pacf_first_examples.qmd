@@ -1,5 +1,5 @@
 ---
-title: "Module 4 — Partial Autocorrelation and the PACF First Examples"
+title: "Module 4 — m4.1 | Partial Autocorrelation and the PACF First Examples"
 format:
   html:
     theme: cosmo
