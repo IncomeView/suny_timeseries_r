@@ -1,3 +1,4 @@
+
 ---
 title: "Module 4 — Yule-Walker Estimation for AR(3)"
 format:
@@ -27,317 +28,106 @@ Trecho do curso:
 
 > "Estimate model parameters of a simulated AR(3) process using Yule-Walker equations in matrix form."
 
----
 
 # 2. Motivação
 
-No notebook anterior utilizamos:
+- No notebook anterior utilizamos: $\quad AR(2)$
+- e obtivemos excelentes estimativas para: $\quad \phi_1 \quad\text{e}\quad \phi_2$
 
-$$
-AR(2)
-$$
 
-e obtivemos excelentes estimativas para:
-
-$$
-\phi_1
-\quad\text{e}\quad
-\phi_2
-$$
-
----
-
-Agora queremos verificar se o método continua funcionando quando aumentamos a complexidade do modelo.
-
----
-
+Agora queremos verificar se o método continua funcionando quando aumentamos a complexidade do modelo.  
 Vamos adicionar mais um coeficiente.
 
----
+- O objetivo será recuperar: $\quad \phi_1, \phi_2, \phi_3$
+- utilizando apenas:
+  - a série simulada;
+  - a ACF amostral;
+  - as Equações de Yule-Walker.
 
-O objetivo será recuperar:
 
-$$
-\phi_1
-,\phi_2
-,\phi_3
-$$
-
-utilizando apenas:
-
-- a série simulada;
-- a ACF amostral;
-- as Equações de Yule-Walker.
-
----
 
 # 3. O modelo verdadeiro
 
-O processo utilizado pelo curso é:
+|Seq.|Dev|
+|-|-|
+|O processo utilizado pelo curso é:|$X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + \phi_3X_{t-3} + Z_t$|
+|onde:|$Z_t \sim N(0,\sigma_Z^2)$|
+|Parâmetros escolhidos:|$\phi_1 = \frac13 \quad | \quad \phi_2 = \frac12 \quad | \quad \phi_3 = \frac{7}{100} = 0.07$|
+|e:|$\sigma_Z = 4$|
+|Logo:|$\sigma_Z^2 = 16$|
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-\phi_3X_{t-3}
-+
-Z_t
-$$
+- Considere: $\boxed{\quad X_t = \frac13 X_{t-1} + \frac12 X_{t-2} + \frac{7}{100} X_{t-3} + Z_t \quad}$
 
-onde:
 
-$$
-Z_t
-\sim N(0,\sigma_Z^2)
-$$
-
----
-
-Parâmetros escolhidos:
-
-$$
-\phi_1
-=
-\frac13
-$$
-
-$$
-\phi_2
-=
-\frac12
-$$
-
-$$
-\phi_3
-=
-\frac{7}{100}
-=
-0.07
-$$
-
----
-
-e:
-
-$$
-\sigma_Z
-=
-4
-$$
-
----
-
-Logo:
-
-$$
-\sigma_Z^2
-=
-16
-$$
-
----
 
 # 4. Definindo os parâmetros em R
 
-Código:
-
-```r
+```{r}
 set.seed(2017)
-
 sigma=4
-
 phi=NULL
-
-phi[1:3]=c(
-  1/3,
-  1/2,
-  7/100
-)
-
+phi[1:3]=c(1/3, 1/2, 7/100)
 n=100000
 ```
 
----
+- Observe que agora utilizamos: `n=100000`
+  - A amostra é dez vezes maior que no exemplo anterior.
+  - Isso reduz significativamente os erros de estimação.
 
-Observe que agora utilizamos:
-
-```r
-n=100000
-```
-
----
-
-A amostra é dez vezes maior que no exemplo anterior.
-
----
-
-Isso reduz significativamente os erros de estimação.
-
----
 
 # 5. Simulando o processo
 
-Código:
-
-```r
-ar3.process=
-arima.sim(
- n,
- model=list(
-  ar=c(
-   1/3,
-   1/2,
-   7/100
-  )
- ),
- sd=4
-)
+```{r}
+ar3.process = arima.sim(n, model=list(ar=c(1/3, 1/2, 7/100)), sd=4)
 ```
 
----
+- A função: `arima.sim()`
+  - gera um processo AR(3) exatamente com os parâmetros definidos.
+  - Nesse momento o modelo verdadeiro permanece oculto ao estimador.
+  - Ele enxerga apenas a série produzida.
 
-A função:
-
-```r
-arima.sim()
-```
-
-gera um processo AR(3) exatamente com os parâmetros definidos.
-
----
-
-Nesse momento o modelo verdadeiro permanece oculto ao estimador.
-
----
-
-Ele enxerga apenas a série produzida.
-
----
 
 # 6. Obtendo as autocorrelações amostrais
 
-Código:
-
-```r
+```{r}
 r=NULL
 
-r[1:3]=
-acf(
- ar3.process,
- plot=FALSE
-)$acf[2:4]
-
-r
+r[1:3] = acf(ar3.process, plot=FALSE)$acf[2:4]
+b = matrix(r, ncol=1)
 ```
 
----
+- Estamos extraindo: 
+  - $r_1$
+  - $r_2$
+  - $r_3$
 
-Estamos extraindo:
-
-$$
-r_1
-$$
-
-$$
-r_2
-$$
-
-$$
-r_3
-$$
-
----
 
 Essas serão as únicas informações necessárias para estimar os coeficientes.
 
----
 
 # 7. A forma matricial para AR(3)
 
-Lembre:
+|Seq.|Dev|
+|-|-|
+|Lembre:|$b=R\phi$|
+|Agora:|$b = \begin{bmatrix} r_1\\ r_2\\ r_3 \end{bmatrix}$|
+|e:|$R = \begin{bmatrix} 1&r_1&r_2\\ r_1&1&r_1\\ r_2&r_1&1 \end{bmatrix}$|
+|Nosso objetivo continua sendo:|$\phi = R^{-1}b$|
 
-$$
-b=R\phi
-$$
 
----
-
-Agora:
-
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2\\
-r_3
-\end{bmatrix}
-$$
-
----
-
-e:
-
-$$
-R=
-\begin{bmatrix}
-1&r_1&r_2\\
-r_1&1&r_1\\
-r_2&r_1&1
-\end{bmatrix}
-$$
-
----
-
-Nosso objetivo continua sendo:
-
-$$
-\phi
-=
-R^{-1}b
-$$
-
----
 
 # 8. Criando a matriz R
 
-Código:
-
-```r
-R=
-matrix(
- 1,
- 3,
- 3
-)
+```{r}
+R = matrix(1, 3, 3)
+R
 ```
+- Precisamos substituir os elementos apropriados.
 
----
-
-Inicialmente:
-
-$$
-R=
-\begin{bmatrix}
-1&1&1\\
-1&1&1\\
-1&1&1
-\end{bmatrix}
-$$
-
----
-
-Precisamos substituir os elementos apropriados.
-
----
 
 # 9. Atualizando a matriz
 
-Código:
-
-```r
+```{r}
 R[1,2]=r[1]
 R[1,3]=r[2]
 
@@ -346,616 +136,207 @@ R[2,3]=r[1]
 
 R[3,1]=r[2]
 R[3,2]=r[1]
+R
 ```
 
 ---
 
-Obtendo:
-
-$$
-R=
-\begin{bmatrix}
-1&r_1&r_2\\
-r_1&1&r_1\\
-r_2&r_1&1
-\end{bmatrix}
-$$
-
----
+- Obtendo: $\quad R = \begin{bmatrix} 1&r_1&r_2\\ r_1&1&r_1\\ r_2&r_1&1 \end{bmatrix}$
+- onde:
+  - $r_1 =$ 0.7859646
+  - $r_2 =$ 0.8180901
 
 Exatamente a matriz descrita pelas Equações de Yule-Walker.
 
----
+
 
 # 10. Construindo o vetor b
 
-Código:
-
-```r
-b=
-matrix(
- ,
- 3,
- 1
-)
-
-b[1,1]=r[1]
-b[2,1]=r[2]
-b[3,1]=r[3]
+```{r}
+b 
 ```
 
----
-
-Produzindo:
-
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2\\
-r_3
-\end{bmatrix}
-$$
-
----
+- Produzindo: $\quad b = \begin{bmatrix} r_1\\ r_2\\ r_3 \end{bmatrix}$
 
 Agora o sistema está completamente definido.
 
----
+
 
 # 11. Resolvendo o sistema
 
-Código:
-
-```r
-phi.hat=
-solve(
- R,
- b
-)
-
+```{r}
+phi.hat = solve(R, b)
 phi.hat
 ```
+- Lembre: `solve(R,b)`
+  - resolve: $\quad R\phi=b$
+  - e retorna: $\phi = R^{-1}b$
 
----
 
-Lembre:
-
-```r
-solve(R,b)
-```
-
-resolve:
-
-$$
-R\phi=b
-$$
-
----
-
-e retorna:
-
-$$
-\phi
-=
-R^{-1}b
-$$
-
----
 
 # 12. Resultado obtido
 
-O curso encontra aproximadamente:
+|Parâmetros verdadeiros eram:|estimativas obtidas foram:|
+|-|-|
+|$\phi_1 = 0.333333$|$\hat\phi_1 = 0.3381245$|
+|$\phi_2 = 0.500000$|$\hat\phi_2 = 0.4984999$|
+|$\phi_3 = 0.070000$|$\hat\phi_3 = 0.06849712$|
 
-$$
-\hat\phi_1
-=
-0.3381245
-$$
 
-$$
-\hat\phi_2
-=
-0.4984999
-$$
+- A concordância é excelente.
 
-$$
-\hat\phi_3
-=
-0.06849712
-$$
 
----
-
-Compare com os valores verdadeiros:
-
-$$
-\phi_1
-=
-0.333333
-$$
-
-$$
-\phi_2
-=
-0.500000
-$$
-
-$$
-\phi_3
-=
-0.070000
-$$
-
----
-
-A concordância é excelente.
-
----
 
 # 13. Estimando a variância do ruído branco
 
-Já obtivemos:
+- Já obtivemos: $\quad \hat\phi_1, \hat\phi_2, \hat\phi_3$
 
-$$
-\hat\phi_1
-$$
-
-$$
-\hat\phi_2
-$$
-
-$$
-\hat\phi_3
-$$
-
----
-
-Mas ainda falta estimar:
-
-$$
-\sigma_Z^2
-$$
-
----
+- Mas ainda falta estimar: $\quad \sigma_Z^2$
 
 Para isso utilizaremos novamente um resultado derivado a partir das Equações de Yule-Walker.
 
----
+
 
 # 14. Estimador de Yule-Walker para a variância
 
-Para um processo AR(p), o curso utiliza:
+|Seq.|Dev|
+|-|-|
+|Para um processo AR(p), o curso utiliza:|$\boxed{\quad\hat{\sigma}_Z^2 = c_0 \left(1-\sum_{i=1}^{p} \hat\phi_i r_i \right)\quad}$|
+|No caso de um AR(3):|$\hat{\sigma}_Z^2 = c_0 \left(1 - \hat\phi_1r_1 - \hat\phi_2r_2 - \hat\phi_3r_3 \right)$|
+|onde: <br> é a autocovariância amostral na defasagem zero|$c_0 = \gamma(0)$
 
-$$
-\boxed{
-\hat{\sigma}_Z^2
-=
-c_0
-\left(
-1-\sum_{i=1}^{p}
-\hat\phi_i r_i
-\right)
-}
-$$
 
----
 
-No caso de um AR(3):
+# 15. Obtendo $c_0$
 
-$$
-\hat{\sigma}_Z^2
-=
-c_0
-\left(
-1-
-\hat\phi_1r_1
--
-\hat\phi_2r_2
--
-\hat\phi_3r_3
-\right)
-$$
-
----
-
-onde:
-
-$$
-c_0
-=
-\gamma(0)
-$$
-
-é a autocovariância amostral na defasagem zero. 【1-072cab】【2-1aa503】
-
----
-
-# 15. Obtendo c₀
-
-Código:
-
-```r
-c0=
-acf(
- ar3.process,
- type='covariance',
- plot=FALSE
-)$acf[1]
+```{r}
+c0 = acf(ar3.process, type='covariance', plot=FALSE)$acf[1]
 ```
 
----
+- Observe novamente: `type='covariance'`
 
-Observe novamente:
+  - Agora não estamos interessados em: $\quad \rho(k)$
+  - Mas sim em: $\quad \gamma(k)$
+  - Em particular: $\quad \gamma(0)$
 
-```r
-type='covariance'
-```
+que corresponde à variância da série.
 
----
 
-Agora não estamos interessados em:
-
-$$
-\rho(k)
-$$
-
----
-
-Mas sim em:
-
-$$
-\gamma(k)
-$$
-
----
-
-Em particular:
-
-$$
-\gamma(0)
-$$
-
-que corresponde à variância da série. 【1-072cab】【2-1aa503】
-
----
 
 # 16. Calculando a variância
 
-Código:
 
-```r
-var.hat=
-c0*
-(
- 1-
- sum(phi.hat*r)
-)
-
+```{r}
+var.hat = c0 * (1 - sum(phi.hat * r))
 var.hat
 ```
 
----
+- O termo: `sum(phi.hat * r)`
+  - calcula: $\quad \hat\phi_1r_1 + \hat\phi_2r_2 + \hat\phi_3r_3$
 
-O termo:
 
-```r
-sum(phi.hat*r)
-```
+Substituindo na fórmula de Yule-Walker obtemos a estimativa final da variância do ruído branco.
 
-calcula:
-
-$$
-\hat\phi_1r_1
-+
-\hat\phi_2r_2
-+
-\hat\phi_3r_3
-$$
-
----
-
-Substituindo na fórmula de Yule-Walker obtemos a estimativa final da variância do ruído branco. 【1-072cab】【2-1aa503】
-
----
 
 # 17. Resultado obtido
 
-O curso encontra:
+|Parâmetros verdadeiro era:|estimativas obtida foi:|
+|-|-|
+|$\sigma^2_Z = 16$|$\hat\sigma_Z^2 \approx 15.979$|
 
-$$
-\hat\sigma_Z^2
-\approx
-15.979
-$$
+- A diferença é praticamente desprezível.
 
----
 
-Lembre que o valor verdadeiro utilizado na simulação foi:
-
-$$
-\sigma_Z
-=
-4
-$$
-
----
-
-portanto:
-
-$$
-\sigma_Z^2
-=
-16
-$$
-
----
-
-A diferença é praticamente desprezível. 【3-b64888】【1-072cab】【2-1aa503】
-
----
 
 # 18. Comparação completa
 
-## Modelo verdadeiro
+- **Modelo verdadeiro:** $\quad X_t = 0.3333X_{t-1} + 0.5000X_{t-2} + 0.0700X_{t-3} + Z_t \quad | \quad Z_t \sim N(0,16)$
+- **Modelo estimado:** $\quad X_t = 0.3381X_{t-1} + 0.4985X_{t-2} + 0.0685X_{t-3} + Z_t \quad | \quad Z_t \sim N(0,15.979)$
 
-$$
-X_t
-=
-0.3333X_{t-1}
-+
-0.5000X_{t-2}
-+
-0.0700X_{t-3}
-+
-Z_t
-$$
 
-$$
-Z_t
-\sim
-N(0,16)
-$$
+Visualmente é difícil distinguir os dois modelos.  
+A recuperação dos parâmetros foi extremamente precisa.
 
----
 
-## Modelo estimado
-
-$$
-X_t
-=
-0.3381245X_{t-1}
-+
-0.4984999X_{t-2}
-+
-0.06849712X_{t-3}
-+
-Z_t
-$$
-
-$$
-Z_t
-\sim
-N(0,15.979)
-$$
-
----
-
-Visualmente é difícil distinguir os dois modelos.
-
----
-
-A recuperação dos parâmetros foi extremamente precisa. 【1-072cab】【2-1aa503】
-
----
 
 # 19. Produzindo os gráficos
 
-O notebook termina com:
-
-```r
+```{r}
+#| fig-width: 8
+#| fig-height: 10
 par(mfrow=c(3,1))
 
-plot(
- ar3.process,
- main='Simulated AR(3)'
-)
-
-acf(
- ar3.process,
- main='ACF'
-)
-
-pacf(
- ar3.process,
- main='PACF'
-)
+plot(ar3.process, main='Simulated AR(3)')
+acf(ar3.process, main='ACF')
+pacf(ar3.process, main='PACF')
 ```
 
----
+- São produzidos:
+  - gráfico temporal;
+  - ACF;
+  - PACF.
 
-São produzidos:
+Esses gráficos servem como verificação visual do modelo.
 
-- gráfico temporal;
-- ACF;
-- PACF.
 
----
-
-Esses gráficos servem como verificação visual do modelo. 【3-b64888】【1-072cab】【2-1aa503】
-
----
 
 # 20. Interpretação da ACF
 
-A ACF apresenta:
+- A ACF apresenta:
+  - persistência temporal;
+  - decaimento gradual;
+  - comportamento compatível com processos AR.
 
-- persistência temporal;
-- decaimento gradual;
-- comportamento compatível com processos AR.
+Não observamos um corte abrupto.  
+Isso confirma o que já estudamos anteriormente: $\quad\boxed{\quad AR(p) \quad\Longrightarrow\quad ACF \text{ decai} \quad}$
 
----
 
-Não observamos um corte abrupto.
-
----
-
-Isso confirma o que já estudamos anteriormente:
-
-$$
-AR(p)
-\Longrightarrow
-ACF
-\text{ decai}
-$$
-
----
-
-e não corta. 【4-1b7334】【5-13a831】
-
----
 
 # 21. Interpretação da PACF
 
-A PACF apresenta:
+- A PACF apresenta:
+  - lag 1 significativo;
+  - lag 2 significativo;
+  - lag 3 significativo.
 
-- lag 1 significativo;
-- lag 2 significativo;
-- lag 3 significativo.
+- Após isso: $\quad PACF \approx 0$
 
----
+- Portanto: $\quad\boxed{\quad PACF \quad\Longrightarrow\quad AR(3) \quad}$
 
-Após isso:
+Exatamente o comportamento previsto pela teoria.
 
-$$
-PACF
-\approx
-0
-$$
 
----
-
-Portanto:
-
-$$
-\boxed{
-PACF
-\Longrightarrow
-AR(3)
-}
-$$
-
----
-
-Exatamente o comportamento previsto pela teoria. 【4-1b7334】【5-13a831】
-
----
 
 # 22. O papel do tamanho da amostra
 
 Observe uma diferença importante em relação ao exemplo AR(2).
 
----
+- Agora utilizamos: `n=100000`
+- Em vez de: `n=10000`
+- Quanto maior a amostra:
+  - mais precisas as autocorrelações amostrais;
+  - mais precisa a matriz R;
+  - mais precisos os coeficientes estimados.
 
-Agora utilizamos:
+Essa é uma das razões para o excelente ajuste obtido.
 
-```r
-n=100000
-```
 
----
-
-Em vez de:
-
-```r
-n=10000
-```
-
----
-
-Quanto maior a amostra:
-
-- mais precisas as autocorrelações amostrais;
-- mais precisa a matriz R;
-- mais precisos os coeficientes estimados.
-
----
-
-Essa é uma das razões para o excelente ajuste obtido. 【3-b64888】【1-072cab】【2-1aa503】
-
----
 
 # 23. Resumo do algoritmo
 
-Passo 1:
+|seq.|Dev|
+|-|-|
+|Passo 1:|Simular a série temporal|
+|Passo 2:|Calcular: $\quad r_1,r_2,r_3$|
+|Passo 3:|Construir: $\quad R$|
+|Passo 4:|Construir: $\quad b$|
+|Passo 5:|Resolver: $\quad R\phi=b$|
+|Passo 6:|Obter: $\quad \hat\phi$|
+|Passo 7:|Estimar: $\quad \hat\sigma_Z^2$|
 
-Simular a série temporal.
+- Esse é exatamente o algoritmo de estimação de Yule-Walker.
 
----
 
-Passo 2:
-
-Calcular:
-
-$$
-r_1,r_2,r_3
-$$
-
----
-
-Passo 3:
-
-Construir:
-
-$$
-R
-$$
-
----
-
-Passo 4:
-
-Construir:
-
-$$
-b
-$$
-
----
-
-Passo 5:
-
-Resolver:
-
-$$
-R\phi=b
-$$
-
----
-
-Passo 6:
-
-Obter:
-
-$$
-\hat\phi
-$$
-
----
-
-Passo 7:
-
-Estimar:
-
-$$
-\hat\sigma_Z^2
-$$
-
----
-
-Esse é exatamente o algoritmo de estimação de Yule-Walker. 【1-072cab】【2-1aa503】
-
----
 
 # 24. O que aprendemos?
 
@@ -968,23 +349,11 @@ Aprendemos:
 - como comparar parâmetros verdadeiros e estimados;
 - como interpretar os gráficos ACF e PACF de um AR(3).
 
-Resultado principal:
+Resultado principal: $\quad\boxed{\quad \hat\phi = \hat R^{-1}\hat b \quad}$
 
-$$
-\boxed{
-\hat\phi
-=
-\hat R^{-1}\hat b
-}
-$$
+continua sendo válido para qualquer: $\quad AR(p)$
 
-continua sendo válido para qualquer:
 
-$$
-AR(p)
-$$
-
----
 
 # 25. Exercícios guiados
 

@@ -27,258 +27,84 @@ Trecho do curso:
 
 > "We would like to rewrite the Yule-Walker equations in matrix form for autoregressive processes."
 
----
 
 # 2. Motivação
 
-Nos módulos anteriores estudamos:
+- Nos módulos anteriores estudamos:
 
-- processos AR(p);
-- ACF;
-- PACF;
-- identificação de modelos autoregressivos.
+  - processos AR(p);
+  - ACF;
+  - PACF;
+  - identificação de modelos autoregressivos.
 
----
+- Aprendemos que: $\quad PACF \Longrightarrow \text{ajuda a determinar } p$
 
-Aprendemos que:
+- **Mas existe um problema**.
 
-$$
-PACF
-\Longrightarrow
-\text{ajuda a determinar } p
-$$
+  - Depois de identificar um processo: $\quad AR(p)$
+  - ainda precisamos responder: $\quad \text{Quais são os valores de }\phi_1,\phi_2,\ldots,\phi_p ?$
 
----
+  - Ou seja: $\quad$ **como estimar os coeficientes do modelo**?
 
-Mas existe um problema.
+    - É exatamente essa pergunta que nos conduz às equações de Yule-Walker.
 
-Depois de identificar um processo:
-
-$$
-AR(p)
-$$
-
-ainda precisamos responder:
-
-$$
-\text{Quais são os valores de }
-\phi_1,\phi_2,\ldots,\phi_p ?
-$$
-
----
-
-Ou seja:
-
-como estimar os coeficientes do modelo?
-
----
-
-É exatamente essa pergunta que nos conduz às equações de Yule-Walker.
-
----
 
 # 3. Revisão do processo AR(p)
 
-Considere:
+- Considere **(1)**:  
+$\quad X_t = \phi_0 + \phi_1X_{t-1} + \phi_2X_{t-2} + \cdots + \phi_pX_{t-p} + Z_t \quad | \quad\to \quad Z_t \sim N(0,\sigma_Z^2)$
 
-$$
-X_t
-=
-\phi_0
-+
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-\cdots
-+
-\phi_pX_{t-p}
-+
-Z_t
-$$
+- Interpretamos:
+  - $\phi_0$ como intercepto;
+  - $\phi_1,\ldots,\phi_p$ como coeficientes autoregressivos;
+  - $Z_t$ como ruído branco.
 
-onde:
 
-$$
-Z_t
-\sim N(0,\sigma_Z^2)
-$$
+- Nosso objetivo final será estimar: $\quad \phi_1,\ldots,\phi_p$  
+  a partir de uma série observada.
 
----
-
-Interpretamos:
-
-- $\phi_0$ como intercepto;
-- $\phi_1,\ldots,\phi_p$ como coeficientes autoregressivos;
-- $Z_t$ como ruído branco.
-
----
-
-Nosso objetivo final será estimar:
-
-$$
-\phi_1,\ldots,\phi_p
-$$
-
-a partir de uma série observada.
-
----
 
 # 4. A importância da média
 
 Suponha que o processo seja estacionário.
 
-Então:
+|Seq.|Dev|
+|-|-|
+|Então:|$E[X_t] = \mu$|
+|Aplicando esperança em ambos os lados **(2)**:|$\mu = \phi_0 + \phi_1\mu + \phi_2\mu + \cdots + \phi_p\mu$|
+|Todos os termos defasados possuem a mesma média: <br> porque estamos assumindo estacionariedade.|$E[X_{t-k}] = \mu$|
 
-$$
-E[X_t]
-=
-\mu
-$$
 
----
-
-Aplicando esperança em ambos os lados:
-
-$$
-\mu
-=
-\phi_0
-+
-\phi_1\mu
-+
-\phi_2\mu
-+
-\cdots
-+
-\phi_p\mu
-$$
-
----
-
-Todos os termos defasados possuem a mesma média:
-
-$$
-E[X_{t-k}]
-=
-\mu
-$$
-
----
-
-porque estamos assumindo estacionariedade.
-
----
 
 # 5. Eliminando a constante
 
-Agora subtraímos:
+- Agora subtraímos **(1) - (2)**: $\quad \mu\quad$  dos dois lados da equação.
 
-$$
-\mu
-$$
+- Obtemos: $\quad X_t-\mu = \phi_1(X_{t-1}-\mu) + \phi_2(X_{t-2}-\mu) + \cdots + \phi_p(X_{t-p}-\mu) + Z_t$
 
-dos dois lados da equação.
+- Observe algo importante.
+  - O intercepto desaparece.
+  - O modelo fica muito mais simples.
 
----
-
-Obtemos:
-
-$$
-X_t-\mu
-=
-\phi_1(X_{t-1}-\mu)
-+
-\phi_2(X_{t-2}-\mu)
-+
-\cdots
-+
-\phi_p(X_{t-p}-\mu)
-+
-Z_t
-$$
-
----
-
-Observe algo importante.
-
-O intercepto desaparece.
-
----
-
-O modelo fica muito mais simples.
-
----
 
 # 6. Definindo uma nova variável
 
-Definimos:
+- Definimos: $\boxed{\quad \tilde X_t = X_t-\mu\quad}$  
+  Essa nova variável representa o processo centrado.
 
-$$
-\tilde X_t
-=
-X_t-\mu
-$$
+- Sua média é: $\boxed{\quad E[\tilde X_t] = 0 \quad}$  
+  Portanto trabalharemos com um processo cuja média é zero.
 
----
-
-Essa nova variável representa o processo centrado.
-
----
-
-Sua média é:
-
-$$
-E[\tilde X_t]
-=
-0
-$$
-
----
-
-Portanto trabalharemos com um processo cuja média é zero.
-
----
 
 # 7. Processo AR(p) centrado
 
-Substituindo:
+- Substituindo: $\quad \tilde X_t = X_t-\mu$
 
-$$
-\tilde X_t
-=
-X_t-\mu
-$$
+- obtemos: $\boxed{\quad \tilde X_t = \phi_1\tilde X_{t-1} + \phi_2\tilde X_{t-2} + \cdots + \phi_p\tilde X_{t-p} + Z_t \quad}$
 
-obtemos:
+- A partir daqui o professor passa a trabalhar diretamente com: $\quad \mu=0$  
+  Isso simplifica todas as expressões seguintes.
 
-$$
-\tilde X_t
-=
-\phi_1\tilde X_{t-1}
-+
-\phi_2\tilde X_{t-2}
-+
-\cdots
-+
-\phi_p\tilde X_{t-p}
-+
-Z_t
-$$
-
----
-
-A partir daqui o professor passa a trabalhar diretamente com:
-
-$$
-\mu=0
-$$
-
----
-
-Isso simplifica todas as expressões seguintes.
-
----
 
 # 8. Por que fazemos isso?
 
@@ -290,223 +116,74 @@ Quando estamos interessados em:
 
 o comportamento em torno da média é o mais importante.
 
----
+- **Removendo a média**:
 
-Removendo a média:
+  - simplificamos a álgebra;
+  - reduzimos a quantidade de termos;
+  - facilitamos a derivação das equações de Yule-Walker.
 
-- simplificamos a álgebra;
-- reduzimos a quantidade de termos;
-- facilitamos a derivação das equações de Yule-Walker.
-
----
 
 # 9. Relembrando as Equações de Yule-Walker
 
-Para um processo:
+|Seq.|Dev|
+|-|-|
+|Para um processo:|$AR(p)$|
+|a função de autocorrelação satisfaz:|$\rho(k) = \phi_1\rho(k-1) + \phi_2\rho(k-2) + \cdots + \phi_p\rho(k-p)$|
+|para:|$k\ge1$|
+|Além disso:|$\rho(0)=1 \quad\text{ e }\quad \rho(-k) = \rho(k)$|
 
-$$
-AR(p)
-$$
+- A última propriedade decorre da simetria da autocorrelação.
 
-a função de autocorrelação satisfaz:
-
-$$
-\rho(k)
-=
-\phi_1\rho(k-1)
-+
-\phi_2\rho(k-2)
-+
-\cdots
-+
-\phi_p\rho(k-p)
-$$
-
----
-
-para:
-
-$$
-k\ge1
-$$
-
----
-
-Além disso:
-
-$$
-\rho(0)=1
-$$
-
-e
-
-$$
-\rho(-k)
-=
-\rho(k)
-$$
-
----
-
-A última propriedade decorre da simetria da autocorrelação.
-
----
 
 # 10. O plano da aula
 
-Até agora utilizávamos essas equações individualmente.
-
----
-
+Até agora utilizávamos essas equações individualmente.  
 Por exemplo:
 
-para um AR(1):
+- para um AR(1): $\quad \rho(k)=\phi\rho(k-1)$
+- Para um AR(2): $\quad \rho(k) = \phi_1\rho(k-1) + \phi_2\rho(k-2)$
 
-$$
-\rho(k)=\phi\rho(k-1)
-$$
+Mas existe uma forma muito mais elegante.  
 
----
+- Vamos reunir todas essas equações em um único sistema linear.
+- E depois escrever esse sistema usando álgebra matricial.
 
-Para um AR(2):
+considere: $\boxed{\quad\rho(k) = \phi_1\rho(k-1) + \phi_2\rho(k-2) + \cdots + \phi_p\rho(k-p)\quad}$
 
-$$
-\rho(k)
-=
-\phi_1\rho(k-1)
-+
-\phi_2\rho(k-2)
-$$
-
----
-
-Mas existe uma forma muito mais elegante.
-
----
-
-Vamos reunir todas essas equações em um único sistema linear.
-
----
-
-E depois escrever esse sistema usando álgebra matricial.
-
----
 
 # 11. Construindo as equações para k=1
 
-Tomando:
+- Tomando: $\quad k=1$ 
+- na equação de Yule-Walker: $\quad \rho(1) = \phi_1\rho(0) + \phi_2\rho(-1) + \phi_3\rho(-2) + \cdots + \phi_p\rho(1-p)$  
+  Ainda não simplificamos nada.
 
-$$
-k=1
-$$
+> Estamos apenas substituindo: $\quad k=1$
 
-na equação de Yule-Walker:
-
-$$
-\rho(1)
-=
-\phi_1\rho(0)
-+
-\phi_2\rho(-1)
-+
-\phi_3\rho(-2)
-+
-\cdots
-+
-\phi_p\rho(1-p)
-$$
-
----
-
-Ainda não simplificamos nada.
-
-Estamos apenas substituindo:
-
-$$
-k=1
-$$
-
----
 
 # 12. Construindo as equações para k=2
 
-Agora:
+- Agora: $\quad k=2$
+- Obtemos: $\quad\rho(2) = \phi_1\rho(1) + \phi_2\rho(0) + \phi_3\rho(-1) + \cdots + \phi_p\rho(2-p)$
 
-$$
-k=2
-$$
+> Observe que começamos a formar um sistema.
 
----
 
-Obtemos:
-
-$$
-\rho(2)
-=
-\phi_1\rho(1)
-+
-\phi_2\rho(0)
-+
-\phi_3\rho(-1)
-+
-\cdots
-+
-\phi_p\rho(2-p)
-$$
-
----
-
-Observe que começamos a formar um sistema.
-
----
 
 # 13. Construindo as equações para k=3
 
-De forma análoga:
+- De forma análoga: $\quad\rho(3) = \phi_1\rho(2) + \phi_2\rho(1) + \phi_3\rho(0) + \cdots + \phi_p\rho(3-p)$
 
-$$
-\rho(3)
-=
-\phi_1\rho(2)
-+
-\phi_2\rho(1)
-+
-\phi_3\rho(0)
-+
-\cdots
-+
-\phi_p\rho(3-p)
-$$
+> O padrão começa a aparecer claramente.
 
----
 
-O padrão começa a aparecer claramente.
-
----
 
 # 14. Generalização
 
-Continuamos esse processo até:
+- Continuamos esse processo até: $\quad k=p$
+- Obtendo um conjunto de: $\quad p\quad$ equações.
 
-$$
-k=p
-$$
+> Essas serão exatamente as equações utilizadas para construir a forma matricial.
 
----
-
-Obtendo um conjunto de:
-
-$$
-p
-$$
-
-equações.
-
----
-
-Essas serão exatamente as equações utilizadas para construir a forma matricial.
-
----
 
 # 15. O próximo passo
 
@@ -516,556 +193,198 @@ Neste momento temos:
 - as equações de Yule-Walker;
 - um sistema com p equações.
 
----
+**Entretanto ainda existe um problema**.
 
-Entretanto ainda existe um problema.
+- As expressões são extensas.
+- Trabalhar diretamente com elas rapidamente se torna impraticável  
+  para valores maiores de: $\quad p$
 
-As expressões são extensas.
 
-Trabalhar diretamente com elas rapidamente se torna impraticável para valores maiores de:
-
-$$
-p
-$$
-
----
-
-Na próxima seção veremos como toda essa estrutura pode ser organizada de maneira extremamente elegante usando matrizes.
+> Na próxima seção veremos como toda essa estrutura pode ser organizada de maneira extremamente elegante usando matrizes.
 
 # 16. Eliminando as autocorrelações negativas
 
-Lembre que:
+- Lembre que: $\quad \rho(-k) = \rho(k)$
 
-$$
-\rho(-k)
-=
-\rho(k)
-$$
 
----
-
-Essa propriedade é extremamente importante.
-
+Essa propriedade é extremamente importante.  
 Ela nos permite substituir todas as autocorrelações negativas pelas correspondentes positivas.
 
----
+- Por exemplo:  
 
-Por exemplo:
-
-$$
-\rho(-1)=\rho(1)
-$$
-
-$$
-\rho(-2)=\rho(2)
-$$
-
-$$
-\rho(-(p-1))
-=
-\rho(p-1)
-$$
-
----
+  - $\quad \rho(-1)=\rho(1)$  
+  - $\quad \rho(-2)=\rho(2)$
+  - $\quad \rho(-(p-1)) = \rho(p-1)$
 
 Assim eliminamos todos os índices negativos do sistema.
 
----
+
 
 # 17. Aplicando a simetria
 
-A primeira equação:
+- A primeira equação: $\quad\rho(1) = \phi_1\rho(0) + \phi_2\rho(-1) + \phi_3\rho(-2) + \cdots + \phi_p\rho(1-p)$
+- torna-se: $\quad \rho(1) = \phi_1\rho(0) + \phi_2\rho(1) + \phi_3\rho(2) + \cdots + \phi_p\rho(p-1)$
 
-$$
-\rho(1)
-=
-\phi_1\rho(0)
-+
-\phi_2\rho(-1)
-+
-\phi_3\rho(-2)
-+
-\cdots
-+
-\phi_p\rho(1-p)
-$$
-
-torna-se:
-
-$$
-\rho(1)
-=
-\phi_1\rho(0)
-+
-\phi_2\rho(1)
-+
-\phi_3\rho(2)
-+
-\cdots
-+
-\phi_p\rho(p-1)
-$$
-
----
 
 Agora não existem mais autocorrelações negativas.
 
----
 
 # 18. Segunda equação
 
-Da mesma forma:
+- Da mesma forma: $\quad\rho(2) = \phi_1\rho(1) + \phi_2\rho(0) + \phi_3\rho(-1) + \cdots + \phi_p\rho(2-p)$
+- tona-se: $\quad\rho(2) = \phi_1\rho(1) + \phi_2\rho(0) + \phi_3\rho(1) + \cdots + \phi_p\rho(p-2)$
 
-$$
-\rho(2)
-=
-\phi_1\rho(1)
-+
-\phi_2\rho(0)
-+
-\phi_3\rho(1)
-+
-\cdots
-+
-\phi_p\rho(p-2)
-$$
 
----
+> Observe que aparece um padrão extremamente organizado.  
+> Cada linha é apenas uma versão deslocada da anterior.
 
-Observe que aparece um padrão extremamente organizado.
 
----
-
-Cada linha é apenas uma versão deslocada da anterior.
-
----
 
 # 19. A última simplificação
 
-Recorde que:
-
-$$
-\rho(0)=1
-$$
-
----
-
-Toda variável possui correlação perfeita consigo mesma.
-
-Logo:
-
-$$
-\rho(0)
-=
-1
-$$
-
-sempre.
-
----
-
-Substituindo:
-
-$$
-\rho(1)
-=
-\phi_1
-+
-\phi_2\rho(1)
-+
-\phi_3\rho(2)
-+
-\cdots
-+
-\phi_p\rho(p-1)
-$$
-
----
+- Recorde que: $\quad \rho(0)=1$  
+  Toda variável possui correlação perfeita consigo mesma.
+- Logo: $\quad \rho(0) = 1\quad$ sempre.
+- Substituindo: $\quad\rho(1) = \phi_1 + \phi_2\rho(1) + \phi_3\rho(2) + \cdots + \phi_p\rho(p-1)$
 
 A primeira equação fica consideravelmente mais simples.
 
----
 
 # 20. O sistema completo
 
-Após todas as simplificações obtemos:
+- Após todas as simplificações obtemos:
 
-$$
-\rho(1)
-=
-\phi_1
-+
-\phi_2\rho(1)
-+
-\cdots
-+
-\phi_p\rho(p-1)
-$$
+  - $\quad \rho(1) = \phi_1 + \phi_2\rho(1) + \cdots + \phi_p\rho(p-1)$
+  - $\quad \rho(2) = \phi_1\rho(1) + \phi_2 + \cdots + \phi_p\rho(p-2)$
+  - $\quad \rho(3) = \phi_1\rho(2) + \phi_2\rho(1) + \phi_3 + \cdots$
 
-$$
-\rho(2)
-=
-\phi_1\rho(1)
-+
-\phi_2
-+
-\cdots
-+
-\phi_p\rho(p-2)
-$$
+- e assim sucessivamente até: $\quad \rho(p)$
 
-$$
-\rho(3)
-=
-\phi_1\rho(2)
-+
-\phi_2\rho(1)
-+
-\phi_3
-+
-\cdots
-$$
 
----
-
-e assim sucessivamente até:
-
-$$
-\rho(p)
-$$
-
----
 
 # 21. Surge uma estrutura escondida
 
-Observe as autocorrelações:
+- Observe as autocorrelações: $\quad \rho(1), \rho(2), \dots, \rho(p)$  
+  Elas aparecem repetidamente.
+- Observe também os coeficientes: $\quad \phi_1, \phi_2, \dots, \phi_p$  
 
-$$
-\rho(1),
-\rho(2),
-\dots,
-\rho(p)
-$$
+> Tudo lembra muito um sistema linear.  
+> E sistemas lineares podem ser representados por matrizes.
 
----
 
-Elas aparecem repetidamente.
-
----
-
-Observe também os coeficientes:
-
-$$
-\phi_1,
-\phi_2,
-\dots,
-\phi_p
-$$
-
----
-
-Tudo lembra muito um sistema linear.
-
----
-
-E sistemas lineares podem ser representados por matrizes.
-
----
 
 # 22. Construindo o vetor b
 
-Definimos:
+Definimos: $\quad b = \begin{bmatrix} \rho(1)\\ \rho(2)\\ \vdots\\ \rho(p) \end{bmatrix}$
 
-$$
-b
-=
-\begin{bmatrix}
-\rho(1)\\
-\rho(2)\\
-\vdots\\
-\rho(p)
-\end{bmatrix}
-$$
-
----
-
-Esse vetor contém as autocorrelações observadas.
-
----
-
+Esse vetor contém as autocorrelações observadas.  
 Ele será o lado esquerdo das equações.
 
----
 
 # 23. Construindo o vetor dos coeficientes
 
-Definimos:
-
-$$
-\phi
-=
-\begin{bmatrix}
-\phi_1\\
-\phi_2\\
-\vdots\\
-\phi_p
-\end{bmatrix}
-$$
-
----
+Definimos: $\quad \phi = \begin{bmatrix} \phi_1\\ \phi_2\\ \vdots\\ \phi_p \end{bmatrix}$
 
 Esse vetor contém os parâmetros desconhecidos que desejamos estimar.
 
----
+- Nosso objetivo é encontrar: $\quad \phi$
 
-Nosso objetivo é encontrar:
 
-$$
-\phi
-$$
-
----
 
 # 24. Construindo a matriz R
 
 Agora aparece a grande ideia da aula.
 
-Construímos a matriz:
+Construímos a matriz: $\quad R = \begin{bmatrix} 1 & \rho(1) & \rho(2) & \cdots & \rho(p-1)\\ \rho(1) & 1 & \rho(1) & \cdots & \rho(p-2)\\ \rho(2) & \rho(1) & 1 & \cdots & \rho(p-3)\\ \vdots & \vdots & \vdots & \ddots & \vdots\\ \rho(p-1) & \rho(p-2) & \rho(p-3) & \cdots & 1 \end{bmatrix}$
 
-$$
-R
-=
-\begin{bmatrix}
-1 & \rho(1) & \rho(2) & \cdots & \rho(p-1)\\
-\rho(1) & 1 & \rho(1) & \cdots & \rho(p-2)\\
-\rho(2) & \rho(1) & 1 & \cdots & \rho(p-3)\\
-\vdots & \vdots & \vdots & \ddots & \vdots\\
-\rho(p-1) & \rho(p-2) & \rho(p-3) & \cdots & 1
-\end{bmatrix}
-$$
-
----
 
 Toda a informação das autocorrelações foi organizada em uma única estrutura.
 
----
 
 # 25. Forma matricial das Equações de Yule-Walker
 
-Agora podemos escrever:
+- Agora podemos escrever: $\boxed{\quad b = R\phi\quad}$
 
-$$
-\boxed{
-b
-=
-R\phi
-}
-$$
 
----
+  - Essa é a forma matricial das Equações de Yule-Walker.
+  - O que antes exigia várias equações separadas agora aparece como uma única expressão compacta.
 
-Essa é a forma matricial das Equações de Yule-Walker.
 
----
+**Esse resultado é um dos mais importantes de todo o módulo.**
 
-O que antes exigia várias equações separadas agora aparece como uma única expressão compacta.
 
----
-
-Esse resultado é um dos mais importantes de todo o módulo.
-
----
 
 # 26. Obtendo os coeficientes
 
-Nosso objetivo é encontrar:
+- Nosso objetivo é encontrar: $\quad \phi$
+- Se a matriz: $\quad R\quad$  for inversível,
+- podemos multiplicar ambos os lados por: $\quad R^{-1}$
+- Obtendo: $\boxed{\quad\phi = R^{-1}b \quad}$
 
-$$
-\phi
-$$
 
----
-
-Se a matriz:
-
-$$
-R
-$$
-
-for inversível,
-
-podemos multiplicar ambos os lados por:
-
-$$
-R^{-1}
-$$
-
----
-
-Obtendo:
-
-$$
-\boxed{
-\phi
-=
-R^{-1}b
-}
-$$
-
----
-
-Pronto.
-
-Agora temos uma fórmula explícita para os coeficientes autoregressivos.
+> Pronto.  
+> Agora temos uma fórmula explícita para os coeficientes autoregressivos.
 
 ---
 
 # 27. O significado desse resultado
 
-Observe o que acabamos de fazer.
+Observe o que acabamos de fazer.  
 
-Partimos de:
+- Partimos de:
+  - autocorrelações;
+  - propriedades teóricas;
+  - equações de Yule-Walker.
 
-- autocorrelações;
-- propriedades teóricas;
-- equações de Yule-Walker.
+- E chegamos a: $\quad \phi_1,\phi_2,\ldots,\phi_p$
 
----
 
-E chegamos a:
+> Ou seja:  
+> podemos recuperar os coeficientes do modelo usando apenas informações da ACF.
 
-$$
-\phi_1,\phi_2,\ldots,\phi_p
-$$
 
----
-
-Ou seja:
-
-podemos recuperar os coeficientes do modelo usando apenas informações da ACF.
-
----
 
 # 28. Da teoria para os dados reais
 
 Existe apenas um pequeno problema.
 
-Na prática:
+- Na prática:
+  - não conhecemos $\quad \rho(k)$
+  - Conhecemos apenas: $\quad r_k \quad$  (a autocorrelação amostral).
 
-não conhecemos
+- Portanto faremos a substituição: $\quad \rho(k) \approx r_k$
 
-$$
-\rho(k)
-$$
 
----
-
-Conhecemos apenas:
-
-$$
-r_k
-$$
-
-a autocorrelação amostral.
-
----
-
-Portanto faremos a substituição:
-
-$$
-\rho(k)
-\approx
-r_k
-$$
-
----
 
 # 29. Sistema estimado
 
-Assim definimos:
+- Assim definimos: $\quad \hat b$
+- usando:$\quad r_1,r_2,\ldots,r_p$
+- e também: $\quad \hat R$  
+  utilizando exatamente as mesmas autocorrelações amostrais.
+- Finalmente: $\boxed{\quad \hat\phi = \hat R^{-1} \hat b \quad}$
 
-$$
-\hat b
-$$
 
-usando:
+**Essa será a estimativa de Yule-Walker dos coeficientes autoregressivos**.
 
-$$
-r_1,r_2,\ldots,r_p
-$$
-
----
-
-e também:
-
-$$
-\hat R
-$$
-
-utilizando exatamente as mesmas autocorrelações amostrais.
-
----
-
-Finalmente:
-
-$$
-\boxed{
-\hat\phi
-=
-\hat R^{-1}
-\hat b
-}
-$$
-
----
-
-Essa será a estimativa de Yule-Walker dos coeficientes autoregressivos.
-
----
 
 # 30. Uma propriedade importante da matriz R
 
-O curso destaca que:
-
-$$
-R
-$$
-
-e
-
-$$
-\hat R
-$$
-
+O curso destaca que: $\quad R \quad \text{ e } \quad \hat R$  
 possuem excelentes propriedades matemáticas.
 
----
+- São matrizes:
+  - simétricas;
+  - semidefinidas positivas.
 
-São matrizes:
+- Além disso:
+  - seus autovalores são não-negativos;
+  - a inversa existe.
 
-- simétricas;
-- semidefinidas positivas.
+- Consequentemente:
+  - a solução de $\quad R\phi=b\quad$ é única.
 
----
 
-Além disso:
-
-- seus autovalores são não-negativos;
-- a inversa existe.
-
----
-
-Consequentemente:
-
-a solução de
-
-$$
-R\phi=b
-$$
-
-é única.
-
----
 
 # 31. O que aprendemos?
 
@@ -1076,47 +395,23 @@ Aprendemos:
 - como utilizar a simetria da ACF;
 - como construir a matriz R;
 - como construir o vetor b;
-- como obter a forma matricial:
-
-$$
-b=R\phi
-$$
-
-- como obter a solução:
-
-$$
-\phi=R^{-1}b
-$$
-
+- como obter a forma matricial: $\quad b=R\phi$
+- como obter a solução: $\quad \phi=R^{-1}b$
 - por que isso permitirá estimar modelos autoregressivos.
 
 Trecho do curso:
 
 > "Matrix form of Yule-Walker equations allows us to estimate the coefficients of autoregressive processes."
 
----
+
 
 # 32. Preparação para a próxima aula
 
 Na próxima aula deixaremos a teoria e aplicaremos diretamente o resultado.
 
----
+- Utilizaremos: $\quad \phi = R^{-1}b$
+- para estimar os coeficientes de uma simulação: $\quad AR(2)$
 
-Utilizaremos:
-
-$$
-\phi
-=
-R^{-1}b
-$$
-
-para estimar os coeficientes de uma simulação:
-
-$$
-AR(2)
-$$
-
----
 
 Pela primeira vez veremos:
 

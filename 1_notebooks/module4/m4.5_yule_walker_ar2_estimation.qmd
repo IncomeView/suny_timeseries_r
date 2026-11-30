@@ -27,1144 +27,410 @@ Trecho do curso:
 
 > "Estimate coefficients of a simulated AR(2) process using Yule-Walker equations in matrix form."
 
----
+
 
 # 2. Motivação
 
 Na aula anterior desenvolvemos toda a teoria.
 
-Obtivemos:
+- Obtivemos: $\quad b = R\phi$
+- e consequentemente: $\quad \phi = R^{-1}b$
 
-$$
-b = R\phi
-$$
 
-e consequentemente:
-
-$$
-\phi
-=
-R^{-1}b
-$$
-
----
-
-Mas ainda não utilizamos essa fórmula em um conjunto de dados.
-
----
-
+Mas ainda não utilizamos essa fórmula em um conjunto de dados.  
 Agora vamos fazer exatamente isso.
 
----
+- Vamos gerar artificialmente um processo: $\quad AR(2)$  
+  cujos parâmetros verdadeiros são conhecidos.
 
-Vamos gerar artificialmente um processo:
+- Depois tentaremos recuperar esses parâmetros usando apenas:
 
-$$
-AR(2)
-$$
+  - os dados simulados;
+  - a ACF amostral;
+  - as Equações de Yule-Walker.
 
-cujos parâmetros verdadeiros são conhecidos.
 
----
+> Se tudo funcionar corretamente:  
+> os coeficientes estimados deverão ficar muito próximos dos parâmetros originais.
 
-Depois tentaremos recuperar esses parâmetros usando apenas:
 
-- os dados simulados;
-- a ACF amostral;
-- as Equações de Yule-Walker.
-
----
-
-Se tudo funcionar corretamente:
-
-os coeficientes estimados deverão ficar muito próximos dos parâmetros originais.
-
----
 
 # 3. O modelo que será simulado
 
-Consideraremos:
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-Z_t
-$$
+|Seq.|Dev|
+|-|-|
+|Consideraremos:| $X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + Z_t$|
+|onde:| $Z_t \sim N(0,\sigma_Z^2)$|
+|Os parâmetros escolhidos pelo curso são:|$\phi_1=\frac13 \quad\text{ | } \phi_2=\frac12$|
+|e:|$\sigma_Z=4$|
+|Portanto:|$\sigma_Z^2=16$|
 
-onde:
+- Esses serão nossos valores verdadeiros.
 
-$$
-Z_t
-\sim N(0,\sigma_Z^2)
-$$
+- Considere: $\boxed{\quad X_t = \frac13 X_{t-1} + \frac12 X_{t-2} + Z_t \quad}$
 
----
 
-Os parâmetros escolhidos pelo curso são:
-
-$$
-\phi_1=\frac13
-$$
-
-$$
-\phi_2=\frac12
-$$
-
----
-
-e:
-
-$$
-\sigma_Z=4
-$$
-
----
-
-Portanto:
-
-$$
-\sigma_Z^2=16
-$$
-
----
-
-Esses serão nossos valores verdadeiros.
-
----
 
 # 4. Fixando a semente aleatória
 
 O notebook começa utilizando:
 
-```r
+```{r}
 set.seed(2017)
 ```
 
----
+- Por que fazemos isso?  
+  Porque séries simuladas possuem aleatoriedade.
 
-Por que fazemos isso?
+- Sem uma semente fixa:  
+  cada execução produziria uma série diferente.
 
----
 
-Porque séries simuladas possuem aleatoriedade.
+- Com: `set.seed(2017)`
+  todos os alunos obtêm exatamente a mesma simulação.
 
----
 
-Sem uma semente fixa:
-
-cada execução produziria uma série diferente.
-
----
-
-Com:
-
-```r
-set.seed(2017)
-```
-
-todos os alunos obtêm exatamente a mesma simulação.
-
----
 
 # 5. Definindo os parâmetros
 
-Código:
-
-```r
+```{r}
 sigma=4
-
 phi=NULL
-
 phi[1:2]=c(1/3,1/2)
-
 phi
 ```
 
----
-
-Estamos armazenando:
-
-$$
-\phi_1
-=
-\frac13
-$$
-
-e
-
-$$
-\phi_2
-=
-\frac12
-$$
-
-em um vetor.
-
----
+- Estamos armazenando: $\quad \phi_1 = \frac13 \quad\text{ e }\quad \phi_2 = \frac12$  
+  em um vetor.
 
 Esses são os parâmetros que tentaremos recuperar mais tarde.
 
----
+
 
 # 6. Definindo o tamanho da amostra
 
 Código:
 
-```r
+```{r}
 n=10000
 ```
 
----
+- O curso utiliza: $\quad n=10000 \quad$ observações.
+  - Uma amostra grande reduz os efeitos do erro amostral.
 
-O curso utiliza:
+- Consequentemente:  
+  esperamos obter estimativas muito próximas dos valores verdadeiros.
 
-$$
-n=10000
-$$
 
-observações.
-
----
-
-Uma amostra grande reduz os efeitos do erro amostral.
-
----
-
-Consequentemente:
-
-esperamos obter estimativas muito próximas dos valores verdadeiros.
-
----
 
 # 7. Gerando a série temporal
 
-Código:
-
-```r
-ar.process=
-arima.sim(
-  n,
-  model=list(
-    ar=c(1/3,1/2)
-  ),
-  sd=4
-)
+```{r}
+ar.process = arima.sim(n, model=list(ar=c(1/3,1/2)), sd=4)
 ```
 
----
+A função: `arima.sim()` gera um processo autoregressivo artificial.
 
-A função:
+- Neste caso: `ar=c(1/3,1/2)`
+  - indica um: $\quad AR(2)$  
+    com os coeficientes especificados.
 
-```r
-arima.sim()
-```
 
-gera um processo autoregressivo artificial.
-
----
-
-Neste caso:
-
-```r
-ar=c(1/3,1/2)
-```
-
-indica um:
-
-$$
-AR(2)
-$$
-
----
-
-com os coeficientes especificados.
-
----
 
 # 8. Visualizando os primeiros dados
 
 Código:
 
-```r
-ar.process[1:5]
+```{r}
+matrix(ar.process[1:5], ncol = 1)
 ```
 
----
+Os valores individuais não possuem grande importância.  
+**O que importa é que foram produzidos por um modelo conhecido.**
 
-O curso obtém algo semelhante a:
-
-```text
-4.087685
-5.598492
-3.019295
-2.442354
-5.398302
-```
-
----
-
-Os valores individuais não possuem grande importância.
-
----
-
-O que importa é que foram produzidos por um modelo conhecido.
-
----
 
 # 9. Obtendo as autocorrelações amostrais
 
 Agora calculamos:
 
-```r
+```{r}
 r=NULL
 
-r[1:2]=
-acf(
-  ar.process,
-  plot=FALSE
-)$acf[2:3]
-
+r[1:2] = acf(ar.process, plot=FALSE)$acf[2:3]
 r
 ```
 
----
+|Lembre:|Corresponde a:|
+|-|-|
+|`acf[1]`|$\quad r(0)$|
+|`acf[2]`|$\quad r(1)$|
+|`acf[3]`|$\quad r(2)$|
 
-Lembre:
 
-```r
-acf[1]
-```
-
-corresponde a:
-
-$$
-r(0)
-$$
-
----
-
-Enquanto:
-
-```r
-acf[2]
-```
-
-corresponde a:
-
-$$
-r(1)
-$$
-
----
-
-e:
-
-```r
-acf[3]
-```
-
-corresponde a:
-
-$$
-r(2)
-$$
-
----
 
 # 10. Resultado obtido
 
-O curso encontra aproximadamente:
+- O curso encontra aproximadamente:
+  - $r_1 = 0.6814103$
+  - $r_2 = 0.7255825$
 
-$$
-r_1
-=
-0.6814103
-$$
 
-$$
-r_2
-=
-0.7255825
-$$
-
----
 
 Esses valores serão usados para construir as Equações de Yule-Walker.
 
----
 
 # 11. Construindo a matriz R
 
-Para um processo:
 
-$$
-AR(2)
-$$
+|seq.|Dev|
+|-|-|
+|Para um processo:|$AR(2)$|
+|a forma matricial é:|$\begin{bmatrix} r_1\\ r_2 \end{bmatrix} = \begin{bmatrix} 1&r_1\\ r_1&1 \end{bmatrix} \begin{bmatrix} \phi_1\\ \phi_2\end{bmatrix}$|
+|Portanto:|$R = \begin{bmatrix} 1&r_1\\ r_1&1 \end{bmatrix}$|
 
-a forma matricial é:
 
-$$
-\begin{bmatrix}
-r_1\\
-r_2
-\end{bmatrix}
-=
-\begin{bmatrix}
-1&r_1\\
-r_1&1
-\end{bmatrix}
-\begin{bmatrix}
-\phi_1\\
-\phi_2
-\end{bmatrix}
-$$
-
----
-
-Portanto:
-
-$$
-R
-=
-\begin{bmatrix}
-1&r_1\\
-r_1&1
-\end{bmatrix}
-$$
-
----
 
 # 12. Criando a matriz em R
 
 Código:
 
-```r
-R=matrix(1,2,2)
+```{r}
+R = matrix(1,2,2)
 ```
 
----
-
-Inicialmente obtemos:
-
-$$
-R=
-\begin{bmatrix}
-1&1\\
-1&1
-\end{bmatrix}
-$$
-
----
+- Inicialmente obtemos: $\quad R = \begin{bmatrix} 1&1\\ 1&1 \end{bmatrix}$
 
 Precisamos editar os elementos fora da diagonal principal.
 
----
+
 
 # 13. Atualizando a matriz
 
 Código:
 
-```r
+```{r}
 R[1,2]=r[1]
-
 R[2,1]=r[1]
+R
 ```
 
----
+- Obtendo: $\quad R = \begin{bmatrix} 1&r_1\\ r_1&1 \end{bmatrix}$
 
-Obtendo:
+- com: $\quad r_1 = 0.6814103$
 
-$$
-R=
-\begin{bmatrix}
-1&r_1\\
-r_1&1
-\end{bmatrix}
-$$
-
----
-
-Substituindo:
-
-$$
-r_1
-=
-0.6814103
-$$
-
----
-
-Temos:
-
-$$
-R=
-\begin{bmatrix}
-1&0.6814103\\
-0.6814103&1
-\end{bmatrix}
-$$
-
----
 
 # 14. Construindo o vetor b
 
-O lado direito das Equações de Yule-Walker é:
+- O lado direito das Equações de Yule-Walker é: $\quad b = \begin{bmatrix} r_1\\ r_2 \end{bmatrix}$
 
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2
-\end{bmatrix}
-$$
 
----
-
-Código:
-
-```r
-b=
-matrix(
- r,
- nrow=2,
- ncol=1
-)
-
+```{r}
+b = matrix(r, nrow=2, ncol=1)
 b
 ```
 
----
 
-Obtendo:
-
-$$
-b=
-\begin{bmatrix}
-0.6814103\\
-0.7255825
-\end{bmatrix}
-$$
-
----
 
 # 15. O problema agora
 
-Chegamos à situação:
+|seq.|Dev|
+|-|-|
+|Chegamos à situação:| $R\phi=b$|
+|Sabemos:| R $\quad\ e \quad$ b|
+|Queremos determinar:|$\phi$|
+|Ou seja:|$\phi_1 \quad e \quad \phi_2$|
+|Para isso utilizaremos:|`solve(R,b)`|
 
-$$
-R\phi=b
-$$
 
----
-
-Sabemos:
-
-- R
-- b
-
----
-
-Queremos determinar:
-
-$$
-\phi
-$$
-
----
-
-Ou seja:
-
-$$
-\phi_1
-\quad
-e
-\quad
-\phi_2
-$$
-
----
-
-Para isso utilizaremos:
-
-```r
-solve(R,b)
-```
-
----
 
 # 16. Resolvendo o sistema linear
 
 Agora utilizamos:
 
-```r
-solve(R,b)
-```
-
----
-
-Essa função resolve:
-
-$$
-Rx=b
-$$
-
----
-
-e retorna:
-
-$$
-x
-=
-R^{-1}b
-$$
-
----
-
-No nosso caso:
-
-$$
-x
-=
-\phi
-$$
-
----
-
-Portanto:
-
-```r
-solve(R,b)
-```
-
-produz diretamente as estimativas de:
-
-$$
-\phi_1
-$$
-
-e
-
-$$
-\phi_2
-$$
-
----
-
-# 17. Obtendo φ̂
-
-Código do curso:
-
-```r
-phi.hat=
-matrix(
- c(
-  solve(R,b)[1,1],
-  solve(R,b)[2,1]
- ),
- 2,
- 1
-)
-
+```{r}
+phi.hat = solve(R,b)
 phi.hat
 ```
 
----
+|seq.|Dev|
+|-|-|
+|Essa função resolve:|$Rx=b$|
+|e retorna:|$x = R^{-1}b$|
+|No nosso caso:|$x = \phi$|
+|Portanto:|`solve(R,b)`|
+|produz diretamente as estimativas de:|$\phi_1 \quad e \quad \phi_2$|
 
-O resultado encontrado é:
 
-$$
-\hat\phi_1
-=
-0.3490720
-$$
 
-$$
-\hat\phi_2
-=
-0.4877212
-$$
+# 17. Obtendo $\hat\phi$
 
----
+- O resultado encontrado é:  
+  - $\hat\phi_1 = 0.3490720$
+  - $\hat\phi_2 = 0.4877212$
+
+
 
 # 18. Comparando com os valores reais
 
-Lembre que os parâmetros verdadeiros eram:
+|Parâmetros verdadeiros eram:|estimativas obtidas foram:|
+|-|-|
+|$\phi_1 = \frac13 = 0.333333$|$\hat\phi_1 = 0.349072$|
+|$\phi_2 = \frac12 = 0.500000$|$\hat\phi_2 = 0.487721$|
 
-$$
-\phi_1
-=
-\frac13
-=
-0.333333
-$$
+- O acordo é excelente.
 
----
-
-$$
-\phi_2
-=
-\frac12
-=
-0.500000
-$$
-
----
-
-As estimativas obtidas foram:
-
-$$
-\hat\phi_1
-=
-0.349072
-$$
-
-$$
-\hat\phi_2
-=
-0.487721
-$$
-
----
-
-O acordo é excelente.
-
----
 
 # 19. Por que não recuperamos os valores exatos?
 
-É importante entender um detalhe.
-
+É importante entender um detalhe.  
 Os dados foram gerados por um modelo conhecido.
 
----
+- Mesmo assim: $\quad \hat\phi_1 \neq \phi_1 \quad e \quad \hat\phi_2 \neq \phi_2$
 
-Mesmo assim:
-
-$$
-\hat\phi_1
-\neq
-\phi_1
-$$
-
----
-
-e
-
-$$
-\hat\phi_2
-\neq
-\phi_2
-$$
-
----
-
-Isso ocorre porque estamos trabalhando com uma amostra finita.
-
----
-
+Isso ocorre porque **estamos trabalhando** com uma **amostra finita**.  
 A ACF utilizada não é a ACF teórica.
 
-É uma:
-
-$$
-\text{ACF amostral}
-$$
-
----
+- É uma: $\quad \text{ACF amostral}$
 
 Logo existe erro de estimação.
 
----
 
 # 20. A próxima tarefa
 
-Já estimamos os coeficientes.
+Já estimamos os coeficientes.  
 
-Mas ainda falta estimar:
+- Mas ainda falta estimar: $\quad \sigma_Z^2$
 
-$$
-\sigma_Z^2
-$$
+ou seja, **a variância do ruído branco**.
 
----
 
-ou seja,
-
-a variância do ruído branco.
-
----
 
 # 21. Começando a derivação
 
-Partimos de:
+|seq.|Dev|
+|-|-|
+|Partimos de:|$X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + Z_t$|
+|Calculando a variância:|$Var(X_t) = \phi_1^2Var(X_{t-1}) + \phi_2^2Var(X_{t-2}) + 2\phi_1\phi_2Cov(X_{t-1},X_{t-2}) + \sigma_Z^2$|
+|Como o processo é estacionário:|$Var(X_t) = Var(X_{t-1}) = Var(X_{t-2}) = \gamma_0$|
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-Z_t
-$$
-
----
-
-Calculando a variância:
-
-$$
-Var(X_t)
-=
-\phi_1^2Var(X_{t-1})
-+
-\phi_2^2Var(X_{t-2})
-+
-2\phi_1\phi_2Cov(X_{t-1},X_{t-2})
-+
-\sigma_Z^2
-$$
-
----
-
-Como o processo é estacionário:
-
-$$
-Var(X_t)
-=
-Var(X_{t-1})
-=
-Var(X_{t-2})
-=
-\gamma_0
-$$
-
----
 
 # 22. Expressão para a variância do ruído
 
-Depois de simplificações algébricas realizadas nos slides do curso obtemos:
+|seq.|Dev|
+|-|-|
+|Depois de simplificações algébricas <br> realizadas nos slides do curso obtemos:|$\sigma_Z^2 = \gamma_0 \Big[1 - \phi_1\rho_1 - \phi_2\rho_2 \Big]$|
+|Substituindo quantidades teóricas por amostrais:|$\boxed{\quad\hat\sigma_Z^2 = c_0 \Big[1 - \hat\phi_1r_1 - \hat\phi_2r_2 \Big]\quad}$|
 
-$$
-\sigma_Z^2
-=
-\gamma_0
-\Big[
-1
--
-\phi_1\rho_1
--
-\phi_2\rho_2
-\Big]
-$$
+- Esse é o estimador de Yule-Walker para a variância.
 
----
 
-Substituindo quantidades teóricas por amostrais:
 
-$$
-\boxed{
-\hat\sigma_Z^2
-=
-c_0
-\Big[
-1
--
-\hat\phi_1r_1
--
-\hat\phi_2r_2
-\Big]
-}
-$$
+# 23. Obtendo $c_0$
 
----
+- Precisamos primeiro estimar: $\quad c_0$  
+  que corresponde à autocovariância na defasagem zero.
 
-Esse é o estimador de Yule-Walker para a variância.
-
----
-
-# 23. Obtendo c₀
-
-Precisamos primeiro estimar:
-
-$$
-c_0
-$$
-
----
-
-que corresponde à autocovariância na defasagem zero.
-
----
-
-Código:
-
-```r
-c0=
-acf(
- ar.process,
- type='covariance',
- plot=FALSE
-)$acf[1]
+```{r}
+c0 = acf(ar.process, type='covariance', plot=FALSE)$acf[1]
 ```
 
----
+- Observe: `type='covariance'`  
+  solicita à função que retorne autocovariâncias em vez de autocorrelações.
 
-Observe:
 
-```r
-type='covariance'
-```
-
-solicita à função que retorne autocovariâncias em vez de autocorrelações.
-
----
 
 # 24. Estimando a variância
 
-Código:
-
-```r
-var.hat=
-c0*
-(
- 1-
- sum(phi.hat*r)
-)
-
+```{r}
+var.hat= c0 * (1 - sum(phi.hat * r))
 var.hat
 ```
 
----
-
-O produto:
-
-```r
-sum(phi.hat*r)
-```
-
-calcula:
-
-$$
-\hat\phi_1r_1
-+
-\hat\phi_2r_2
-$$
-
----
+- O produto: `sum(phi.hat * r)`
+  - calcula: $\quad \hat\phi_1r_1 + \hat\phi_2r_2$
 
 exatamente como exige a fórmula de Yule-Walker.
 
----
+
 
 # 25. Resultado obtido
 
-O curso encontra aproximadamente:
+|Parâmetros verdadeiro era:|estimativas obtida foi:|
+|-|-|
+|$\sigma_Z^2 = 16$|$\hat\sigma_Z^2 = 16.37169$|
 
-$$
-\hat\sigma_Z^2
-=
-16.37169
-$$
+- Mais uma vez: **a aproximação é excelente**.
 
----
 
-Lembre:
-
-o valor verdadeiro era:
-
-$$
-\sigma_Z^2
-=
-16
-$$
-
----
-
-Mais uma vez:
-
-a aproximação é excelente.
-
----
 
 # 26. Comparando modelo verdadeiro e modelo estimado
 
-## Modelo verdadeiro
-
-$$
-X_t
-=
-0.3333X_{t-1}
-+
-0.5000X_{t-2}
-+
-Z_t
-$$
-
-$$
-Z_t
-\sim
-N(0,16)
-$$
-
----
-
-## Modelo estimado
-
-$$
-X_t
-=
-0.3491X_{t-1}
-+
-0.4877X_{t-2}
-+
-Z_t
-$$
-
-$$
-Z_t
-\sim
-N(0,16.37169)
-$$
-
----
+- **Modelo verdadeiro:** $\quad X_t = 0.3333X_{t-1} + 0.5000X_{t-2} + Z_t \quad | \quad Z_t \sim N(0,16)$
+- **Modelo estimado:** $\quad X_t = 0.3491X_{t-1} + 0.4877X_{t-2} + Z_t \quad | \quad Z_t \sim N(0,16.37169)$
 
 Praticamente indistinguíveis.
 
----
+
 
 # 27. Visualizando o processo
 
-O notebook termina produzindo:
-
-```r
-par(
- mfrow=c(3,1)
-)
-
+```{r}
+#| fig-width: 8
+#| fig-height: 10
+par(mfrow=c(3,1))
 plot(ar.process)
-
 acf(ar.process)
-
 pacf(ar.process)
 ```
 
----
 
-Obtemos:
+- **Obtemos**:
+  1. série temporal simulada;
+  2. ACF;
+  3. PACF.
 
-1. série temporal simulada;
-2. ACF;
-3. PACF.
 
----
 
 # 28. O que observamos na ACF?
 
-A ACF:
+- A ACF:
+  - decai gradualmente;
+  - permanece significativa por vários lags.
 
-- decai gradualmente;
-- permanece significativa por vários lags.
 
----
-
-Exatamente o comportamento típico de um processo autoregressivo.
-
----
-
+Exatamente o comportamento típico de um processo autoregressivo.  
 Ela não apresenta corte.
-
----
 
 # 29. O que observamos na PACF?
 
-A PACF:
+- A PACF:
+  - possui dois picos significativos;
+  - corta após a segunda defasagem.
 
-- possui dois picos significativos;
-- corta após a segunda defasagem.
-
----
-
-Portanto:
-
-$$
-\boxed{
-PACF
-\Rightarrow
-AR(2)
-}
-$$
-
----
+- Portanto: $\boxed{\quad PACF \quad\Rightarrow\quad AR(2)\quad}$
 
 Mais uma confirmação da teoria estudada anteriormente.
 
----
 
 # 30. Interpretação estatística
 
 Observe a sequência lógica do curso:
 
-Passo 1:
+|seq.|Dev|
+|-|-|
+|Passo 1:|gerar dados|
+|Passo 2:|obter ACF amostral|
+|Passo 3:|construir R|
+|Passo 4:|construir b|
+|Passo 5:|resolver: $\quad R \phi=b$|
+|Passo 6:|obter: $\quad \hat\phi$|
+|Passo 7:|estimar: $\quad \hat\sigma_Z^2$|
 
-gerar dados.
 
----
+- Todo o procedimento é completamente sistemático.
 
-Passo 2:
 
-obter ACF amostral.
-
----
-
-Passo 3:
-
-construir R.
-
----
-
-Passo 4:
-
-construir b.
-
----
-
-Passo 5:
-
-resolver
-
-$$
-R\phi=b
-$$
-
----
-
-Passo 6:
-
-obter
-
-$$
-\hat\phi
-$$
-
----
-
-Passo 7:
-
-estimar
-
-$$
-\hat\sigma_Z^2
-$$
-
----
-
-Todo o procedimento é completamente sistemático.
-
----
 
 # 31. O que aprendemos?
 
@@ -1175,28 +441,13 @@ Aprendemos:
 - como construir a matriz R;
 - como construir o vetor b;
 - como utilizar solve();
-- como estimar:
-
-$$
-\phi_1
-\quad \text{e} \quad
-\phi_2
-$$
-
+- como estimar: $\quad \phi_1 \quad \text{e} \quad \phi_2$
 - como estimar a variância do ruído branco;
 - como comparar parâmetros estimados e verdadeiros.
 
-Resultado principal:
+Resultado principal: $\boxed{\quad \hat\phi = \hat R^{-1}\hat b \quad}$
 
-$$
-\boxed{
-\hat\phi
-=
-\hat R^{-1}\hat b
-}
-$$
 
----
 
 # 32. Exercícios guiados
 
