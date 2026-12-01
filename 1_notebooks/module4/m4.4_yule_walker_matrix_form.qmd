@@ -295,7 +295,15 @@ Esse vetor contém os parâmetros desconhecidos que desejamos estimar.
 
 Agora aparece a grande ideia da aula.
 
-Construímos a matriz: $\quad R = \begin{bmatrix} 1 & \rho(1) & \rho(2) & \cdots & \rho(p-1)\\ \rho(1) & 1 & \rho(1) & \cdots & \rho(p-2)\\ \rho(2) & \rho(1) & 1 & \cdots & \rho(p-3)\\ \vdots & \vdots & \vdots & \ddots & \vdots\\ \rho(p-1) & \rho(p-2) & \rho(p-3) & \cdots & 1 \end{bmatrix}$
+Construímos a matriz: $R = \begin{bmatrix} 1 & \rho(1) & \rho(2) & \cdots & \rho(p-1)\\ \rho(1) & 1 & \rho(1) & \cdots & \rho(p-2)\\ \rho(2) & \rho(1) & 1 & \cdots & \rho(p-3)\\ \vdots & \vdots & \vdots & \ddots & \vdots\\ \rho(p-2) & \rho(p-3) & \rho(p-4) & \cdots & \rho(1)\\ \rho(p-1) & \rho(p-2) & \rho(p-3) & \cdots & 1 \end{bmatrix}$
+
+- Logo: $\quad R_{ij} = \rho(|i-j|)$
+
+- A correlação entre dois elementos desse vetor depende apenas da distância temporal.
+  - Exemplo:
+    - $Corr(X_{t-1}, X_{t-2}) = \rho(1)$
+    - $Corr(X_{t-1}, X_{t-3}) = \rho(2)$
+    - $Corr(X_{t-2}, X_{t-5}) = \rho(3)$
 
 
 Toda a informação das autocorrelações foi organizada em uma única estrutura.
@@ -312,6 +320,9 @@ Toda a informação das autocorrelações foi organizada em uma única estrutura
 
 **Esse resultado é um dos mais importantes de todo o módulo.**
 
+|$b$|$R$|$\phi$|
+|-|-|-|
+|$\begin{bmatrix} \rho(1)\\ \rho(2)\\ \rho(3)\\ \vdots\\ \rho(p-1)\\ \rho(p)\\ \end{bmatrix} =$ | $\begin{bmatrix} 1 & \rho(1) & \rho(2) & \cdots & \rho(p-1)\\ \rho(1) & 1 & \rho(1) & \cdots & \rho(p-2)\\ \rho(2) & \rho(1) & 1 & \cdots & \rho(p-3)\\ \vdots & \vdots & \vdots & \ddots & \vdots\\ \rho(p-2) & \rho(p-3) & \rho(p-4) & \cdots & \rho(1)\\ \rho(p-1) & \rho(p-2) & \rho(p-3) & \cdots & 1 \end{bmatrix}$ | $\begin{bmatrix} \phi_1\\ \phi_2\\ \phi_3\\ \vdots\\ \phi_{p-1}\\ \phi_{p} \end{bmatrix}$|
 
 
 # 26. Obtendo os coeficientes
