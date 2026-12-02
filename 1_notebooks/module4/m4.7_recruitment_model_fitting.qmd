@@ -27,185 +27,113 @@ Trecho do curso:
 
 > "The PACF gives us plausible autoregressive models."
 
----
 
 # 2. Motivação
 
-Até agora utilizamos apenas modelos simulados.
-
+Até agora utilizamos apenas modelos simulados.  
 Essa abordagem foi importante porque:
 
 - conhecíamos os parâmetros verdadeiros;
 - podíamos verificar a precisão dos estimadores;
 - podíamos validar a teoria.
 
----
 
-Entretanto o objetivo final do curso não é analisar dados artificiais.
+Entretanto o objetivo final do curso não é analisar dados artificiais.  
 
-O objetivo é modelar séries observadas no mundo real.
+- O objetivo é modelar séries observadas no mundo real.
 
----
 
-Nesta aula faremos exatamente isso.
+Nesta aula faremos exatamente isso.  
 
-Utilizaremos uma série temporal clássica do pacote:
+- Utilizaremos uma série temporal clássica do pacote: `astsa`  
+  e tentaremos ajustar um modelo autoregressivo aos dados.
 
-```r
-astsa
-```
-
-e tentaremos ajustar um modelo autoregressivo aos dados.
-
----
 
 # 3. O conjunto de dados Recruitment
 
-Os dados utilizados recebem o nome:
+- Os dados utilizados recebem o nome: `rec`  
+  ou simplesmente: **Recruitment**.
 
-```r
-rec
-```
 
-ou simplesmente:
+- A série representa:  
+  o número de novos peixes recrutados para uma determinada população ao longo do tempo.
 
-Recruitment.
+- Características:
+  - série mensal;
+  - 453 observações;
+  - período de 1950 até 1987.
 
----
 
-A série representa:
+- A fonte utilizada no curso é:  
+  Shumway e Stoffer,  
+  Time Series Analysis and Its Applications with R Examples.
 
-o número de novos peixes recrutados para uma determinada população ao longo do tempo.
-
----
-
-Características:
-
-- série mensal;
-- 453 observações;
-- período de 1950 até 1987.
-
----
-
-A fonte utilizada no curso é:
-
-Shumway e Stoffer,
-
-Time Series Analysis and Its Applications with R Examples.
-
----
 
 # 4. Carregando os dados
 
-Código:
-
-```r
+```{r}
 library(astsa)
-
 my.data=rec
 ```
 
----
 
-Nesse momento armazenamos a série temporal em:
+Nesse momento armazenamos a série temporal em: `my.data`
 
-```r
-my.data
-```
 
----
 
 # 5. Visualizando a série temporal
 
-Código:
-
-```r
-plot(
- rec,
- main='Recruitment time series',
- col='blue',
- lwd=3
-)
+```{r}
+plot(my.data, main='Recruitment time series', col='blue', lwd=1.5)
 ```
 
----
-
-O gráfico mostra um comportamento bastante interessante.
-
----
-
+O gráfico mostra um comportamento bastante interessante.  
 Observamos:
 
 - oscilações importantes;
 - comportamento cíclico;
 - persistência temporal.
 
----
+A principal pergunta passa a ser:  
 
-A principal pergunta passa a ser:
+> Qual modelo pode descrever esses dados?
 
-Qual modelo pode descrever esses dados?
-
----
 
 # 6. Removendo a média
 
-Lembre das aulas anteriores.
-
-As Equações de Yule-Walker foram desenvolvidas para séries com média zero.
-
----
-
+Lembre das aulas anteriores.  
+As Equações de Yule-Walker foram desenvolvidas para séries com média zero.  
 Portanto criamos:
 
-```r
-ar.process=
-my.data-
-mean(my.data)
+```{r}
+ar.process =  my.data - mean(my.data)
 ```
 
----
+Ou seja: $\quad X_t-\bar X$
 
-Ou seja:
 
-$$
-X_t-\bar X
-$$
-
----
-
-Estamos apenas deslocando a série.
-
+Estamos apenas deslocando a série.  
 Sua estrutura de dependência temporal permanece a mesma.
 
----
+
 
 # 7. Construindo ACF e PACF
 
-Código:
-
-```r
+```{r}
+#| fig-width: 8
+#| fig-height: 6
 par(mfrow=c(2,1))
 
-acf(
- ar.process,
- main='Recruitment'
-)
-
-pacf(
- ar.process,
- main='Recruitment'
-)
+acf(ar.process, main='Recruitment')
+pacf(ar.process, main='Recruitment')
 ```
 
----
 
 Agora temos as duas ferramentas principais de identificação:
 
 - ACF;
 - PACF.
 
----
 
 # 8. O que observamos na ACF?
 
@@ -215,42 +143,26 @@ A ACF apresenta:
 - comportamento oscilatório;
 - persistência temporal significativa.
 
----
 
-Esse padrão é compatível com modelos autoregressivos.
-
----
-
+Esse padrão é compatível com modelos autoregressivos.  
 Mas a ACF sozinha não indica claramente a ordem.
 
----
+
 
 # 9. O que observamos na PACF?
 
-A PACF é muito mais informativa.
-
----
+> A PACF é muito mais informativa.  
 
 Observamos aproximadamente:
 
 - lag 1 significativo;
 - lag 2 significativo;
 
-e depois:
+e depois: comportamento próximo de ruído.
 
-comportamento próximo de ruído.
+- Portanto: $\quad PACF \quad\Longrightarrow\quad AR(2)$
 
----
 
-Portanto:
-
-$$
-PACF
-\Longrightarrow
-AR(2)
-$$
-
----
 
 # 10. Aplicando o princípio da parcimônia
 
@@ -258,524 +170,177 @@ O professor enfatiza novamente:
 
 > Choose the simplest explanation that fits the evidence.
 
----
+Ou seja: *entre vários modelos plausíveis devemos escolher o mais simples*.
 
-Ou seja:
 
-entre vários modelos plausíveis devemos escolher o mais simples.
+- Se a PACF sugere: $\quad AR(2)$
+- não existe motivação para começar tentando: $\quad AR(8) \quad ou \quad AR(10)$
+- Logo adotaremos: $\quad \boxed{\quad p=2\quad}$
 
----
-
-Se a PACF sugere:
-
-$$
-AR(2)
-$$
-
-não existe motivação para começar tentando:
-
-$$
-AR(8)
-$$
-
-ou
-
-$$
-AR(10)
-$$
-
----
-
-Logo adotaremos:
-
-$$
-\boxed{
-p=2
-}
-$$
-
----
 
 # 11. Definindo a ordem do modelo
 
-Código:
-
-```r
+```{r}
 p=2
 ```
 
----
+A partir de agora construiremos as Equações de Yule-Walker para: $\quad AR(2)$
 
-A partir de agora construiremos as Equações de Yule-Walker para:
-
-$$
-AR(2)
-$$
-
----
 
 # 12. Obtendo as autocorrelações amostrais
 
-Código:
-
-```r
+```{r}
 r=NULL
+r[1:p] = acf(ar.process, plot=FALSE)$acf[2:(p+1)]
 
-r[1:p]=
-acf(
- ar.process,
- plot=FALSE
-)$acf[2:(p+1)]
-
-cat(
- 'r=',
- r,
- '\n'
-)
+cat('r=', r, '\n')
 ```
 
----
-
-O vetor:
-
-```r
-r
-```
-
-armazena:
-
-$$
-r_1
-$$
-
-e
-
-$$
-r_2
-$$
-
----
+- O vetor: $\quad$ `r`
+- armazena: $\quad r_1 \quad e \quad r_2$
 
 Esses valores serão usados para construir a matriz de Yule-Walker.
 
----
+
 
 # 13. Relembrando a forma matricial
 
-Para:
+|Seq.|Dev|
+|-|-|
+|Para:|$AR(2)$|
+|temos:|$R\phi=b$|
+|onde:|$R = \begin{bmatrix} 1&r_1\\ r_1&1 \end{bmatrix} \quad e \quad b = \begin{bmatrix} r_1\\ r_2 \end{bmatrix}$|
+|Nosso objetivo será novamente resolver:|$\phi = R^{-1}b$|
 
-$$
-AR(2)
-$$
 
-temos:
-
-$$
-R\phi=b
-$$
-
----
-
-onde:
-
-$$
-R=
-\begin{bmatrix}
-1&r_1\\
-r_1&1
-\end{bmatrix}
-$$
-
----
-
-e
-
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2
-\end{bmatrix}
-$$
-
----
-
-Nosso objetivo será novamente resolver:
-
-$$
-\phi
-=
-R^{-1}b
-$$
-
----
 
 # 14. Construindo a matriz R
 
 Agora montamos a matriz de autocorrelações.
 
-Código:
-
-```r
+```{r}
 R=matrix(1,p,p)
 ```
 
----
+- Inicialmente: $\quad R = \begin{bmatrix} 1&1\\ 1&1 \end{bmatrix}$
 
-Inicialmente:
-
-$$
-R=
-\begin{bmatrix}
-1&1\\
-1&1
-\end{bmatrix}
-$$
-
----
-
-Precisamos substituir os elementos fora da diagonal.
-
----
-
+Precisamos substituir os elementos fora da diagonal.  
 O notebook utiliza uma abordagem geral que também funcionará para:
 
 - AR(3);
 - AR(4);
 - AR(p).
 
----
 
 # 15. Atualizando R automaticamente
 
-Código:
-
-```r
+```{r}
 for(i in 1:p){
-
   for(j in 1:p){
-
     if(i!=j)
-
       R[i,j]=r[abs(i-j)]
-
   }
-
 }
+R
 ```
 
----
+- Essa rotina implementa diretamente a estrutura: $\quad R_{ij} = r_{|i-j|}$
+- Resultado: $\quad R = \begin{bmatrix} 1&r_1\\ r_1&1 \end{bmatrix}$
 
-Essa rotina implementa diretamente a estrutura:
+> A vantagem dessa abordagem é que ela funciona para qualquer valor de: $\quad p$
 
-$$
-R_{ij}
-=
-r_{|i-j|}
-$$
 
----
-
-Resultado:
-
-$$
-R=
-\begin{bmatrix}
-1&r_1\\
-r_1&1
-\end{bmatrix}
-$$
-
----
-
-A vantagem dessa abordagem é que ela funciona para qualquer valor de:
-
-$$
-p
-$$
-
----
 
 # 16. Construindo o vetor b
 
-Agora criamos:
+Agora criamos: $\quad b = \begin{bmatrix} r_1\\ r_2 \end{bmatrix}$
 
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2
-\end{bmatrix}
-$$
-
----
-
-Código:
-
-```r
-b=
-matrix(
- r,
- p,
- 1
-)
-
+```{r}
+b = matrix(r, p, 1)
 b
 ```
 
----
-
 Esse vetor corresponde exatamente ao lado direito das Equações de Yule-Walker.
 
----
+
 
 # 17. Encontrando os coeficientes
 
-Agora resolvemos:
+Agora resolvemos: $\quad R\phi=b$
 
-$$
-R\phi=b
-$$
-
----
-
-Código:
-
-```r
-phi.hat=NULL
-
-phi.hat=
-solve(R,b)[,1]
-
+```{r}
+phi.hat = NULL
+phi.hat = solve(R,b)[,1]
 phi.hat
 ```
 
----
+- A função: `solve()`  
+  resolve automaticamente o sistema linear.
 
-A função:
+- Obtendo: $\quad \hat\phi = R^{-1}b$
 
-```r
-solve()
-```
 
-resolve automaticamente o sistema linear.
-
----
-
-Obtendo:
-
-$$
-\hat\phi
-=
-R^{-1}b
-$$
-
----
 
 # 18. Resultado para os coeficientes
 
-O curso obtém:
+- O curso obtém:
+  - $\quad \hat\phi_1 = 1.331587$
+  - $\quad \hat\phi_2 = -0.4445447$
 
-$$
-\hat\phi_1
-=
-1.331587
-$$
-
-$$
-\hat\phi_2
-=
--0.4445447
-$$
-
----
-
-Portanto:
-
-$$
-\boxed{
-\hat\phi
-=
-(1.331587,-0.4445447)
-}
-$$
-
----
+- Portanto: $\quad\boxed{\quad \hat\phi = (1.331587,-0.4445447) \quad}$
 
 Esses valores definem a parte autoregressiva do modelo.
 
----
+
 
 # 19. Estimando a variância
 
-Assim como nos exemplos simulados, precisamos estimar:
-
-$$
-\sigma_Z^2
-$$
-
----
+Assim como nos exemplos simulados, precisamos estimar: $\quad \sigma_Z^2$
 
 Primeiro calculamos:
 
-```r
-c0=
-acf(
- ar.process,
- type='covariance',
- plot=FALSE
-)$acf[1]
+```{r}
+c0 = acf(ar.process, type='covariance', plot=FALSE)$acf[1]
 ```
 
----
+- Obtendo: $\quad c_0 = \gamma(0)$  
+  a autocovariância amostral na defasagem zero.
 
-Obtendo:
 
-$$
-c_0
-=
-\gamma(0)
-$$
-
----
-
-a autocovariância amostral na defasagem zero.
-
----
 
 # 20. Estimador de Yule-Walker
 
-Código:
-
-```r
-var.hat=
-c0*
-(
- 1-
- sum(phi.hat*r)
-)
+```{r}
+var.hat = c0 * (1 - sum(phi.hat * r))
 ```
 
----
+- Utilizamos: $\quad \boxed{\quad \hat\sigma_Z^2 = c_0 \left(1-\sum_{i=1}^{p} \hat\phi_i r_i \right)\quad}$
+  
+- Portanto: $\quad\boxed{\quad\hat\sigma_Z^2 = 94.17131\quad}$
 
-Utilizamos:
 
-$$
-\boxed{
-\hat\sigma_Z^2
-=
-c_0
-\left(
-1-\sum_{i=1}^{p}
-\hat\phi_i r_i
-\right)
-}
-$$
-
----
-
-Resultado:
-
-```text
-94.17131
-```
-
----
-
-Portanto:
-
-$$
-\boxed{
-\hat\sigma_Z^2
-=
-94.17131
-}
-$$
-
----
 
 # 21. Recuperando a constante
 
-Até agora trabalhamos com:
+- Até agora trabalhamos com: $\quad X_t-\mu$  
+  Mas desejamos recuperar o modelo original.
 
-$$
-X_t-\mu
-$$
+- Recorde: $\quad X_t = \phi_0 + \phi_1X_{t-1} + \phi_2X_{t-2} + Z_t$
 
----
+- O curso utiliza: $\quad\phi_0 = \bar X \left(1 - \sum_{i=1}^{p} \phi_i\right)$
 
-Mas desejamos recuperar o modelo original.
 
----
 
-Recorde:
+# 22. Estimando $\Phi_0$
 
-$$
-X_t
-=
-\phi_0
-+
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-Z_t
-$$
-
----
-
-O curso utiliza:
-
-$$
-\phi_0
-=
-\bar X
-\left(
-1-
-\sum_{i=1}^{p}
-\phi_i
-\right)
-$$
-
----
-
-# 22. Estimando φ₀
-
-Código:
-
-```r
-phi0.hat=
-mean(my.data)
-*
-(
- 1-
- sum(phi.hat)
-)
-
-phi0.hat
+```{r}
+phi0.hat = mean(my.data) * (1 - sum(phi.hat))
+cat('Resultado=', phi0.hat, '\n')
 ```
 
----
+Logo: $\quad\boxed{\quad\hat\phi_0 = 7.033036\quad}$
 
-Resultado:
 
-```text
-7.033036
-```
-
----
-
-Logo:
-
-$$
-\boxed{
-\hat\phi_0
-=
-7.033036
-}
-$$
-
----
 
 # 23. Construindo o modelo final
 
@@ -785,181 +350,66 @@ Agora temos tudo o que precisamos:
 - coeficientes;
 - variância.
 
----
+Substituindo os valores: $\quad\boxed{\quad X_t = 7.033036 + 1.331587X_{t-1} - 0.4445447X_{t-2} + Z_t \quad | \quad  Z_t \sim N(0, 94.17131)\quad}$
 
-Substituindo os valores:
-
-$$
-\boxed{
-X_t
-=
-7.033036
-+
-1.331587X_{t-1}
--
-0.4445447X_{t-2}
-+
-Z_t
-}
-$$
-
----
-
-onde:
-
-$$
-\boxed{
-Z_t
-\sim
-N(0,94.17131)
-}
-$$
-
----
 
 Esse é o modelo ajustado para os dados Recruitment.
 
----
+
 
 # 24. Interpretando o resultado
 
-Observe que:
+- Observe que: $\phi_1 > 0$  
+  Existe persistência positiva de curto prazo.
 
-$$
-\phi_1
->
-0
-$$
+- Ao mesmo tempo: $\quad\phi_2 < 0$  
+  O segundo lag exerce um efeito corretivo.
 
----
-
-Existe persistência positiva de curto prazo.
-
----
-
-Ao mesmo tempo:
-
-$$
-\phi_2
-<
-0
-$$
-
----
-
-O segundo lag exerce um efeito corretivo.
-
----
-
-Essa combinação frequentemente produz:
-
-- comportamento oscilatório;
-- ciclos amortecidos;
-- padrões observados na ACF.
-
----
+- Essa combinação frequentemente produz:
+  - comportamento oscilatório;
+  - ciclos amortecidos;
+  - padrões observados na ACF.
 
 Exatamente o que vimos nos gráficos.
 
----
+
 
 # 25. Conectando PACF e modelagem
 
 A sequência seguida pelo curso é extremamente importante.
 
----
+|Seq.|Dev|
+|-|-|
+|Passo 1:|observar PACF|
+|Passo 2:|identificar um modelo plausível|
+|Passo 3:|aplicar princípio da parcimônia|
+|Passo 4:|estimar coeficientes|
+|Passo 5:|obter modelo completo|
 
-Passo 1:
+- **Essa é exatamente a lógica da metodologia Box-Jenkins**.
 
-observar PACF.
 
----
-
-Passo 2:
-
-identificar um modelo plausível.
-
----
-
-Passo 3:
-
-aplicar princípio da parcimônia.
-
----
-
-Passo 4:
-
-estimar coeficientes.
-
----
-
-Passo 5:
-
-obter modelo completo.
-
----
-
-Essa é exatamente a lógica da metodologia Box-Jenkins.
-
----
 
 # 26. Resumo visual
 
-Dados:
+|Dados:|
+|-|
+|$$\text{Recruitment}$$|
+|$$↓$$|
+|$$\text{PACF}$$|
+|$$↓$$|
+|$$\text{Dois picos significativos}$$|
+|$$↓$$|
+|$$AR(2)$$|
+|$$↓$$|
+|$$\text{Yule-Walker}$$|
+|$$↓$$|
+|$$\hat\phi_1 = 1.331587$$|
+|$$\hat\phi_2 = -0.4445447$$|
+|$$↓$$|
+|$$\text{Modelo ajustado}$$|
+|$$X_t = 7.033036 + 1.331587X_{t-1} - 0.4445447X_{t-2} + Z_t$$|
 
-```text
-Recruitment
-```
-
-↓
-
-PACF
-
-↓
-
-Dois picos significativos
-
-↓
-
-$$
-AR(2)
-$$
-
-↓
-
-Yule-Walker
-
-↓
-
-$$
-\hat\phi_1
-=
-1.331587
-$$
-
-$$
-\hat\phi_2
-=
--0.4445447
-$$
-
-↓
-
-Modelo ajustado
-
-$$
-X_t
-=
-7.033036
-+
-1.331587X_{t-1}
--
-0.4445447X_{t-2}
-+
-Z_t
-$$
-
----
 
 # 27. O que aprendemos?
 
@@ -974,29 +424,7 @@ Aprendemos:
 - como estimar a variância;
 - como recuperar a constante do modelo.
 
-Resultado final:
-
-$$
-\boxed{
-X_t
-=
-7.033036
-+
-1.331587X_{t-1}
--
-0.4445447X_{t-2}
-+
-Z_t
-}
-$$
-
-com:
-
-$$
-Z_t
-\sim
-N(0,94.17131)
-$$
+Resultado final: $\quad\boxed{\quad X_t = 7.033036 + 1.331587X_{t-1} - 0.4445447X_{t-2} + Z_t\quad | \quad Z_t \sim N(0,94.17131)\quad}$
 
 ---
 

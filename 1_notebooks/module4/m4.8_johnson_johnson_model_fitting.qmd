@@ -27,7 +27,6 @@ Trecho do curso:
 
 > "We cannot simply fit a stationary AR model to this original dataset."
 
----
 
 # 2. Motivação
 
@@ -37,919 +36,413 @@ Até agora ajustamos modelos para:
 - processos simulados AR(3);
 - dados Recruitment.
 
----
-
-Entretanto existe uma dificuldade importante que ainda não enfrentamos.
-
+Entretanto existe uma dificuldade importante que ainda não enfrentamos.  
 Nem toda série temporal é estacionária.
 
----
-
-Em aplicações financeiras e econômicas é extremamente comum observar:
-
-- tendência;
-- crescimento;
-- mudanças de variância;
-- crescimento exponencial.
-
----
+- Em aplicações financeiras e econômicas é extremamente comum observar:
+  - tendência;
+  - crescimento;
+  - mudanças de variância;
+  - crescimento exponencial.
 
 A série da Johnson & Johnson é um exemplo clássico desse comportamento.
 
----
 
 # 3. O conjunto de dados
 
-Utilizaremos:
-
-```r
-JohnsonJohnson
-```
-
----
-
-Esse conjunto de dados contém:
-
-lucros trimestrais por ação da Johnson & Johnson.
-
----
-
-Período:
-
-```text
-1960–1980
-```
-
----
+Utilizaremos: `JohnsonJohnson`  
+Esse conjunto de dados contém: lucros trimestrais por ação da Johnson & Johnson.  
+Período: 1960–1980
 
 É um dos conjuntos de dados clássicos presentes no R.
 
----
-
-Também aparece no livro:
-
-Shumway & Stoffer
-
-Time Series Analysis and Its Applications.
+- Também aparece no livro:
+  - Shumway & Stoffer
+  - Time Series Analysis and Its Applications.
 
 ---
 
 # 4. Visualizando os dados
 
-Código:
-
-```r
-plot(
-  JohnsonJohnson,
-  main='Johnson&Johnson earnings per share',
-  col='blue',
-  lwd=3
-)
+```{r}
+#| fig-width: 8
+#| fig-height: 5
+plot(JohnsonJohnson, main='Johnson&Johnson earnings per share', col='blue', lwd=1.5)
 ```
-
----
 
 O gráfico apresenta comportamento muito diferente dos conjuntos anteriores.
 
----
 
 # 5. O problema da não-estacionariedade
 
-Ao observar a série vemos:
+- Ao observar a série vemos:
+  - crescimento ao longo do tempo,
+  - tendência positiva,
+  - aumento gradual da variabilidade.
 
-- crescimento ao longo do tempo;
-- tendência positiva;
-- aumento gradual da variabilidade.
-
----
-
-Em outras palavras:
-
-a média muda.
-
----
-
-A variância também muda.
-
----
+- Em outras palavras:
+  - a média muda
+  - a variância também muda
 
 Isso viola os pressupostos básicos dos modelos AR estacionários.
 
----
+- Portanto: 
+  - não podemos aplicar diretamente: $\quad AR(p)$  
+    à série original.
 
-Portanto:
-
-não podemos aplicar diretamente:
-
-$$
-AR(p)
-$$
-
-à série original.
-
----
 
 # 6. Precisamos transformar os dados
 
 O professor introduz uma transformação extremamente importante em séries temporais.
 
-O chamado:
+O chamado: $\quad\boxed{\quad\text{Log-Return}\quad}$
 
-$$
-\boxed{
-\text{Log-Return}
-}
-$$
 
----
+- Essa transformação é amplamente utilizada em:
+  - economia;
+  - finanças;
+  - modelagem de ativos;
+  - séries de crescimento.
 
-Essa transformação é amplamente utilizada em:
 
-- economia;
-- finanças;
-- modelagem de ativos;
-- séries de crescimento.
-
----
 
 # 7. Definição de log-retorno
 
-Se:
+- Se: $\quad X_t$  
+  é uma série temporal,
 
-$$
-X_t
-$$
+- definimos: $\quad r_t = \log \left( \frac{X_t}{X_{t-1}} \right)$
 
-é uma série temporal,
+- Utilizando propriedades dos logaritmos: $\quad r_t = \log(X_t) - \log(X_{t-1})$  
+  Essa forma costuma ser mais conveniente.
 
-definimos:
-
-$$
-r_t
-=
-\log
-\left(
-\frac{X_t}{X_{t-1}}
-\right)
-$$
-
----
-
-Utilizando propriedades dos logaritmos:
-
-$$
-r_t
-=
-\log(X_t)
--
-\log(X_{t-1})
-$$
-
----
-
-Essa forma costuma ser mais conveniente.
-
----
 
 # 8. Por que utilizar log-retornos?
 
-Quando uma série cresce aproximadamente de forma exponencial,
-
+Quando uma série cresce aproximadamente de forma exponencial,  
 os log-retornos frequentemente produzem uma nova série que é aproximadamente estacionária.
 
----
-
-Isso ocorre porque:
-
-- removem tendências multiplicativas;
-- estabilizam variações relativas;
-- transformam crescimento em diferenças.
-
----
+- Isso ocorre porque:
+  - removem tendências multiplicativas;
+  - estabilizam variações relativas;
+  - transformam crescimento em diferenças.
 
 Por essa razão, log-retornos são extremamente populares em séries financeiras.
 
----
+
 
 # 9. Construindo os log-retornos
 
-Código:
-
-```r
-jj.log.return=
-diff(
- log(
-  JohnsonJohnson
- )
-)
+```{r}
+jj.log.return = diff(log(JohnsonJohnson))
 ```
 
----
+- Observe: `log()`  
+  calcula o logaritmo.
+- E: `diff()`  
+  calcula as diferenças consecutivas.
+- Portanto: `diff(log())`
+  - implementa exatamente: $\quad\log(X_t)-\log(X_{t-1})$
 
-Observe:
 
-```r
-log()
-```
-
-calcula o logaritmo.
-
----
-
-E:
-
-```r
-diff()
-```
-
-calcula as diferenças consecutivas.
-
----
-
-Portanto:
-
-```r
-diff(log())
-```
-
-implementa exatamente:
-
-$$
-\log(X_t)-\log(X_{t-1})
-$$
-
----
 
 # 10. Removendo a média
 
 Assim como nas aulas anteriores:
 
-```r
-jj.log.return.mean.zero=
-jj.log.return
--
-mean(jj.log.return)
+```{r}
+jj.log.return.mean.zero = jj.log.return - mean(jj.log.return)
 ```
-
----
 
 Agora trabalharemos com uma série de média zero.
 
----
+
 
 # 11. Produzindo os gráficos
 
-Código:
-
-```r
+```{r}
+#| fig-width: 8
+#| fig-height: 7
 par(mfrow=c(3,1))
 
-plot(
- jj.log.return.mean.zero,
- main='Log-return (mean zero)'
-)
-
-acf(
- jj.log.return.mean.zero,
- main='ACF'
-)
-
-pacf(
- jj.log.return.mean.zero,
- main='PACF'
-)
+plot(jj.log.return.mean.zero, main='Log-return (mean zero)')
+acf(jj.log.return.mean.zero, main='ACF')
+pacf( jj.log.return.mean.zero, main='PACF')
 ```
 
----
-
-São produzidos:
-
-- gráfico temporal;
-- ACF;
-- PACF.
-
----
+- São produzidos:
+  - gráfico temporal;
+  - ACF;
+  - PACF.
 
 Esses três gráficos serão a base da identificação do modelo.
 
----
+
 
 # 12. O que observamos?
 
-Comparada à série original:
-
-a nova série parece muito mais estacionária.
-
----
-
-A tendência desapareceu.
-
----
-
-As oscilações parecem ocorrer ao redor de um nível constante.
-
----
+- Comparada à série original: 
+  - a nova série parece muito mais estacionária.
+  - A tendência desapareceu.
+  - As oscilações parecem ocorrer ao redor de um nível constante.
 
 Isso é exatamente o que pretendíamos obter com a transformação.
 
----
+
 
 # 13. Interpretando a ACF
 
-A ACF apresenta:
+- A ACF apresenta:
+  - alternância de sinais;
+  - decaimento gradual;
+  - comportamento compatível com um processo autoregressivo.
 
-- alternância de sinais;
-- decaimento gradual;
-- comportamento compatível com um processo autoregressivo.
+**Ainda assim**: *a ordem do processo não é evidente apenas pela ACF*.
 
----
 
-Ainda assim:
-
-a ordem do processo não é evidente apenas pela ACF.
-
----
 
 # 14. Interpretando a PACF
 
 A PACF é muito mais reveladora.
 
----
+- Observamos aproximadamente:
+  - lag 1 significativo;
+  - lag 2 significativo;
+  - lag 3 significativo;
+  - lag 4 significativo.
 
-Observamos aproximadamente:
+**Após isso**: *não aparecem lags relevantes*.
 
-- lag 1 significativo;
-- lag 2 significativo;
-- lag 3 significativo;
-- lag 4 significativo.
 
----
-
-Após isso:
-
-não aparecem lags relevantes.
-
----
 
 # 15. Aplicando o princípio da parcimônia
 
-Agora utilizamos uma das ideias centrais de todo o curso:
-
-$$
-\boxed{
-\text{Princípio da Parcimônia}
-}
-$$
-
----
+Agora utilizamos uma das ideias centrais de todo o curso: $\quad\boxed{\quad\text{Princípio da Parcimônia}\quad}$
 
 O professor o resume da seguinte forma:
 
 > Choose the simplest explanation that fits the evidence.
 
----
+**Ou seja**: *entre vários modelos plausíveis, escolhemos o modelo mais simples capaz de explicar os dados*.
 
-Ou seja:
 
-entre vários modelos plausíveis,
-
-escolhemos o modelo mais simples capaz de explicar os dados.
-
----
 
 # 16. Escolhendo a ordem do modelo
 
-Como observamos:
+- Como observamos:
+  - lag 1 significativo;
+  - lag 2 significativo;
+  - lag 3 significativo;
+  - lag 4 significativo;
 
-- lag 1 significativo;
-- lag 2 significativo;
-- lag 3 significativo;
-- lag 4 significativo;
+- na PACF, o modelo mais simples consistente com as evidências é: $\quad\boxed{\quad AR(4) \quad}$
+  - Portanto: 
 
-na PACF,
-
-o modelo mais simples consistente com as evidências é:
-
-$$
-\boxed{
-AR(4)
-}
-$$
-
----
-
-Portanto:
-
-```r
+```{r}
 p=4
 ```
 
----
+Esse será o valor utilizado no restante do notebook.
 
-Esse será o valor utilizado no restante do notebook. 【1-edcf2f】【2-ae8d50】【3-33e642】
 
----
 
 # 17. Obtendo as autocorrelações amostrais
 
-Código:
-
-```r
+```{r}
 r=NULL
-
-r[1:p]=
-acf(
- jj.log.return.mean.zero,
- plot=FALSE
-)$acf[2:(p+1)]
-
-r
+r[1:p] = acf(jj.log.return.mean.zero, plot=FALSE)$acf[2:(p+1)]
+b = matrix(r, ncol=1)
 ```
 
----
+Agora estamos extraindo: $\quad r_1,r_2,r_3,r_4$
 
-Agora estamos extraindo:
+Essas autocorrelações formam toda a informação necessária para construir as Equações de Yule-Walker.
 
-$$
-r_1,r_2,r_3,r_4
-$$
 
----
-
-Essas autocorrelações formam toda a informação necessária para construir as Equações de Yule-Walker. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 18. Construindo a matriz R
 
-Lembre da forma matricial:
+|Seq.|Dev|
+|-|-|
+|Lembre da forma matricial:|$R\phi=b$|
+|Agora:|$p=4$|
+|Logo:|$R$|
+|será uma matriz:|$4\times4$|
 
-$$
-R\phi=b
-$$
-
----
-
-Agora:
-
-$$
-p=4
-$$
-
----
-
-Logo:
-
-$$
-R
-$$
-
-será uma matriz:
-
-$$
-4\times4
-$$
-
----
-
-Código:
-
-```r
+```{r}
 R=matrix(1,p,p)
 ```
 
----
-
 Em seguida:
 
-```r
+```{r}
 for(i in 1:p){
-
  for(j in 1:p){
-
   if(i!=j)
-
    R[i,j]=r[abs(i-j)]
-
  }
-
 }
 ```
 
----
 
-Essa rotina implementa:
+- Essa rotina implementa: $\quad R_{ij}=r_{|i-j|}$
 
-$$
-R_{ij}=r_{|i-j|}
-$$
+Exatamente como apresentado na teoria das Equações de Yule-Walker.
 
----
 
-Exatamente como apresentado na teoria das Equações de Yule-Walker. 【2-ae8d50】【3-33e642】
-
----
 
 # 19. Construindo o vetor b
 
 Código:
 
-```r
-b=
-matrix(
- r,
- p,
- 1
-)
-
+```{r}
 b
 ```
 
----
+- Obtendo: $\quad b = \begin{bmatrix} r_1\\ r_2\\ r_3\\ r_4 \end{bmatrix}$
 
-Obtendo:
+Esse vetor contém as autocorrelações observadas utilizadas pelo algoritmo.
 
-$$
-b=
-\begin{bmatrix}
-r_1\\
-r_2\\
-r_3\\
-r_4
-\end{bmatrix}
-$$
 
----
-
-Esse vetor contém as autocorrelações observadas utilizadas pelo algoritmo. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 20. Estimando os coeficientes
 
-Código:
-
-```r
-phi.hat=
-solve(R,b)[,1]
-
-phi.hat
+```{r}
+phi.hat = solve(R,b)[,1]
+matrix(phi.hat, ncol=1)
 ```
 
----
+- A função: `solve()`
+  - resolve: $\quad R\phi=b$
+  - retornando: $\quad\hat{\phi} = R^{-1}b$
 
-A função:
+Agora obtemos as estimativas: $\quad \hat\phi_1, \hat\phi_2, \hat\phi_3, \hat\phi_4$
 
-```r
-solve()
-```
-
-resolve:
-
-$$
-R\phi=b
-$$
-
----
-
-retornando:
-
-$$
-\hat{\phi}
-=
-R^{-1}b
-$$
-
----
-
-Agora obtemos as estimativas:
-
-$$
-\hat\phi_1,
-\hat\phi_2,
-\hat\phi_3,
-\hat\phi_4
-$$
-
----
 
 # 21. Resultado obtido
 
-O notebook encontra:
+- O notebook encontra:
+  - $\hat\phi_1 = -0.6293492$
+  - $\hat\phi_2 = -0.5171526$
+  - $\hat\phi_3 = -0.4883374$
+  - $\hat\phi_4 = 0.2651266$
 
-$$
-\hat\phi_1
-=
--0.6293492
-$$
+Esses coeficientes definem a parte autoregressiva do modelo ajustado.
 
-$$
-\hat\phi_2
-=
--0.5171526
-$$
 
-$$
-\hat\phi_3
-=
--0.4883374
-$$
-
-$$
-\hat\phi_4
-=
-0.2651266
-$$
-
----
-
-Esses coeficientes definem a parte autoregressiva do modelo ajustado. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 22. Estimando a variância
 
 Primeiro obtemos:
 
-```r
-c0=
-acf(
- jj.log.return.mean.zero,
- type='covariance',
- plot=FALSE
-)$acf[1]
+```{r}
+c0 = acf(jj.log.return.mean.zero, type='covariance', plot=FALSE)$acf[1]
 ```
 
----
+- Esse valor corresponde a: $\quad c_0 = \gamma(0)$
+  - ou seja, *a autocovariância amostral na defasagem zero*.
 
-Esse valor corresponde a:
-
-$$
-c_0
-=
-\gamma(0)
-$$
-
----
-
-ou seja,
-
-a autocovariância amostral na defasagem zero. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 23. Estimador de Yule-Walker
 
 Código:
 
-```r
-var.hat=
-c0*
-(
- 1-
- sum(phi.hat*r)
-)
+```{r}
+var.hat =  c0 * (1 - sum(phi.hat * r))
 ```
 
----
+Produzindo: $\quad\boxed{\quad\hat\sigma_Z^2 = 0.01419242 \quad}$
 
-Produzindo:
+Esse é o estimador da variância do ruído branco.
 
-$$
-\boxed{
-\hat\sigma_Z^2
-=
-0.01419242
-}
-$$
 
----
-
-Esse é o estimador da variância do ruído branco. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 24. Recuperando a constante
 
-Como a série foi centralizada,
+Como a série foi centralizada, **precisamos reconstruir o intercepto**.
 
-precisamos reconstruir o intercepto.
-
----
-
-Código:
-
-```r
-phi0.hat=
-mean(jj.log.return)
-*
-(
- 1-
- sum(phi.hat)
-)
+```{r}
+phi0.hat = mean(jj.log.return) * (1 - sum(phi.hat))
 ```
 
----
+- Resultado: $\quad\boxed{\quad\hat\phi_0 = 0.079781 \quad}$
 
-Resultado:
+Agora possuímos um modelo completo.
 
-$$
-\boxed{
-\hat\phi_0
-=
-0.079781
-}
-$$
 
----
-
-Agora possuímos um modelo completo. 【1-edcf2f】【2-ae8d50】【3-33e642】
-
----
 
 # 25. Modelo ajustado
 
-Definindo:
 
-$$
-r_t
-=
-\log(X_t)-\log(X_{t-1})
-$$
+```{r}
+cat("Constante:", phi0.hat, "Coeficientes:", phi.hat,"Variância:", var.hat, "\n")
+```
 
----
+Definindo: $\quad r_t = \log(\frac{X_t}{X_{t-1}}) = \log(X_t)-\log(X_{t-1})$
 
-o modelo final torna-se:
+o modelo final torna-se: $\boxed{\quad r_t = 0.079781 - 0.6293492r_{t-1} - 0.5171526r_{t-2} - 0.4883374r_{t-3} + 0.2651266r_{t-4} + Z_t\quad}$
 
-$$
-\boxed{
-r_t
-=
-0.079781
--
-0.6293492r_{t-1}
--
-0.5171526r_{t-2}
--
-0.4883374r_{t-3}
-+
-0.2651266r_{t-4}
-+
-Z_t
-}
-$$
+com: $\quad\boxed{\quad Z_t \sim N(0,0.01419242)\quad}$
 
----
 
-com:
+Esse é exatamente o modelo apresentado pelo curso.
 
-$$
-\boxed{
-Z_t
-\sim N(0,0.01419242)
-}
-$$
-
----
-
-Esse é exatamente o modelo apresentado pelo curso. 【2-ae8d50】【3-33e642】
-
----
 
 # 26. Interpretação do modelo
 
-Observe que:
+- Observe que:
+  - $\phi_1<0$
+  - $\phi_2<0$
+  - $\phi_3<0$
+- enquanto: 
+  - $\phi_4>0$
 
-$$
-\phi_1<0
-$$
-
-$$
-\phi_2<0
-$$
-
-$$
-\phi_3<0
-$$
-
----
-
-enquanto:
-
-$$
-\phi_4>0
-$$
-
----
-
-Esse padrão sugere dependências temporais relativamente complexas nos retornos logarítmicos.
-
----
-
-O ponto principal da aula não é interpretar economicamente cada coeficiente.
-
----
-
+Esse padrão sugere dependências temporais relativamente complexas nos retornos logarítmicos.  
+O ponto principal da aula não é interpretar economicamente cada coeficiente.  
 O principal objetivo é mostrar o processo completo de modelagem.
 
----
+
 
 # 27. Fluxo completo do módulo
 
 Observe tudo o que fizemos ao longo das últimas aulas.
 
----
+|Seq.|Dev|
+|-|-|
+|Passo 1:|Identificação através da PACF|
+|Passo 2:|Escolha da ordem|
+|Passo 3:|Construção de R|
+|Passo 4:|Construção de b|
+|Passo 5:|Resolução de $R\phi=b$|
+|Passo 6:|Estimação da variância|
+|Passo 7:|Reconstrução da constante|
 
-Passo 1:
+Esse é o fluxo completo de modelagem apresentado no módulo.
 
-Identificação através da PACF.
 
----
-
-Passo 2:
-
-Escolha da ordem.
-
----
-
-Passo 3:
-
-Construção de R.
-
----
-
-Passo 4:
-
-Construção de b.
-
----
-
-Passo 5:
-
-Resolução de:
-
-$$
-R\phi=b
-$$
-
----
-
-Passo 6:
-
-Estimação da variância.
-
----
-
-Passo 7:
-
-Reconstrução da constante.
-
----
-
-Esse é o fluxo completo de modelagem apresentado no módulo. 【2-ae8d50】【3-33e642】
-
----
 
 # 28. Resumo visual
 
-Johnson & Johnson
-↓
+|Dados:|
+|-|
+|$$\text{Johnson + Johnson}$$|
+|$$↓$$|
+|$$\text{Série não estacionária}$$|
+|$$↓$$|
+|$$\text{Log-retorno}$$|
+|$$r_t = \log(X_t)-\log(X_{t-1})$$|
+|$$↓$$|
+|$$\text{PACF}$$|
+|$$↓$$|
+|$$\text{Quatro lags significativos}$$|
+|$$↓$$|
+|$$AR(4)$$|
+|$$↓$$|
+|$$\text{Yule-Walker}$$|
+|$$↓$$|
+|$$\text{Modelo ajustado}$$|
 
-Série não estacionária
 
-↓
-
-Log-retorno
-
-$$
-r_t
-=
-\log(X_t)-\log(X_{t-1})
-$$
-
-↓
-
-PACF
-
-↓
-
-Quatro lags significativos
-
-↓
-
-$$
-AR(4)
-$$
-
-↓
-
-Yule-Walker
-
-↓
-
-Modelo ajustado
-
----
 
 # 29. O que aprendemos?
 
@@ -965,27 +458,8 @@ Aprendemos:
 - estimar variância;
 - construir um modelo completo para dados reais.
 
-Resultado final:
+Resultado final: $\quad\boxed{\quad r_t = 0.079781 - 0.6293492r_{t-1} - 0.5171526r_{t-2} - 0.4883374r_{t-3} + 0.2651266r_{t-4} + Z_t}$
 
-$$
-\boxed{
-r_t
-=
-0.079781
--
-0.6293492r_{t-1}
--
-0.5171526r_{t-2}
--
-0.4883374r_{t-3}
-+
-0.2651266r_{t-4}
-+
-Z_t
-}
-$$
-
----
 
 # 30. Exercícios guiados (com resolução)
 
@@ -1619,3 +1093,20 @@ Neste módulo aprendemos:
 - transformações de estacionarização.
 
 Esses conceitos serão fundamentais para os módulos seguintes do curso.
+
+
+lh_diff = diff(LakeHuron)
+lh_diff_mz = lh_diff - mean(lh_diff) 
+pacf(lh_diff_mz)
+
+acf(data, plot = FALSE)$acf[1:4]
+
+data <- diff(LakeHuron)
+acf(data, plot = FALSE)$acf[1:4]
+
+phi.hat<-solve(R,b)
+phi.hat
+
+c0=acf(diff(LakeHuron), type='covariance', plot=FALSE)$acf[1]
+var_hat = c0 * (1 - sum(phi.hat * r))
+var_hat
