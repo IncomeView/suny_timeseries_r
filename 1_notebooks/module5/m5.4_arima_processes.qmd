@@ -1,0 +1,1155 @@
+---
+title: "Module 5 — ARIMA Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- o que é um processo ARIMA;
+- compreender o significado do parâmetro d;
+- utilizar operadores de diferença;
+- transformar séries não estacionárias em estacionárias;
+- escrever modelos ARIMA usando operadores de backshift;
+- identificar situações em que a diferenciação é necessária;
+- compreender o conceito de raiz unitária;
+- construir um roteiro prático para modelagem de séries temporais.
+
+Trecho do curso:
+
+> "Not all real-world time series are stationary."
+
+---
+
+# 2. Motivação
+
+Até agora estudamos:
+
+- AR(p);
+- MA(q);
+- ARMA(p,q).
+
+---
+
+Todos esses modelos foram desenvolvidos sob uma hipótese fundamental:
+
+$$
+\boxed{
+\text{Estacionariedade}
+}
+$$
+
+---
+
+Ou seja:
+
+- média constante;
+- variância constante;
+- estrutura de dependência estável.
+
+---
+
+Entretanto existe um problema.
+
+---
+
+Muitas séries reais não satisfazem essas condições.
+
+---
+
+# 3. O problema das séries não estacionárias
+
+Em aplicações práticas encontramos frequentemente:
+
+- tendências;
+- crescimento econômico;
+- inflação;
+- população;
+- receitas empresariais;
+- preços de ativos.
+
+---
+
+Essas séries frequentemente apresentam:
+
+- médias variando ao longo do tempo;
+- mudanças na variabilidade;
+- crescimento persistente.
+
+---
+
+Consequentemente:
+
+não podem ser modeladas diretamente por ARMA.
+
+---
+
+# 4. Um exemplo intuitivo
+
+Imagine o preço de uma ação.
+
+---
+
+Suponha que ela apresente crescimento persistente durante vários anos.
+
+---
+
+Ao observarmos a série percebemos:
+
+- níveis muito baixos no início;
+- níveis muito altos no final.
+
+---
+
+A média claramente não é constante.
+
+---
+
+Portanto:
+
+a série não é estacionária.
+
+---
+
+# 5. O que podemos fazer?
+
+Uma estratégia natural é remover a tendência.
+
+---
+
+Em vez de modelar os níveis:
+
+modelamos as mudanças.
+
+---
+
+Essa ideia é a base dos modelos ARIMA.
+
+---
+
+# 6. Relembrando o operador de backshift
+
+Nas aulas anteriores definimos:
+
+$$
+BX_t
+=
+X_{t-1}
+$$
+
+---
+
+Da mesma forma:
+
+$$
+B^2X_t
+=
+X_{t-2}
+$$
+
+---
+
+e:
+
+$$
+B^kX_t
+=
+X_{t-k}
+$$
+
+---
+
+Esse operador continuará sendo usado intensamente.
+
+---
+
+# 7. Introduzindo o operador diferença
+
+Definimos:
+
+$$
+\boxed{
+\Delta
+=
+1-B
+}
+$$
+
+---
+
+Esse é chamado:
+
+operador diferença.
+
+---
+
+# 8. Aplicando a diferença
+
+Se aplicarmos:
+
+$$
+\Delta
+$$
+
+a uma série temporal:
+
+$$
+\Delta X_t
+=
+(1-B)X_t
+$$
+
+---
+
+obtemos:
+
+$$
+\Delta X_t
+=
+X_t-X_{t-1}
+$$
+
+---
+
+Ou seja:
+
+a diferença entre períodos consecutivos.
+
+---
+
+# 9. Interpretação prática
+
+A diferenciação remove mudanças sistemáticas de nível.
+
+---
+
+Em vez de analisar:
+
+```text
+Quanto vale a série?
+```
+
+---
+
+passamos a analisar:
+
+```text
+Quanto a série mudou?
+```
+
+---
+
+Essa mudança de perspectiva costuma produzir séries mais próximas da estacionariedade.
+
+---
+
+# 10. Um exemplo importante
+
+Considere um passeio aleatório:
+
+$$
+X_t
+=
+X_{t-1}
++
+Z_t
+$$
+
+---
+
+Essa série não é estacionária.
+
+---
+
+Sua variância cresce continuamente.
+
+---
+
+# 11. Diferenciando o passeio aleatório
+
+Subtraindo:
+
+$$
+X_{t-1}
+$$
+
+dos dois lados:
+
+$$
+X_t-X_{t-1}
+=
+Z_t
+$$
+
+---
+
+Obtemos:
+
+$$
+\Delta X_t
+=
+Z_t
+$$
+
+---
+
+Agora temos:
+
+ruído branco.
+
+---
+
+Que é estacionário.
+
+---
+
+# 12. A grande ideia do ARIMA
+
+Se uma série não é estacionária,
+
+talvez sua diferença seja.
+
+---
+
+Ou talvez seja necessário diferenciar mais de uma vez.
+
+---
+
+Essa observação leva ao parâmetro:
+
+$$
+d
+$$
+
+---
+
+# 13. O significado do parâmetro d
+
+Em:
+
+$$
+ARIMA(p,d,q)
+$$
+
+---
+
+temos:
+
+- p → ordem autoregressiva;
+- d → número de diferenciações;
+- q → ordem da média móvel.
+
+---
+
+O novo elemento é:
+
+$$
+\boxed{
+d
+}
+$$
+
+---
+
+# 14. Definição formal
+
+Dizemos que:
+
+$$
+X_t
+\sim
+ARIMA(p,d,q)
+$$
+
+---
+
+quando:
+
+$$
+Y_t
+=
+\Delta^d X_t
+$$
+
+é um processo:
+
+$$
+ARMA(p,q)
+$$
+
+---
+
+Essa é a definição central da aula.
+
+---
+
+# 15. Interpretação intuitiva
+
+Primeiro transformamos:
+
+$$
+X_t
+\rightarrow
+Y_t
+$$
+
+através de:
+
+$$
+d
+$$
+
+diferenciações.
+
+---
+
+Depois modelamos:
+
+$$
+Y_t
+$$
+
+com um modelo ARMA.
+
+---
+
+Portanto:
+
+ARIMA é apenas um ARMA aplicado à série diferenciada.
+
+---
+
+# 16. Segunda diferença
+
+Em alguns casos:
+
+uma única diferenciação não é suficiente.
+
+---
+
+Podemos aplicar o operador novamente:
+
+$$
+\Delta^2X_t
+=
+\Delta(\Delta X_t)
+$$
+
+---
+
+Ou explicitamente:
+
+$$
+\Delta^2X_t
+=
+X_t
+-
+2X_{t-1}
++
+X_{t-2}
+$$
+
+---
+
+Isso recebe o nome de:
+
+segunda diferença.
+
+---
+
+# 17. Diferenciações de ordem superior
+
+De forma geral:
+
+$$
+\Delta^dX_t
+=
+(1-B)^dX_t
+$$
+
+---
+
+onde:
+
+$$
+d
+=
+0,1,2,\ldots
+$$
+
+---
+
+Na prática:
+
+os valores mais comuns são:
+
+$$
+d=1
+$$
+
+ou
+
+$$
+d=2
+$$
+
+---
+
+O curso enfatiza que ordens maiores raramente são necessárias.
+
+---
+
+# 18. Por que evitar diferenciações excessivas?
+
+Diferenciar uma série não é uma operação inocente.
+
+---
+
+Toda diferenciação altera a estrutura temporal.
+
+---
+
+Se diferenciarmos em excesso:
+
+podemos introduzir dependências artificiais.
+
+---
+
+Ou mesmo destruir informações relevantes.
+
+---
+
+Portanto:
+
+devemos utilizar apenas o número necessário de diferenças.
+
+---
+
+# 19. Forma polinomial do ARIMA
+
+Lembre que:
+
+para um processo ARMA escrevíamos:
+
+$$
+\phi(B)X_t
+=
+\beta(B)Z_t
+$$
+
+---
+
+Agora:
+
+como:
+
+$$
+Y_t
+=
+\Delta^dX_t
+$$
+
+podemos escrever:
+
+$$
+\phi(B)\Delta^dX_t
+=
+\beta(B)Z_t
+$$
+
+---
+
+# 20. Substituindo o operador diferença
+
+Como:
+
+$$
+\Delta
+=
+1-B
+$$
+
+---
+
+obtemos:
+
+$$
+\boxed{
+\phi(B)
+(1-B)^d
+X_t
+=
+\beta(B)
+Z_t
+}
+$$
+
+---
+
+Essa é a forma polinomial padrão dos processos ARIMA.
+
+---
+
+Ela resume toda a estrutura do modelo em uma única equação.
+
+---
+
+# 21. Exemplo: ARIMA(1,1,1)
+
+Considere:
+
+$$
+ARIMA(1,1,1)
+$$
+
+---
+
+Temos:
+
+$$
+p=1
+$$
+
+$$
+d=1
+$$
+
+$$
+q=1
+$$
+
+---
+
+A forma polinomial torna-se:
+
+$$
+(1-\phi_1B)
+(1-B)
+X_t
+=
+(1+\beta_1B)
+Z_t
+$$
+
+---
+
+Observe como o operador de diferença passa a fazer parte da equação.
+
+---
+
+# 22. ACF e necessidade de diferenciação
+
+Surge agora uma questão prática.
+
+---
+
+Como descobrir se uma série necessita de diferenciação?
+
+---
+
+Uma ferramenta importante é:
+
+$$
+ACF
+$$
+
+---
+
+# 23. Um sinal clássico
+
+O curso destaca que:
+
+quando a ACF apresenta um decaimento muito lento,
+
+isso frequentemente indica:
+
+não estacionariedade.
+
+---
+
+Por exemplo:
+
+autocorrelações positivas por muitos lags consecutivos.
+
+---
+
+Esse é um sinal típico de tendência.
+
+---
+
+# 24. Intuição da ACF lenta
+
+Imagine uma série com forte crescimento.
+
+---
+
+Se:
+
+$$
+X_t
+$$
+
+é grande,
+
+então:
+
+$$
+X_{t+1}
+$$
+
+também tende a ser grande.
+
+---
+
+Da mesma forma:
+
+$$
+X_{t+2}
+$$
+
+e
+
+$$
+X_{t+3}
+$$
+
+---
+
+Consequentemente:
+
+observamos correlações elevadas por muitos períodos.
+
+---
+
+A ACF demora a decair.
+
+---
+
+# 25. Relação com raízes unitárias
+
+O material também menciona:
+
+raízes unitárias.
+
+---
+
+Esse é um conceito mais teórico.
+
+---
+
+O importante para nós é entender:
+
+quando existe uma raiz unitária,
+
+a série normalmente não é estacionária.
+
+---
+
+E frequentemente:
+
+necessita de diferenciação.
+
+---
+
+# 26. Interpretação prática
+
+Na prática:
+
+não precisamos calcular raízes manualmente.
+
+---
+
+O procedimento será muito mais simples.
+
+---
+
+Observaremos:
+
+- gráfico da série;
+- ACF;
+- PACF.
+
+---
+
+E utilizaremos essas evidências para decidir se uma diferença é necessária.
+
+---
+
+# 27. Ligação com Johnson & Johnson
+
+Na última aula do módulo anterior vimos:
+
+```r
+diff(log(
+ JohnsonJohnson
+))
+```
+
+---
+
+Na época isso foi apresentado como uma transformação útil.
+
+---
+
+Agora podemos enxergar o procedimento formalmente.
+
+---
+
+Primeiro:
+
+```r
+log()
+```
+
+reduz problemas de variância.
+
+---
+
+Depois:
+
+```r
+diff()
+```
+
+realiza a diferenciação.
+
+---
+
+Obtendo uma série mais próxima da estacionariedade.
+
+---
+
+# 28. Um roteiro de modelagem
+
+O curso apresenta uma espécie de checklist.
+
+---
+
+Sempre que recebermos uma série temporal:
+
+devemos seguir uma sequência lógica.
+
+---
+
+# 29. Passo 1
+
+Analisar o gráfico da série.
+
+---
+
+Perguntas:
+
+- existe tendência?
+- existe mudança de variância?
+- existem padrões estranhos?
+
+---
+
+# 30. Passo 2
+
+Verificar necessidade de transformação.
+
+---
+
+Exemplos comuns:
+
+```r
+log(x)
+```
+
+```r
+sqrt(x)
+```
+
+---
+
+O objetivo é estabilizar a variância.
+
+---
+
+# 31. Passo 3
+
+Verificar necessidade de diferenciação.
+
+---
+
+Utilizamos:
+
+```r
+diff(x)
+```
+
+---
+
+Ou:
+
+```r
+diff(diff(x))
+```
+
+---
+
+se necessário.
+
+---
+
+# 32. Passo 4
+
+Produzir:
+
+- ACF;
+- PACF.
+
+---
+
+Agora para a série transformada.
+
+---
+
+Não para a série original.
+
+---
+
+# 33. Passo 5
+
+Utilizar a PACF para obter candidatos para:
+
+$$
+p
+$$
+
+---
+
+E utilizar a ACF para obter candidatos para:
+
+$$
+q
+$$
+
+---
+
+# 34. Passo 6
+
+Construir modelos concorrentes.
+
+---
+
+Por exemplo:
+
+$$
+ARIMA(1,1,0)
+$$
+
+$$
+ARIMA(0,1,1)
+$$
+
+$$
+ARIMA(1,1,1)
+$$
+
+---
+
+etc.
+
+---
+
+# 35. Passo 7
+
+Comparar os modelos utilizando:
+
+- AIC;
+- SSE.
+
+---
+
+Mais adiante adicionaremos:
+
+- Ljung-Box Q.
+
+---
+
+# 36. Uma mudança importante
+
+Até agora trabalhávamos apenas com séries estacionárias.
+
+---
+
+A introdução do parâmetro:
+
+$$
+d
+$$
+
+amplia enormemente o conjunto de séries que podemos modelar.
+
+---
+
+Agora passamos a lidar com:
+
+- tendências;
+- crescimento;
+- random walks;
+- séries econômicas.
+
+---
+
+# 37. O que aprendemos?
+
+Nesta aula aprendemos:
+
+- o conceito de processo ARIMA;
+- o papel do parâmetro d;
+- o operador diferença;
+- a forma polinomial:
+
+$$
+\phi(B)
+(1-B)^d
+X_t
+=
+\beta(B)Z_t
+$$
+
+- como transformar séries não estacionárias;
+- como identificar necessidade de diferenciação;
+- um roteiro completo de modelagem.
+
+---
+
+Resultado central:
+
+$$
+\boxed{
+ARIMA(p,d,q)
+=
+ARMA(p,q)
+\text{ aplicado à série diferenciada}
+}
+$$
+
+---
+
+# 38. Exercícios guiados
+
+## Exercício 1
+
+Qual a diferença entre ARMA e ARIMA?
+
+### Resolução
+
+O modelo ARIMA introduz o parâmetro:
+
+$$
+d
+$$
+
+---
+
+que representa o número de diferenciações realizadas antes da modelagem.
+
+---
+
+## Exercício 2
+
+Defina o operador diferença.
+
+### Resolução
+
+$$
+\boxed{
+\Delta
+=
+1-B
+}
+$$
+
+---
+
+Quando aplicado a uma série:
+
+$$
+\Delta X_t
+=
+X_t-X_{t-1}
+$$
+
+---
+
+## Exercício 3
+
+O que significa:
+
+$$
+ARIMA(2,1,1)
+$$
+
+?
+
+### Resolução
+
+Significa que:
+
+- uma diferenciação é aplicada;
+- a série diferenciada segue um ARMA(2,1).
+
+---
+
+## Exercício 4
+
+O que uma ACF com decaimento muito lento pode indicar?
+
+### Resolução
+
+Frequentemente indica:
+
+- não estacionariedade;
+- possível necessidade de diferenciação.
+
+---
+
+## Exercício 5
+
+Qual é o objetivo da diferenciação?
+
+### Resolução
+
+Transformar uma série não estacionária em uma série aproximadamente estacionária para permitir a aplicação de modelos ARMA.
+
+---
+
+# 39. Preparação para a próxima aula
+
+Agora que entendemos a teoria dos processos ARIMA,
+
+vamos construir nosso primeiro exemplo completo.
+
+---
+
+Na próxima aula simularemos:
+
+$$
+\boxed{
+ARIMA(2,1,1)
+}
+$$
+
+---
+
+e utilizaremos:
+
+- diferenciação;
+- ACF;
+- PACF;
+- estimação;
+
+para recuperar a estrutura verdadeira do processo.

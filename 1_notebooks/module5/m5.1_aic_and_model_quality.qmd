@@ -1,0 +1,921 @@
+---
+title: "Module 5 — Akaike Information Criterion and Model Quality"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- avaliar a qualidade de modelos de séries temporais;
+- compreender a necessidade de selecionar a ordem adequada de um modelo;
+- entender a ideia do Critério de Informação de Akaike (AIC);
+- utilizar a Soma dos Erros Quadrados (SSE);
+- comparar modelos concorrentes;
+- aplicar o princípio da parcimônia;
+- utilizar R para calcular AIC e SSE em modelos autoregressivos.
+
+Trecho do curso:
+
+> "A more fundamental question is: what is the order of the model?"
+
+
+# 2. Motivação
+
+Até este ponto do curso aprendemos:
+
+- processos AR(p);
+- processos MA(q);
+- processos ARMA;
+- ACF;
+- PACF;
+- Equações de Yule-Walker.
+
+
+Também aprendemos como estimar coeficientes quando conhecemos a ordem do modelo.  
+Por exemplo:
+
+- se alguém disser que um processo é: $\quad AR(3)$  
+- já sabemos como estimar: $\quad\phi_1,\phi_2,\phi_3$
+
+Mas existe uma questão mais importante.
+
+- Normalmente não sabemos: $\quad p$
+- nem: $\quad q$
+
+**Ou seja**: *qual é a ordem correta do modelo?*
+
+> Essa é uma das perguntas centrais da modelagem de séries temporais.
+
+
+
+# 3. O problema da seleção de modelos
+
+Suponha que recebemos uma série temporal observada.
+
+Podemos tentar: $\quad AR(1) \quad ou \quad AR(2) \quad ou \quad AR(3) \quad ou \quad AR(10)$
+
+Todos esses modelos produzirão alguma estimativa.
+
+- **A questão é**: *Qual deles devemos escolher?*
+
+> Responder essa pergunta exige uma medida de qualidade do modelo.
+
+
+# 4. O que significa um "bom modelo"?
+
+Intuitivamente um bom modelo deve:
+
+- explicar os dados observados;
+- produzir erros pequenos;
+- evitar complexidade desnecessária.
+
+Esses objetivos podem entrar em conflito.  
+Por exemplo:
+
+- um modelo muito simples pode não capturar a estrutura dos dados.
+- Um modelo muito complexo pode ajustar perfeitamente a amostra observada, mas generalizar mal.
+
+Precisamos equilibrar essas duas forças.
+
+
+
+# 5. O princípio da parcimônia
+
+Ao longo do curso já encontramos diversas vezes: $\quad\boxed{\quad \text{Princípio da Parcimônia}\quad}$
+
+A ideia é simples.  
+Entre vários modelos plausíveis: **escolha o mais simples**.
+
+Ou, nas palavras do curso:
+
+> Choose the simplest explanation that fits the evidence.
+
+- Esse princípio será a base da interpretação do AIC.
+
+
+
+# 6. Primeiro exemplo: dados Loblolly
+
+O professor inicia a discussão utilizando os dados: `Loblolly`  
+Esse conjunto de dados contém:
+
+- idade de árvores;
+- altura correspondente.
+
+
+Ao construir um gráfico da altura em função da idade observamos imediatamente:
+
+- uma forte tendência crescente;
+- aumento gradual da variabilidade.
+
+*À medida que as árvores envelhecem: elas ficam mais altas*.  
+Isso não é exatamente surpreendente.
+
+
+
+# 7. Ajustando uma reta
+
+Uma primeira tentativa consiste em ajustar: 
+
+- um modelo linear simples.
+- Ou seja: **uma reta**.
+
+Visualmente a reta captura a tendência geral.  
+Mas parece existir curvatura nos dados.  
+Talvez possamos fazer melhor.
+
+
+# 8. Ajustando uma parábola
+
+Agora ajustamos um *polinômio de segunda ordem*.
+
+- Visualmente: **a parábola acompanha os dados muito melhor**.
+
+![Curva parabólica](../ipynb_lab/m5.1_parabolica.png){fig-align="center" width=50%}
+
+
+Ela acompanha os centros da nuvem de pontos com mais precisão.  
+O ganho visual é bastante evidente.
+
+- A pergunta passa a ser: **Como quantificar essa melhoria?**
+
+
+# 9. Utilizando R²
+
+- Uma medida clássica é: $\quad R^2$
+- Interpretamos: $\quad R^2$  
+  como a proporção da variabilidade explicada pelo modelo.
+
+  - Para **a reta**: aproximadamente: $\quad$ 98%
+  - Para **a parábola**: aproximadamente: $\quad$ 99,3%
+
+**Dataset:**
+
+```{r}
+data(Loblolly)
+```
+
+**Regressão Linear:**
+
+```{r}
+m1 <- lm(height ~ age, data = Loblolly)
+summary(m1)
+```
+
+**Regressão quadrática:**
+
+```{r}
+m2 <- lm(height ~ age + I(age^2), data = Loblolly)
+summary(m2)
+```
+
+**Gráfico:**
+
+```{r}
+x <- Loblolly$age
+y <- Loblolly$height
+
+plot(height ~ age, data = Loblolly, pch = 19, col = "steelblue")
+
+xx <- seq(min(x), max(x), length.out = 200)
+
+lines(xx, predict(m1, newdata = data.frame(age = xx)), col = "red", lwd = 2)
+lines(xx, predict(m2, newdata = data.frame(age = xx)), col = "darkgreen", lwd = 2)
+
+legend("topleft",
+  legend = c("Linear", "Quadrático"),   bty = "n",
+  col = c("red", "darkgreen"),
+  lwd = 1.5)
+```
+
+
+
+# 10. Um resultado surpreendente
+
+- Visualmente: a parábola parece muito melhor do que a reta.
+- Mas numericamente:
+  - a melhoria no:  $\quad R^2$  
+    não parece tão dramática.
+
+Isso nos mostra algo importante.
+
+- Nem sempre uma melhoria visual produz uma grande alteração nas medidas numéricas.
+
+Portanto precisamos analisar cuidadosamente os critérios utilizados.
+
+
+# 11. O problema da complexidade
+
+- Considere três modelos:
+
+  - linear;
+  - quadrático;
+  - cúbico.
+
+- À medida que aumentamos a ordem:
+
+  - aumenta a flexibilidade;
+  - aumenta o número de parâmetros;
+  - aumenta o risco de sobreajuste.
+
+- Naturalmente: **um modelo mais complexo tende a ajustar melhor os dados observados**.
+
+  - Mas isso não significa que ele seja a melhor escolha.
+
+
+
+# 12. Ajustando modelos mais complexos
+
+Imagine que continuamos adicionando termos: $\quad x^3, x^4, x^5, \ldots$
+
+O erro de ajuste quase sempre diminuirá.  
+Mas eventualmente estaremos apenas modelando ruído.
+
+É justamente para evitar esse problema que surgem critérios como: $\quad AIC \quad e \quad BIC$  
+que veremos posteriormente.
+
+
+# 13. Introduzindo o AIC
+
+- AIC significa: $\quad \boxed{\quad\text{Akaike Information Criterion}\quad}$   
+  Foi desenvolvido para comparar modelos concorrentes.
+
+- O objetivo do AIC é equilibrar:
+
+  - qualidade de ajuste;
+  - complexidade do modelo.
+
+- Em outras palavras:
+
+  - um modelo recebe crédito por ajustar bem os dados,
+  - mas paga uma penalidade quando se torna excessivamente complicado.
+
+> Essa é exatamente a filosofia da parcimônia transformada em uma fórmula matemática.
+
+
+
+# 14. O que o AIC tenta fazer?
+
+Uma questão fundamental da modelagem estatística é:
+
+- Como recompensar um modelo que se ajusta bem aos dados  
+  sem incentivar complexidade excessiva?
+
+
+- Se utilizarmos apenas uma medida de erro, como: $\quad SSE \quad$ (Sum of Squared Errors)  
+  modelos maiores quase sempre parecerão melhores.  
+  Por quê?  
+  Porque possuem mais parâmetros.
+
+- Mais parâmetros geralmente significam:
+  - maior flexibilidade;
+  - menor erro de ajuste;
+  - maior risco de sobreajuste.
+
+Precisamos de um mecanismo de compensação.
+
+
+
+# 15. A filosofia do AIC
+
+O AIC tenta equilibrar duas forças.
+
+- Primeira força: Ajustar bem os dados.
+- Segunda força: Manter o modelo simples.
+
+- Assim:  
+  **um modelo recebe uma recompensa por reduzir erro,**  
+  **mas recebe uma punição por aumentar o número de parâmetros.**
+
+Essa é a essência do Critério de Informação de Akaike.
+
+
+
+# 16. Forma simplificada do AIC
+
+Existem várias formas equivalentes do AIC.
+
+- O curso enfatiza uma forma conceitual simples: $\quad \boxed{\quad AIC = \text{Erro} + \text{Penalidade}\quad}$
+- onde:
+  - o primeiro termo mede qualidade do ajuste;
+  - o segundo termo penaliza complexidade.
+
+Não é necessário memorizar a expressão completa.  
+O mais importante é compreender a lógica.
+
+
+
+# 17. Interpretando o AIC
+
+Suponha dois modelos.
+
+- Modelo A: $\quad$ AIC = 520
+- Modelo B: $\quad$ AIC = 505
+
+Qual é o melhor?
+
+- Resposta: $\quad 505 < 520$
+  - **Portanto: Modelo B.**
+
+No AIC: $\quad \boxed{\quad \text{Menor é melhor}\quad}$
+
+
+# 18. Regra prática
+
+- Ao comparar diversos modelos:
+  - calcule o AIC para cada um;
+  - escolha o menor valor.
+
+- Naturalmente:
+  - outras informações também devem ser consideradas.
+
+> Mas o AIC frequentemente fornece uma excelente orientação inicial.
+
+
+
+# 19. Introduzindo a SSE
+
+- Outra medida importante é: $\quad\boxed{\quad SSE = \sum e_i^2\quad}$
+  - conhecida como: **Sum of Squared Errors**.
+  - Ou: **Soma dos Erros Quadrados**.
+
+
+
+# 20. Interpretação da SSE
+
+|Para cada observação:|Dev|
+|-|-|
+|calculamos o erro:|$e_i = y_i-\hat y_i$|
+|Elevamos ao quadrado:|$e_i^2$|
+|Somamos todos eles:|$SSE = \sum e_i^2$|
+
+
+- **Quanto menor: melhor o ajuste**.
+
+
+
+# 21. A limitação da SSE
+
+Embora a SSE seja extremamente útil, ela possui uma limitação importante.  
+Ela não penaliza complexidade.
+
+- Por exemplo:
+  - Modelo A: SSE = 100
+  - Modelo B: SSE = 95
+
+Pode parecer que o Modelo B é melhor.
+
+- Mas e se:
+  - Modelo A possuir 2 parâmetros;
+  - Modelo B possuir 20 parâmetros?
+
+A pequena redução na SSE talvez não justifique a enorme complexidade adicional.
+
+> É justamente aí que o AIC se torna valioso.
+
+
+
+# 22. Simulação de um AR(2)
+
+Para estudar essas ideias o curso utiliza uma simulação.
+
+- Geramos: $\quad AR(2)$
+- com:
+  - `phi.1 = 0.7`
+  - `phi.2 = -0.2`
+- e:
+  - `n = 2000` observações.
+
+Como conhecemos o processo gerador dos dados,  
+podemos verificar se o procedimento de seleção funciona corretamente.
+
+
+
+# 23. Produzindo a série temporal
+
+Código utilizado no curso:
+
+```{r}
+set.seed(123)
+
+data.ts = arima.sim(n=2000, list(ar=c(.7,-.2)))
+```
+
+Em seguida produzimos:
+
+```{r}
+#| fig-width: 8
+#| fig-height: 7
+par(mfrow=c(3,1))
+
+plot(data.ts)
+acf(data.ts)
+pacf(data.ts)
+```
+
+
+# 24. O que observamos?
+
+- A série temporal apresenta:
+
+  - dependência temporal;
+  - comportamento estacionário.
+
+- A ACF apresenta um padrão de decaimento gradual.
+
+- A PACF apresenta aproximadamente:
+
+  - lag 1 significativo;
+  - lag 2 significativo.
+
+Resultado consistente com: $\quad AR(2)$
+
+Mas queremos uma medida mais objetiva.  
+Queremos construir uma avaliação numérica.
+
+
+
+# 25. Ajustando modelos concorrentes
+
+Agora ajustamos uma sequência de modelos.
+
+- Primeiro: $\quad AR(1)$
+- Depois: $\quad AR(2)$
+- Em seguida: $\quad AR(3)$
+- E continuamos: $\quad AR(4)\quad$ e $\quad AR(5)$
+
+A ideia é verificar qual modelo apresenta melhor qualidade.
+
+
+# 26. Estimando os modelos
+
+Utilizamos: `arima()`
+
+- **Por exemplo:** $\quad AR(1)$
+
+```{r}
+ds = arima(data.ts, order=c(1,0,0))
+ds
+```
+
+
+- **Enquando:**  $\quad AR(2)$
+
+```{r}
+arima(data.ts, order=c(2,0,0))
+```
+
+
+
+# 27. Obtendo o AIC
+
+Após o ajuste:
+
+```{r}
+m = arima(data.ts, order=c(2,0,0))
+cat("AIC:", m$aic)
+```
+
+retorna o valor do AIC.  
+Esse número nos permite comparar diferentes candidatos.
+
+
+# 28. Obtendo os resíduos
+
+- Também podemos recuperar: `resid(m)`  
+  que contém os erros do modelo.
+
+- A partir deles calculamos a SSE.
+
+```{r}
+cat("SSE:", sum(resid(m)^2))
+```
+
+> Esse valor representa o erro agregado do modelo.
+
+
+
+# 29. Construindo uma tabela de comparação
+
+O procedimento é simples.
+
+- Para cada valor de: $\quad p = 1,2,3,4,5$
+
+- calculamos:
+
+  - coeficientes;
+  - AIC;
+  - SSE.
+
+Depois colocamos tudo em uma tabela.  
+**É exatamente essa tabela que utilizaremos para tomar decisões**.
+
+
+
+
+
+# 30. Resultados da comparação
+
+Resultados:
+
+```{r}
+m1 = arima(data.ts, order=c(1,0,0))
+m2 = arima(data.ts, order=c(2,0,0))
+m3 = arima(data.ts, order=c(3,0,0))
+m4 = arima(data.ts, order=c(4,0,0))
+m5 = arima(data.ts, order=c(5,0,0))
+
+resultados <- data.frame(
+  Coeficientes_estimados = c("AR(1)", "AR(2)", "AR(3)", "AR(4)", "AR(5)"),
+  AIC = c(m1$aic, m2$aic, m3$aic, m4$aic, m5$aic),
+  SSE = c(
+    sum(resid(m1)^2), 
+    sum(resid(m2)^2), 
+    sum(resid(m3)^2), 
+    sum(resid(m4)^2), 
+    sum(resid(m5)^2)))
+
+knitr::kable(resultados, digits = 3, caption = "Comparação de Modelos AR(p) com AIC e SSE")
+
+```
+
+
+- A análise visual dos resultados mostra um padrão interessante.
+
+
+
+# 31. Comportamento da SSE
+
+- Ao passar de: $\quad AR(1)$
+- para: $\quad AR(2)$
+
+- **observamos uma queda significativa na SSE**.
+
+  - Isso indica que o segundo coeficiente adiciona informação importante ao modelo.
+  - O ganho é real.
+  - O modelo melhora substancialmente.
+
+
+
+# 32. O que acontece depois?
+
+- Ao passar para: $\quad AR(3), AR(4) \text{ e } AR(5)$
+
+  - continuamos observando pequenas reduções na SSE.
+  - Mas essas reduções são muito menores.
+
+- Em outras palavras:
+  - **o grande ganho ocorreu quando passamos de**: $\quad AR(1) \quad\rightarrow\quad AR(2)$
+
+- Após isso: as melhorias tornam-se marginais.
+
+
+# 33. Interpretando a SSE
+
+- Se analisarmos apenas a SSE,
+
+  - poderíamos concluir: "*Quanto maior a ordem, melhor o modelo*."
+
+Tecnicamente isso costuma ser verdade.  
+Modelos maiores quase sempre ajustam os dados observados melhor.
+
+> Entretanto: *essa não é uma estratégia inteligente de modelagem*.
+
+
+
+# 34. Analisando o AIC
+
+- Agora examinamos: $\quad AIC$  
+  O padrão encontrado é muito semelhante.
+
+- Existe uma redução importante ao passar de: $\quad AR(1) \quad\rightarrow\quad AR(2)$
+
+- Depois disso: os valores de AIC praticamente param de melhorar.  
+Em outras palavras, adicionar mais parâmetros produz ganhos muito pequenos.
+
+
+
+# 35. Gráfico tipo Scree
+
+- Representação de:
+  - SSE;
+  - AIC;
+  - como funções da ordem: $\quad p$
+
+Obtendo gráficos semelhantes aos scree plots utilizados em análise multivariada.
+
+
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+par(mfrow = c(1,2))
+
+plot(1:5, resultados$AIC,
+  type = "b", pch = 19, lwd = 2, xlab = "Ordem p", ylab = "AIC", main = "AIC x Ordem")
+plot(1:5, resultados$SSE,
+  type = "b", pch = 19, lwd = 2, xlab = "Ordem p", ylab = "SSE", main = "SSE x Ordem")
+
+```
+
+
+- Nesses gráficos buscamos: um ponto de estabilização.  
+Um ponto onde os ganhos adicionais tornam-se menores.
+
+
+# 36. O "cotovelo" do gráfico
+
+- Visualmente observamos:
+
+  - uma queda forte até: $\quad AR(2)$
+  - Depois: a curva praticamente estabiliza.
+
+Esse comportamento é frequentemente chamado de: `Elbow Point` ou `Ponto de Cotovelo`  
+**Esse ponto geralmente sugere a complexidade adequada do modelo**.
+
+
+# 37. Qual modelo escolher?
+
+Considere os seguintes fatos.
+
+O modelo: $\quad AR(2)$
+
+- apresenta:
+  - grande redução de SSE;
+  - grande redução de AIC.
+
+Os modelos: $\quad AR(3), AR(4) \text{ e } AR(5)$
+
+- apresentam:
+  - melhorias pequenas;
+  - aumento da complexidade.
+
+Qual é a escolha mais sensata?
+  - Resposta: $\quad\boxed{\quad AR(2) \quad}$
+
+
+
+# 38. O papel da PACF
+
+Observe algo interessante.
+
+- para concluir/definir: $\quad AR(2)$
+
+  - Anteriormente utilizamos: PACF
+
+  - **Agora estamos utilizando: AIC e SSE**
+
+Chegamos exatamente à mesma conclusão.  
+Isso aumenta nossa confiança na escolha do modelo.
+
+
+
+# 39. A combinação das ferramentas
+
+Em aplicações reais raramente utilizamos apenas uma ferramenta.
+
+- Normalmente combinamos:
+
+  - gráfico da série;
+  - ACF;
+  - PACF;
+  - AIC;
+  - SSE.
+
+Cada ferramenta fornece uma evidência adicional.  
+Uma boa decisão normalmente surge da concordância entre elas.
+
+
+
+# 40. Obtendo o SSE em R
+
+- Estimativa do modelo: `m = arima(data.ts, order=c(p,0,0))`
+- SSE: `sum(resid(m)^2)`
+  - onde: `resid(m)`  
+    retorna os resíduos do modelo.  
+    Elevamos cada erro ao quadrado e somamos.
+
+Obtendo: $\quad SSE$
+
+
+
+# 41. Obtendo o AIC em R
+
+- Após ajustar o modelo: `m$aic`
+  - retorna diretamente o Critério de Informação de Akaike.
+  - Isso torna extremamente simples comparar vários candidatos.
+
+
+
+# 42. Estratégia prática
+
+|Em problemas reais:|Dev|
+|-|-|
+|Passo 1:|Escolha alguns modelos candidatos|
+|Passo 2:|Ajuste todos eles|
+|Passo 3:|Calcule AIC e SSE|
+|Passo 4:|Compare os resultados|
+|Passo 5:|Procure o menor AIC|
+|Passo 6:|Verifique se a melhoria justifica a complexidade adicional|
+
+
+# 43. O que aprendemos?
+
+Nesta aula aprendemos:
+
+- que estimar parâmetros não é suficiente;
+- que precisamos selecionar a ordem adequada;
+- o conceito de qualidade de modelo;
+- o conceito de parcimônia;
+- o Critério de Informação de Akaike;
+- a Soma dos Erros Quadrados;
+- como comparar modelos concorrentes;
+- como utilizar AIC e SSE para escolher a ordem de um modelo.
+
+Resultado conceitual central: $\quad\boxed{\quad\text{Bom ajuste} + \text{Baixa complexidade} = \text{Bom modelo}\quad}$
+
+
+
+# 44. Resumo do módulo até aqui
+
+- Módulo 4:
+
+  - identificação via ACF;
+  - identificação via PACF;
+  - Yule-Walker;
+  - estimação de parâmetros.
+
+- Módulo 5:
+
+  - comparação de modelos;
+  - seleção de ordem;
+  - qualidade do modelo.
+
+
+- Agora deixamos de perguntar: "Quais são os coeficientes?"
+
+- e passamos a perguntar: *"Qual modelo devemos usar?"*
+
+
+
+# 45. Exercícios guiados
+
+## Exercício 1
+
+Qual a principal limitação da SSE?
+
+### Resolução
+
+A SSE mede apenas a qualidade do ajuste.
+
+---
+
+Ela não penaliza complexidade.
+
+---
+
+Consequentemente:
+
+modelos grandes tendem a parecer melhores mesmo quando introduzem parâmetros desnecessários.
+
+---
+
+## Exercício 2
+
+Qual a principal vantagem do AIC?
+
+### Resolução
+
+O AIC considera simultaneamente:
+
+- qualidade do ajuste;
+- número de parâmetros.
+
+---
+
+Ele recompensa modelos que reduzem erro,
+
+mas penaliza complexidade excessiva.
+
+---
+
+## Exercício 3
+
+Ao comparar dois modelos, qual valor de AIC deve ser escolhido?
+
+### Resolução
+
+O menor.
+
+---
+
+Por exemplo:
+
+```text
+Modelo A: AIC = 520
+
+Modelo B: AIC = 505
+```
+
+---
+
+Escolhemos:
+
+```text
+Modelo B
+```
+
+porque:
+
+$$
+505 < 520
+$$
+
+---
+
+## Exercício 4
+
+Por que o modelo AR(5) nem sempre é preferível ao AR(2)?
+
+### Resolução
+
+Embora o AR(5) normalmente produza um ajuste ligeiramente melhor,
+
+ele também possui mais parâmetros.
+
+---
+
+Se a redução no erro for pequena,
+
+a complexidade adicional não é justificada.
+
+---
+
+O princípio da parcimônia favorece o modelo mais simples.
+
+---
+
+## Exercício 5
+
+Explique o papel conjunto de:
+
+- PACF;
+- AIC;
+- SSE.
+
+### Resolução
+
+A PACF sugere modelos plausíveis.
+
+---
+
+A SSE mede a qualidade do ajuste.
+
+---
+
+O AIC equilibra ajuste e complexidade.
+
+---
+
+Juntas,
+
+essas ferramentas auxiliam na seleção de um modelo adequado e parcimonioso.
+
+---
+
+# 46. Preparação para a próxima aula
+
+Até agora estudamos:
+
+- modelos AR;
+- modelos MA;
+- qualidade de modelos.
+
+---
+
+Na próxima aula combinaremos formalmente essas duas famílias de modelos.
+
+---
+
+Introduziremos:
+
+$$
+\boxed{
+ARMA(p,q)
+}
+$$
+
+que reúne:
+
+- componentes autoregressivos;
+- componentes de média móvel;
+
+em um único modelo.

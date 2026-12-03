@@ -1,0 +1,1103 @@
+---
+title: "Module 5 — Ljung-Box Q Statistic"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- o que é a estatística Q de Ljung-Box;
+- como testar autocorrelação em uma série temporal;
+- formular hipóteses nula e alternativa;
+- interpretar valores-p;
+- utilizar o teste Box.test() no R;
+- avaliar resíduos de modelos ARIMA;
+- compreender o papel do Ljung-Box na seleção de modelos.
+
+Trecho do curso:
+
+> "We will use this test on the residuals to see whether there is autocorrelation or not."
+
+---
+
+# 2. Motivação
+
+Até agora utilizamos várias ferramentas para modelar séries temporais:
+
+- ACF;
+- PACF;
+- AIC;
+- SSE.
+
+---
+
+Essas ferramentas ajudam a responder perguntas como:
+
+- Existe dependência temporal?
+- Qual deve ser a ordem do modelo?
+- Qual modelo apresenta melhor ajuste?
+
+---
+
+Entretanto ainda falta responder uma questão fundamental.
+
+---
+
+# 3. Uma pergunta importante
+
+Depois de ajustar um modelo:
+
+$$
+AR(p)
+$$
+
+ou
+
+$$
+ARMA(p,q)
+$$
+
+ou
+
+$$
+ARIMA(p,d,q)
+$$
+
+---
+
+como saber se o modelo capturou toda a estrutura temporal?
+
+---
+
+Ou seja:
+
+ainda restou autocorrelação nos resíduos?
+
+---
+
+# 4. O cenário ideal
+
+Após ajustarmos um bom modelo,
+
+o que sobra deve ser apenas:
+
+$$
+\boxed{
+\text{Ruído Branco}
+}
+$$
+
+---
+
+Os resíduos não deveriam conter:
+
+- padrão;
+- memória;
+- autocorrelação.
+
+---
+
+Caso contrário:
+
+o modelo está deixando informação não explicada para trás.
+
+---
+
+# 5. Como verificar isso?
+
+Uma possibilidade é utilizar:
+
+- ACF dos resíduos;
+- PACF dos resíduos.
+
+---
+
+Entretanto queremos uma medida numérica objetiva.
+
+---
+
+É justamente para isso que existe o teste de:
+
+$$
+\boxed{
+\text{Ljung-Box}
+}
+$$
+
+---
+
+# 6. Origem histórica
+
+O curso menciona dois trabalhos importantes.
+
+---
+
+Primeiro:
+
+Box e Pierce (1970).
+
+---
+
+Depois:
+
+Ljung e Box (1978).
+
+---
+
+A segunda versão introduziu melhorias para amostras finitas.
+
+---
+
+Atualmente a estatística de Ljung-Box é a mais utilizada.
+
+---
+
+# 7. O objetivo do teste
+
+O teste procura responder:
+
+Existe autocorrelação significativa na série?
+
+---
+
+Ou equivalentemente:
+
+As autocorrelações observadas poderiam ser atribuídas apenas ao acaso?
+
+---
+
+# 8. Formulação das hipóteses
+
+Hipótese nula:
+
+$$
+H_0:
+\rho_1=\rho_2=\cdots=\rho_m=0
+$$
+
+---
+
+Ou seja:
+
+não existe autocorrelação significativa até o lag:
+
+$$
+m
+$$
+
+---
+
+# 9. Hipótese alternativa
+
+Hipótese alternativa:
+
+$$
+H_1:
+\text{existe pelo menos um}
+\;
+\rho_i
+\neq
+0
+$$
+
+---
+
+Portanto:
+
+há evidência de dependência temporal.
+
+---
+
+# 10. Interpretação intuitiva
+
+Sob:
+
+$$
+H_0
+$$
+
+---
+
+a série se comporta como:
+
+ruído branco.
+
+---
+
+Sob:
+
+$$
+H_1
+$$
+
+---
+
+a série apresenta alguma estrutura temporal.
+
+---
+
+# 11. A estatística de Box-Pierce
+
+Historicamente surgiu primeiro:
+
+$$
+Q^*(m)
+=
+T
+\sum_{k=1}^{m}
+r_k^2
+$$
+
+---
+
+onde:
+
+$$
+T
+$$
+
+é o tamanho da amostra.
+
+---
+
+e:
+
+$$
+r_k
+$$
+
+é a autocorrelação amostral.
+
+---
+
+# 12. A estatística de Ljung-Box
+
+A versão utilizada atualmente é:
+
+$$
+Q(m)
+=
+T(T+2)
+\sum_{k=1}^{m}
+\frac{r_k^2}
+     {T-k}
+$$
+
+---
+
+Essa modificação melhora o desempenho em amostras finitas.
+
+---
+
+É exatamente essa estatística que o R utiliza.
+
+---
+
+# 13. O papel da estatística Q
+
+Observe o que ocorre.
+
+---
+
+Se as autocorrelações forem pequenas:
+
+$$
+r_k
+\approx
+0
+$$
+
+---
+
+então:
+
+$$
+Q(m)
+$$
+
+também será pequeno.
+
+---
+
+Isso favorece:
+
+$$
+H_0
+$$
+
+---
+
+# 14. Quando Q cresce?
+
+Quando existem autocorrelações significativas,
+
+os termos:
+
+$$
+r_k^2
+$$
+
+crescem.
+
+---
+
+Consequentemente:
+
+$$
+Q(m)
+$$
+
+também cresce.
+
+---
+
+A evidência contra:
+
+$$
+H_0
+$$
+
+fica mais forte.
+
+---
+
+# 15. Distribuição de referência
+
+O resultado teórico importante é:
+
+$$
+Q(m)
+\sim
+\chi^2(m)
+$$
+
+aproximadamente.
+
+---
+
+Ou seja:
+
+a estatística segue uma distribuição Qui-Quadrado com:
+
+$$
+m
+$$
+
+graus de liberdade.
+
+---
+
+Essa aproximação permite realizar testes de hipótese.
+
+---
+
+
+# 16. Regra de decisão
+
+Em teoria poderíamos comparar:
+
+$$
+Q(m)
+$$
+
+com um valor crítico da distribuição:
+
+$$
+\chi^2
+$$
+
+---
+
+Se:
+
+$$
+Q(m)
+>
+\chi^2_{1-\alpha,m}
+$$
+
+---
+
+rejeitamos:
+
+$$
+H_0
+$$
+
+---
+
+e concluímos que existe autocorrelação significativa.
+
+---
+
+Entretanto:
+
+na prática raramente fazemos isso manualmente.
+
+---
+
+# 17. O papel do valor-p
+
+Os softwares modernos calculam automaticamente:
+
+- estatística Q;
+- graus de liberdade;
+- valor-p.
+
+---
+
+Assim a decisão torna-se muito simples.
+
+---
+
+# 18. Regra prática com valor-p
+
+Se:
+
+$$
+p\text{-valor}
+<
+\alpha
+$$
+
+---
+
+rejeitamos:
+
+$$
+H_0
+$$
+
+---
+
+e concluímos:
+
+```text
+Existe autocorrelação significativa.
+```
+
+---
+
+Por outro lado:
+
+se
+
+$$
+p\text{-valor}
+>
+\alpha
+$$
+
+---
+
+não rejeitamos:
+
+$$
+H_0
+$$
+
+---
+
+e concluímos:
+
+```text
+Não há evidência suficiente de autocorrelação.
+```
+
+---
+
+# 19. Nível de significância
+
+Os valores mais comuns são:
+
+$$
+\alpha=0.05
+$$
+
+ou
+
+$$
+\alpha=0.01
+$$
+
+---
+
+Ao longo do curso:
+
+normalmente utilizaremos:
+
+$$
+0.05
+$$
+
+---
+
+# 20. Como escolher m?
+
+Uma pergunta natural é:
+
+Qual valor utilizar para:
+
+$$
+m
+$$
+
+?
+
+---
+
+Ou seja:
+
+quantos lags devemos analisar?
+
+---
+
+# 21. Recomendação do curso
+
+O professor sugere:
+
+$$
+m
+=
+\ln(T)
+$$
+
+---
+
+onde:
+
+$$
+T
+$$
+
+representa o tamanho da série temporal.
+
+---
+
+Essa não é a única escolha possível.
+
+---
+
+Mas é uma regra prática bastante utilizada.
+
+---
+
+# 22. Implementação em R
+
+Felizmente o R realiza todos os cálculos automaticamente.
+
+---
+
+A função utilizada é:
+
+```r
+Box.test()
+```
+
+---
+
+# 23. Exemplo básico
+
+Suponha uma série:
+
+```r
+x
+```
+
+---
+
+Podemos executar:
+
+```r
+Box.test(
+ x,
+ lag=
+ log(length(x))
+)
+```
+
+---
+
+O R retornará:
+
+- estatística;
+- graus de liberdade;
+- valor-p.
+
+---
+
+# 24. Interpretando a saída
+
+Uma saída típica possui a forma:
+
+```text
+Box-Ljung test
+
+X-squared = ...
+
+df = ...
+
+p-value = ...
+```
+
+---
+
+O elemento mais importante para nós será:
+
+```text
+p-value
+```
+
+---
+
+# 25. Como interpretar o valor-p?
+
+Exemplo:
+
+```text
+p-value = 0.72
+```
+
+---
+
+Temos:
+
+$$
+0.72>0.05
+$$
+
+---
+
+Logo:
+
+não rejeitamos
+
+$$
+H_0
+$$
+
+---
+
+Não há evidência de autocorrelação.
+
+---
+
+# 26. Outro exemplo
+
+Agora suponha:
+
+```text
+p-value = 0.0002
+```
+
+---
+
+Temos:
+
+$$
+0.0002<0.05
+$$
+
+---
+
+Portanto:
+
+rejeitamos
+
+$$
+H_0
+$$
+
+---
+
+Concluímos que existe autocorrelação significativa.
+
+---
+
+# 27. Onde o teste será utilizado?
+
+O curso utiliza o teste em dois momentos.
+
+---
+
+Primeiro:
+
+para verificar se uma série temporal apresenta dependência temporal.
+
+---
+
+Segundo:
+
+para analisar os resíduos de modelos ajustados.
+
+---
+
+Essa segunda aplicação é particularmente importante.
+
+---
+
+# 28. O uso em resíduos
+
+Suponha que ajustamos:
+
+$$
+ARIMA(1,1,1)
+$$
+
+---
+
+Obtendo resíduos:
+
+```r
+residuals(modelo)
+```
+
+---
+
+Pergunta:
+
+os resíduos ainda possuem correlação?
+
+---
+
+Resposta:
+
+aplicamos:
+
+```r
+Box.test(
+ residuals(modelo)
+)
+```
+
+---
+
+# 29. O cenário ideal
+
+Queremos que os resíduos sejam:
+
+$$
+\boxed{
+\text{Ruído Branco}
+}
+$$
+
+---
+
+Portanto:
+
+o resultado desejado é:
+
+```text
+Valor-p grande
+```
+
+---
+
+Ou seja:
+
+não rejeitar
+
+$$
+H_0
+$$
+
+---
+
+# 30. Um erro comum
+
+Muitos estudantes interpretam incorretamente o resultado.
+
+---
+
+Eles acreditam que um valor-p pequeno é desejável.
+
+---
+
+Para resíduos isso está errado.
+
+---
+
+Valor-p pequeno significa:
+
+```text
+Ainda existe estrutura temporal.
+```
+
+---
+
+Ou seja:
+
+o modelo falhou em capturar parte da dinâmica.
+
+---
+
+# 31. Valor-p grande é bom
+
+Quando analisamos resíduos,
+
+queremos:
+
+```text
+Valor-p grande
+```
+
+---
+
+Porque isso sugere:
+
+- ausência de autocorrelação;
+- ausência de estrutura restante;
+- ajuste satisfatório.
+
+---
+
+# 32. Conectando todas as ferramentas
+
+Observe como o processo de modelagem está ficando completo.
+
+---
+
+Primeiro:
+
+- ACF;
+- PACF.
+
+---
+
+Depois:
+
+- AIC;
+- SSE.
+
+---
+
+Agora:
+
+- Ljung-Box.
+
+---
+
+Cada ferramenta responde uma pergunta diferente.
+
+---
+
+# 33. Resumo das ferramentas
+
+PACF:
+
+```text
+Qual ordem AR?
+```
+
+---
+
+ACF:
+
+```text
+Qual ordem MA?
+```
+
+---
+
+AIC:
+
+```text
+Qual modelo é mais parcimonioso?
+```
+
+---
+
+Ljung-Box:
+
+```text
+Ainda existe autocorrelação?
+```
+
+---
+
+# 34. O que aprendemos?
+
+Nesta aula aprendemos:
+
+- a definição da estatística Q de Ljung-Box;
+- as hipóteses do teste;
+- a interpretação do valor-p;
+- a implementação através de Box.test();
+- como verificar autocorrelação;
+- como validar resíduos de modelos ARIMA.
+
+---
+
+Resultado principal:
+
+$$
+\boxed{
+\text{Bom modelo}
+\Longrightarrow
+\text{Resíduos sem autocorrelação}
+}
+$$
+
+---
+
+# 35. Exercícios guiados
+
+## Exercício 1
+
+Qual é a hipótese nula do teste de Ljung-Box?
+
+### Resolução
+
+$$
+H_0:
+\rho_1=
+\rho_2=
+\cdots=
+\rho_m=
+0
+$$
+
+---
+
+Ou seja:
+
+não existe autocorrelação significativa até o lag:
+
+$$
+m
+$$
+
+---
+
+## Exercício 2
+
+Qual é a hipótese alternativa?
+
+### Resolução
+
+Existe pelo menos uma autocorrelação diferente de zero.
+
+---
+
+Portanto:
+
+há dependência temporal na série.
+
+---
+
+## Exercício 3
+
+Como interpretamos:
+
+```text
+p-value = 0.001
+```
+
+?
+
+### Resolução
+
+Como:
+
+$$
+0.001<0.05
+$$
+
+---
+
+rejeitamos:
+
+$$
+H_0
+$$
+
+---
+
+Existe autocorrelação significativa.
+
+---
+
+## Exercício 4
+
+Como interpretamos:
+
+```text
+p-value = 0.63
+```
+
+?
+
+### Resolução
+
+Como:
+
+$$
+0.63>0.05
+$$
+
+---
+
+não rejeitamos:
+
+$$
+H_0
+$$
+
+---
+
+Não existe evidência suficiente de autocorrelação.
+
+---
+
+## Exercício 5
+
+Ao analisar resíduos, qual tipo de resultado desejamos?
+
+### Resolução
+
+Desejamos:
+
+```text
+Valor-p grande
+```
+
+---
+
+Pois isso sugere que os resíduos se comportam como ruído branco.
+
+---
+
+# 36. Preparação para a próxima aula
+
+Agora possuímos praticamente todas as ferramentas de modelagem estudadas no curso:
+
+- ACF;
+- PACF;
+- AIC;
+- SSE;
+- ARIMA;
+- Ljung-Box.
+
+---
+
+Na próxima aula utilizaremos todas elas simultaneamente em um conjunto de dados real:
+
+$$
+\boxed{
+\text{Daily Female Births in California, 1959}
+}
+$$
+
+---
+
+Esse estudo de caso servirá para consolidar todo o conteúdo desenvolvido ao longo do módulo.
