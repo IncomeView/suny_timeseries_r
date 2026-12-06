@@ -34,76 +34,33 @@ Trecho do curso:
 
 Na aula anterior desenvolvemos a teoria dos modelos ARMA.
 
----
+- Aprendemos que: $\quad ARMA(p,q)$
 
-Aprendemos que:
+- combina: 
+  - uma componente autoregressiva;
+  - uma componente de média móvel.
 
-$$
-ARMA(p,q)
-$$
+- Também vimos que: $\quad \phi(B)X_t = \beta(B)Z_t$  
+  fornece uma representação compacta desses modelos.
 
-combina:
+**Agora deixaremos a teoria**.  
 
-- uma componente autoregressiva;
-- uma componente de média móvel.
+- Nosso objetivo passa a ser:  
+  **ajustar modelos ARMA em dados reais**.
 
----
-
-Também vimos que:
-
-$$
-\phi(B)X_t
-=
-\beta(B)Z_t
-$$
-
-fornece uma representação compacta desses modelos.
-
----
-
-Agora deixaremos a teoria.
-
----
-
-Nosso objetivo passa a ser:
-
-ajustar modelos ARMA em dados reais.
-
----
 
 # 3. O conjunto de dados
 
-Utilizaremos a série temporal:
+Utilizaremos a série temporal: `discoveries`
 
-```r
-discoveries
-```
+- Esse conjunto de dados está disponível diretamente no R.
+- Ele registra:  
+  o número anual de descobertas científicas importantes.
+- Período aproximado: `1860–1959`
+- Cada observação representa:  
+  o número de descobertas registradas naquele ano.
 
----
 
-Esse conjunto de dados está disponível diretamente no R.
-
----
-
-Ele registra:
-
-o número anual de descobertas científicas importantes.
-
----
-
-Período aproximado:
-
-```text
-1860–1959
-```
-
----
-
-Cada observação representa:
-
-o número de descobertas registradas naquele ano.
-
----
 
 # 4. Por que esse conjunto é interessante?
 
@@ -113,837 +70,469 @@ O conjunto Discoveries é um excelente exemplo porque:
 - não parece ser apenas ruído;
 - não possui uma tendência extremamente forte;
 - permite comparar diversos modelos concorrentes.
+- Portanto:  
+*é um ótimo laboratório para explorar ARMA*.
 
----
-
-Portanto:
-
-é um ótimo laboratório para explorar ARMA.
-
----
 
 # 5. Visualizando a série
 
-Código:
-
-```r
-plot(
- discoveries,
- main="Discoveries"
-)
+```{r}
+plot(discoveries, main="Discoveries", lwd=1.5)
 ```
-
----
 
 Também utilizamos:
 
-```r
-stripchart(
- discoveries
-)
+```{r}
+stripchart(discoveries,
+  method = "stack", offset=.5, at=.1, pch = 19, col = "blue")
 ```
 
----
+- O stripchart é útil porque os dados são discretos.  
 
-O stripchart é útil porque os dados são discretos.
+  - Em vez de um histograma tradicional,  
+    ele nos mostra a distribuição das observações de forma bastante clara.
 
----
 
-Em vez de um histograma tradicional,
+```{r}
+hist(discoveries, main="Histograma")
+```
 
-ele nos mostra a distribuição das observações de forma bastante clara.
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+par(mfrow=c(1,2))
 
----
+plot(discoveries, main="Discoveries", lwd=1.5)
+stripchart(discoveries,
+  method = "stack", offset=.5, at=.1, pch = 19, col = "blue",
+  main="NUmber of Discoveries Dotplot", 
+  xlab="Number of major Scientific Discoveries in a year",
+  ylab="Frequency")
+
+```
+
+
 
 # 6. O que observamos?
 
 A série apresenta oscilações importantes.
 
----
+- Existem períodos de:
 
-Existem períodos de:
+  - muitas descobertas;
+  - poucas descobertas.
 
-- muitas descobertas;
-- poucas descobertas.
-
----
-
-Visualmente parece existir alguma estrutura temporal.
-
----
-
+*Visualmente parece existir alguma estrutura temporal*.  
 Não parece ser apenas ruído branco.
 
----
+
 
 # 7. Distribuição dos dados
 
-Ao observar o stripchart,
+Ao observar o stripchart,  
 
-o professor comenta que uma distribuição do tipo:
+- o professor comenta que uma distribuição do tipo: $\quad Poisson$  
+  poderia ser considerada como uma hipótese razoável.
 
-$$
-Poisson
-$$
-
-poderia ser considerada como uma hipótese razoável.
-
----
-
-Naturalmente:
-
-existem outras possibilidades.
-
----
+- Naturalmente:  
+  existem outras possibilidades.
 
 O importante é perceber que os dados são contagens inteiras.
 
----
+
 
 # 8. O próximo passo
 
 Queremos construir um modelo ARMA.
 
----
-
-Mas antes precisamos responder:
-
-$$
-\text{Quais valores escolher para }
-p
-\text{ e }
-q?
-$$
-
----
+- Mas antes precisamos responder:  
+  $\quad \text{Quais valores escolher para } p \text{ e } q?$
 
 Faremos novamente o procedimento habitual.
 
----
+- Analisaremos:
+  - ACF;
+  - PACF.
 
-Analisaremos:
-
-- ACF;
-- PACF.
-
----
 
 # 9. Relembrando a tabela clássica
 
 O curso utiliza uma tabela extremamente importante.
 
----
+|Case|Modelo:|Comportamento:|
+|-|-|-|
+|**Caso 1**|$AR(p)$| - ACF decai; <br> - PACF corta após p.|
+|**Caso 2**|$MA(q)$|- ACF corta após q; <br> - PACF decai.|
+|**Caso 3**|$ARMA(p,q)$|- ACF decai; <br> - PACF decai.|
 
-## Caso 1
 
-Modelo:
+- **No Caso 3 Nenhuma das duas funções apresenta corte limpo**.
 
-$$
-AR(p)
-$$
 
----
-
-Comportamento:
-
-- ACF decai;
-- PACF corta após p.
-
----
-
-## Caso 2
-
-Modelo:
-
-$$
-MA(q)
-$$
-
----
-
-Comportamento:
-
-- ACF corta após q;
-- PACF decai.
-
----
-
-## Caso 3
-
-Modelo:
-
-$$
-ARMA(p,q)
-$$
-
----
-
-Comportamento:
-
-- ACF decai;
-- PACF decai.
-
----
-
-Nenhuma das duas funções apresenta corte limpo.
-
----
 
 # 10. Um cuidado importante
 
-Na teoria:
-
-essas regras parecem muito claras.
-
----
+- Na teoria:  
+  essas regras parecem muito claras.
 
 Mas em aplicações reais as coisas são mais difíceis.
 
----
-
-As séries:
-
-- possuem ruído;
-- possuem amostras finitas;
-- podem apresentar valores extremos.
-
----
+- As séries:
+  - possuem ruído;
+  - possuem amostras finitas;
+  - podem apresentar valores extremos.
 
 Consequentemente:
 
-distinguir entre:
+- distinguir entre: `corte` e `decaimento`  
+  nem sempre é simples.
 
-```text
-corte
-```
 
-e
-
-```text
-decaimento
-```
-
-nem sempre é simples.
-
----
 
 # 11. Produzindo a ACF
 
-Código:
-
-```r
-acf(
- discoveries
-)
+```{r}
+acf(discoveries)
 ```
 
----
+- Agora começamos a observar evidências sobre a estrutura temporal da série.
 
-Agora começamos a observar evidências sobre a estrutura temporal da série.
-
----
 
 # 12. Produzindo a PACF
 
-Código:
-
-```r
-pacf(
- discoveries
-)
+```{r}
+pacf(discoveries)
 ```
 
----
+- Esses dois gráficos serão nossa principal ferramenta de diagnóstico.
 
-Esses dois gráficos serão nossa principal ferramenta de diagnóstico.
+```{r}
+#| fig-width: 8
+#| fig-height: 6
+par(mfrow = c(2,1))
+acf(discoveries)
+pacf(discoveries)
+```
 
----
+
 
 # 13. Interpretando a ACF
 
-O curso observa aproximadamente:
+- O curso observa aproximadamente:
+  - dois, talvez três  
+  lags relevantes.
 
-- dois;
-- talvez três;
-
-lags relevantes.
-
----
-
-Entretanto:
-
-não existe um corte extremamente abrupto.
-
----
+- Entretanto:  
+  não existe um corte extremamente abrupto.
 
 Visualmente parece existir um comportamento de cauda.
 
----
+- Ou seja:  
+  um decaimento gradual.
 
-Ou seja:
 
-um decaimento gradual.
-
----
 
 # 14. Interpretando a PACF
 
-A PACF apresenta um comportamento parecido.
+- A PACF apresenta um comportamento parecido.
 
----
+- Observamos:
+  - um pico claramente significativo;
+  - possivelmente um segundo pico;
+  - depois um decaimento gradual.
 
-Observamos:
-
-- um pico claramente significativo;
-- possivelmente um segundo pico;
-- depois um decaimento gradual.
-
----
-
-Novamente:
-
-não existe um corte perfeitamente definido.
-
----
+- Novamente:  
+  não existe um corte perfeitamente definido.
 
 Essa é uma característica importante dos dados reais.
 
----
+
 
 # 15. O problema da identificação visual
 
 Se estivéssemos analisando apenas os gráficos:
 
-talvez um estudante sugerisse:
+- talvez um estudante sugerisse: $\quad AR(1)$
 
-$$
-AR(1)
-$$
+- Outro poderia sugerir: $\quad AR(2)$
 
----
+- E alguém mais conservador poderia defender: $\quad ARMA(1,1)$
 
-Outro poderia sugerir:
+- Todos esses argumentos poderiam parecer razoáveis.  
+  Isso mostra uma limitação importante.
 
-$$
-AR(2)
-$$
+- ACF e PACF são ferramentas extremamente úteis,  
+  mas raramente produzem uma resposta definitiva.
 
----
 
-E alguém mais conservador poderia defender:
-
-$$
-ARMA(1,1)
-$$
-
----
-
-Todos esses argumentos poderiam parecer razoáveis.
-
----
-
-Isso mostra uma limitação importante.
-
----
-
-ACF e PACF são ferramentas extremamente úteis,
-
-mas raramente produzem uma resposta definitiva.
-
----
 
 # 16. A necessidade de modelos concorrentes
 
-Em situações como esta,
-
-o professor recomenda explicitamente:
+- Em situações como esta,  
+  o professor recomenda explicitamente:
 
 > try several competing models
 
----
+- Ou seja:  
+  testar vários modelos candidatos.
 
-Ou seja:
-
-ajustar vários modelos candidatos.
-
----
-
-Depois:
-
-comparar objetivamente sua qualidade.
-
----
+- Depois:  
+ comparar objetivamente sua qualidade.
 
 Essa abordagem é muito mais robusta.
 
----
 
 # 17. Construindo a lista de candidatos
 
-O curso considera:
-
-$$
-p=0,1,2,3
-$$
-
----
-
-e
-
-$$
-q=0,1,2,3
-$$
-
----
+- O curso considera: 
+  - $p=0,1,2,3 \quad$ e
+  - $q=0,1,2,3$
 
 Isso gera uma coleção razoável de modelos concorrentes.
 
----
-
-Por exemplo:
-
-$$
-ARMA(1,1)
-$$
-
-$$
-ARMA(2,1)
-$$
-
-$$
-ARMA(1,2)
-$$
-
-$$
-ARMA(2,2)
-$$
-
----
+- Por exemplo:
+  - $ARMA(1,1)$
+  - $ARMA(2,1)$
+  - $ARMA(1,2)$
+  - $ARMA(2,2)$
 
 e assim por diante.
 
----
+
 
 # 18. Ajustando modelos no R
 
-A função utilizada é:
+A função utilizada é: `arima()`
 
-```r
-arima()
-```
+- Exemplo: `fit = arima(discoveries, order=c(1,0,1))`
 
----
+- Observe: `(p,d,q)`
 
-Exemplo:
+- Nesse caso: 
+  - $p=1 \quad\to\quad$ um termo AR
+  - $d=0 \quad\to\quad$ nenhuma diferenciação
+  - $q=1 \quad\to\quad$ um termo MA
 
-```r
-arima(
- discoveries,
- order=c(1,0,1)
-)
-```
+- Portanto: $\quad ARMA(1,1)$
 
----
 
-Observe:
-
-```r
-(p,d,q)
-```
-
----
-
-Nesse caso:
-
-```r
-p=1
-d=0
-q=1
-```
-
----
-
-Portanto:
-
-$$
-ARMA(1,1)
-$$
-
----
 
 # 19. Avaliando os modelos
 
 Após ajustar cada candidato,
 
-extraímos:
+- extraímos: `fit$aic`
 
-```r
-modelo$aic
-```
+- que fornece: $\quad AIC$
 
----
+- Lembre:  
+  quanto menor o AIC,  
+  melhor o equilíbrio entre:
+  - ajuste;
+  - complexidade.
 
-que fornece:
 
-$$
-AIC
-$$
-
----
-
-Lembre:
-
-quanto menor o AIC,
-
-melhor o equilíbrio entre:
-
-- ajuste;
-- complexidade.
-
----
 
 # 20. Comparando os resultados
 
-Quando o professor executa essa comparação,
-
-obtém valores de AIC bastante próximos.
-
----
+- Quando o professor executa essa comparação,  
+  **obtém valores de AIC bastante próximos**.
 
 Isso é muito comum.
 
----
+- Na prática:  
+  raramente existe um vencedor absolutamente óbvio.
 
-Na prática:
+- Normalmente:  
+  existem vários candidatos razoáveis.
 
-raramente existe um vencedor absolutamente óbvio.
-
----
-
-Normalmente:
-
-existem vários candidatos razoáveis.
-
----
 
 # 21. O modelo com menor AIC
 
-Entre os modelos testados,
+```{r}
+m1 <- arima(discoveries, order = c(1,0,0))
+m2 <- arima(discoveries, order = c(0,0,1))
+m3 <- arima(discoveries, order = c(1,0,1))
+m4 <- arima(discoveries, order = c(2,0,1))
+m5 <- arima(discoveries, order = c(1,0,2))
 
-o melhor resultado de AIC ocorre aproximadamente para:
+aic_tab <- data.frame(
+  Modelo = c("AR(1)", "MA(1)", "ARMA(1,1)", "ARMA(2,1)", "ARMA(1,2)"),
+  AIC = c(m1$aic, m2$aic, m3$aic, m4$aic, m5$aic))
 
-$$
-\boxed{
-ARMA(1,1)
-}
-$$
-
----
-
-com valor próximo de:
-
-```text
-440.2
+aic_tab[order(aic_tab$AIC), ]
 ```
 
----
+- Entre os modelos testados,  
+  o melhor resultado de AIC ocorre aproximadamente para: $\quad\boxed{\quad ARMA(1,1) \quad}$
+
+- com valor próximo de: **440.2**
 
 Esse é o menor AIC encontrado entre os candidatos avaliados.
 
----
 
 # 22. Interpretando esse resultado
 
-O fato de:
+- O fato de: $\quad ARMA(1,1)$  
+  ter o menor AIC
+  não significa que seja o único modelo aceitável.
 
-$$
-ARMA(1,1)
-$$
+- Significa:  
+  apenas que ele oferece o melhor compromisso entre:
 
-ter o menor AIC
+  - ajuste;
+  - simplicidade.
 
-não significa que seja o único modelo aceitável.
-
----
-
-Significa:
-
-apenas que ele oferece o melhor compromisso entre:
-
-- ajuste;
-- simplicidade.
-
----
 
 Essa distinção é extremamente importante.
 
----
+
 
 # 23. O princípio da parcimônia novamente
 
-Suponha que:
+- Suponha que: $\quad ARMA(3,3)$  
+  produzisse um AIC ligeiramente menor.
 
-$$
-ARMA(3,3)
-$$
+- Por exemplo: **440.0** $\quad\text{vs}\quad$ **440.2**
 
-produzisse um AIC ligeiramente menor.
-
----
-
-Por exemplo:
-
-```text
-440.0
-```
-
-contra
-
-```text
-440.2
-```
-
----
-
-Vale a pena adicionar diversos parâmetros extras para uma melhoria tão pequena?
-
----
-
+Vale a pena adicionar diversos parâmetros extras para uma melhoria tão pequena?  
 Provavelmente não.
 
----
+- Aqui entra novamente: $\quad\boxed{\quad \text{Parcimônia}\quad}$
 
-Aqui entra novamente:
 
-$$
-\boxed{
-\text{Parcimônia}
-}
-$$
-
----
 
 # 24. Obtendo os coeficientes
 
-Após escolher:
+- Após escolher: $\quad ARMA(1,1)$  
+  produzimos:
 
-$$
-ARMA(1,1)
-$$
-
-produzimos:
-
-```r
-fit=
-arima(
- discoveries,
- order=c(1,0,1)
-)
-
+```{r}
+fit = arima(discoveries, order=c(1,0,1))
 fit
 ```
 
----
-
-O R retorna:
-
-- coeficientes AR;
-- coeficientes MA;
-- desvios padrão;
-- valor do AIC.
-
----
+- O R retorna:
+  - coeficientes AR;
+  - coeficientes MA;
+  - desvios padrão;
+  - valor do AIC.
 
 Tudo necessário para descrever o modelo.
 
----
+
 
 # 25. Existe uma alternativa automática
 
-Até agora fizemos todo o trabalho manualmente.
+- Até agora fizemos todo o trabalho manualmente.
+  Mas o R também possui ferramentas automáticas.
 
----
+- A principal delas é: `auto.arima()`
 
-Mas o R também possui ferramentas automáticas.
-
----
-
-A principal delas é:
-
-```r
-auto.arima()
-```
-
----
 
 # 26. Biblioteca forecast
 
 Precisamos carregar:
 
-```r
+```{r}
 library(forecast)
 ```
 
----
 
 Depois:
 
-```r
-auto.arima(
- discoveries
-)
+```{r}
+auto.arima(discoveries)
 ```
 
----
 
-O software examina automaticamente vários candidatos.
+- O software examina automaticamente vários candidatos.
 
----
+
 
 # 27. O que o auto.arima faz?
 
-Internamente ele:
-
-- ajusta vários modelos;
-- calcula critérios de seleção;
-- compara desempenho;
-- devolve uma recomendação.
-
----
+- Internamente ele:
+  - ajusta vários modelos;
+  - calcula critérios de seleção;
+  - compara desempenho;
+  - devolve uma recomendação.
 
 Tudo ocorre de forma automática.
 
----
 
 # 28. Um detalhe importante
 
 O curso faz um alerta.
 
----
-
-Quando a série temporal é longa,
-
-algumas aproximações computacionais podem ser utilizadas.
-
----
-
-O usuário pode controlar esse comportamento.
-
----
+- Quando a série temporal é longa,  
+  algumas aproximações computacionais podem ser utilizadas.
+- O usuário pode controlar esse comportamento.
 
 Exemplo:
 
-```r
-auto.arima(
- discoveries,
- approximation=FALSE
-)
+```{r}
+auto.arima(discoveries, approximation=FALSE)
 ```
 
----
+- Isso força uma busca mais completa.
 
-Isso força uma busca mais completa.
 
----
 
 # 29. Critérios alternativos
 
-Além do AIC,
-
-o auto.arima permite utilizar:
-
-- AIC;
-- AICc;
-- BIC.
-
----
+- Além do AIC,  
+  o **auto.arima** permite utilizar:
+  - AIC;
+  - AICc;
+  - BIC.
 
 Por exemplo:
+  -  `ic="bic"` $\quad\text{ou:}\quad$ `ic="aic"`
 
-```r
-ic="bic"
-```
 
----
-
-ou:
-
-```r
-ic="aic"
-```
-
----
 
 # 30. Resultados diferentes
 
-Dependendo do critério utilizado,
+- Dependendo do critério utilizado,  
+  modelos diferentes podem ser selecionados.
 
-modelos diferentes podem ser selecionados.
+- Por exemplo:
 
----
+  - o curso comenta que:
+    - AIC pode preferir um modelo;
+    - BIC pode preferir outro.
 
-Por exemplo:
 
-o curso comenta que:
-
-- AIC pode preferir um modelo;
-- BIC pode preferir outro.
-
----
-
-Isso não é um erro.
-
----
-
+Isso não é um erro.  
 Os critérios possuem filosofias diferentes.
 
----
 
 # 31. AIC versus BIC
 
-De forma simplificada:
+- De forma simplificada:  
+  - **AIC** tende a tolerar modelos um pouco maiores.
+  - **BIC** costuma aplicar uma penalização mais severa.
 
-AIC tende a tolerar modelos um pouco maiores.
+- Portanto:  
+  frequentemente produz modelos mais simples.
 
----
 
-BIC costuma aplicar uma penalização mais severa.
-
----
-
-Portanto:
-
-frequentemente produz modelos mais simples.
-
----
 
 # 32. O papel do analista
 
-Mesmo utilizando:
+- Mesmo utilizando: `auto.arima()`  
+  o trabalho intelectual não desaparece.
 
-```r
-auto.arima()
-```
+- Ainda precisamos:
+  - interpretar os resultados;
+  - avaliar a plausibilidade do modelo;
+  - comparar alternativas.
 
-o trabalho intelectual não desaparece.
+- O software auxilia.  
+  Mas a decisão final continua sendo humana.
 
----
 
-Ainda precisamos:
-
-- interpretar os resultados;
-- avaliar a plausibilidade do modelo;
-- comparar alternativas.
-
----
-
-O software auxilia.
-
----
-
-Mas a decisão final continua sendo humana.
-
----
 
 # 33. O que aprendemos?
 
@@ -956,25 +545,9 @@ Nesta aula aprendemos:
 - como utilizar auto.arima();
 - como aplicar o princípio da parcimônia.
 
----
+Resultado conceitual principal: $\quad\boxed{\quad\text{Modelagem} = \text{ACF} + \text{PACF} + \text{AIC} + \text{Parcimônia}\quad}$
 
-Resultado conceitual principal:
 
-$$
-\boxed{
-\text{Modelagem}
-=
-\text{ACF}
-+
-\text{PACF}
-+
-\text{AIC}
-+
-\text{Parcimônia}
-}
-$$
-
----
 
 # 34. Exercícios guiados
 

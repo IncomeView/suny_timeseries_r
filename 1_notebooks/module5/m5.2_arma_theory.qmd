@@ -28,1053 +28,439 @@ Trecho do curso:
 
 > "At this point, we bring these models together into a mixed model, the so-called ARMA model."
 
----
+
 
 # 2. Motivação
 
-Nos módulos anteriores estudamos separadamente:
+- Nos módulos anteriores estudamos separadamente:
 
-- modelos autoregressivos;
-- modelos de média móvel.
+  - modelos autoregressivos;
+  - modelos de média móvel.
 
----
 
-Aprendemos que:
+- Aprendemos que: $\quad AR(p)$  
+  **utiliza observações passadas da própria série**.
 
-$$
-AR(p)
-$$
+- Enquanto: $\quad MA(q)$  
+  **utiliza observações passadas do ruído**.
 
-utiliza observações passadas da própria série.
+- Mas existe uma pergunta natural.  
+  **Por que escolher apenas um deles?**
 
----
+- Muitos fenômenos reais apresentam:
 
-Enquanto:
+  - dependência temporal direta;
+  - dependência por choques passados.
 
-$$
-MA(q)
-$$
-
-utiliza observações passadas do ruído.
-
----
-
-Mas existe uma pergunta natural.
-
----
-
-Por que escolher apenas um deles?
-
----
-
-Muitos fenômenos reais apresentam:
-
-- dependência temporal direta;
-- dependência por choques passados.
-
----
-
-Nesses casos:
-
-faz sentido combinar os dois mecanismos.
-
----
+- Nesses casos:  
+  **faz sentido combinar os dois mecanismos.**
 
 É exatamente isso que os modelos ARMA fazem.
 
----
+
 
 # 3. Relembrando um processo AR
 
-Um modelo autoregressivo possui a forma:
+- Um modelo autoregressivo possui a forma:  
+  $X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + \cdots + \phi_pX_{t-p} + Z_t$
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-\cdots
-+
-\phi_pX_{t-p}
-+
-Z_t
-$$
+  - Observamos que:  
+    o valor atual depende dos valores passados da própria série.
 
----
+- Por isso o nome: **Auto Regressive**.
 
-Observamos que:
 
-o valor atual depende dos valores passados da própria série.
-
----
-
-Por isso o nome:
-
-Auto Regressive.
-
----
 
 # 4. Relembrando um processo MA
 
-Um processo de média móvel possui a forma:
+- Um processo de média móvel possui a forma:  
+  $X_t = Z_t + \beta_1Z_{t-1} + \beta_2Z_{t-2} + \cdots + \beta_qZ_{t-q}$
 
-$$
-X_t
-=
-Z_t
-+
-\beta_1Z_{t-1}
-+
-\beta_2Z_{t-2}
-+
-\cdots
-+
-\beta_qZ_{t-q}
-$$
+  - Agora a dependência ocorre através dos ruídos passados.
 
----
+- Ou seja:  
+  o valor atual é construído a partir de choques anteriores do sistema.
 
-Agora a dependência ocorre através dos ruídos passados.
 
----
-
-Ou seja:
-
-o valor atual é construído a partir de choques anteriores do sistema.
-
----
 
 # 5. Introduzindo os modelos ARMA
 
 Um modelo misto combina os dois mecanismos.
 
----
+- Temos: 
 
-Temos:
+  - **parte autoregressiva**  
+$\qquad+$
+  - **parte de média móvel**
 
-parte autoregressiva
+- resultando em: $\quad\boxed{\quad ARMA(p,q) \quad}$
 
-+
 
-parte de média móvel
-
----
-
-resultando em:
-
-$$
-\boxed{
-ARMA(p,q)
-}
-$$
-
----
 
 # 6. Definição de um ARMA(p,q)
 
-A forma geral é:
-
-$$
-X_t=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-\cdots
-+
-\phi_pX_{t-p}
-+
-Z_t
-+
-\beta_1Z_{t-1}
-+
-\beta_2Z_{t-2}
-+
-\cdots
-+
-\beta_qZ_{t-q}
-$$
-
----
+- A forma geral é:  
+$X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + \cdots + \phi_pX_{t-p} + Z_t + \beta_1Z_{t-1} + \beta_2Z_{t-2} + \cdots + \beta_qZ_{t-q}$
 
 Observe que agora aparecem dois conjuntos de coeficientes.
 
----
+- Coeficientes AR: $\quad\phi_1,\ldots,\phi_p$
+- Coeficientes MA: $\quad\beta_1,\ldots,\beta_q$
 
-Coeficientes AR:
-
-$$
-\phi_1,\ldots,\phi_p
-$$
-
----
-
-Coeficientes MA:
-
-$$
-\beta_1,\ldots,\beta_q
-$$
-
----
 
 # 7. Interpretação física
 
 Podemos pensar em dois mecanismos atuando simultaneamente.
 
----
+- *Mecanismo 1*: **Memória do sistema**.
 
-Mecanismo 1:
+  - Representada pelos termos: $\quad X_{t-1}, X_{t-2}, \ldots$
 
-Memória do sistema.
+- *Mecanismo 2*: **Impactos aleatórios passados**.
 
----
+  - Representados pelos termos: $\quad Z_{t-1}, Z_{t-2}, \ldots$
 
-Representada pelos termos:
 
-$$
-X_{t-1},
-X_{t-2},
-\ldots
-$$
+> A combinação desses efeitos gera o comportamento observado.
 
----
 
-Mecanismo 2:
-
-Impactos aleatórios passados.
-
----
-
-Representados pelos termos:
-
-$$
-Z_{t-1},
-Z_{t-2},
-\ldots
-$$
-
----
-
-A combinação desses efeitos gera o comportamento observado.
-
----
 
 # 8. Exemplo simples
 
-Considere:
+- Considere: $\quad X_t = 0.7X_{t-1} + Z_t + 0.2Z_{t-1}$
 
-$$
-X_t=
-0.7X_{t-1}
-+
-Z_t
-+
-0.2Z_{t-1}
-$$
+- Esse é um: $\quad ARMA(1,1)$
 
----
+- porque contém:
+  - um termo AR;
+  - um termo MA.
 
-Esse é um:
 
-$$
-ARMA(1,1)
-$$
-
----
-
-porque contém:
-
-- um termo AR;
-- um termo MA.
-
----
 
 # 9. Por que usar operadores?
 
-Ao trabalhar com modelos simples,
+- Ao trabalhar com modelos simples,  
+  a notação tradicional é suficiente.
 
-a notação tradicional é suficiente.
+- Mas à medida que:
 
----
+  - p aumenta;
+  - q aumenta;
+  - as expressões tornam-se extensas.
 
-Mas à medida que:
+- Surge então uma notação muito mais elegante.
+  - **A notação baseada no operador**: $\quad B$
 
-- p aumenta;
-- q aumenta;
 
-as expressões tornam-se extensas.
-
----
-
-Surge então uma notação muito mais elegante.
-
----
-
-A notação baseada no operador:
-
-$$
-B
-$$
-
----
 
 # 10. Operador de defasagem
 
-Definimos:
+|Seq.|AR(2)|MA|
+|-|-|-|
+|Definimos:|$\quad BX_t=X_{t-1}$|$\quad BZ_t=Z_{t-1}$|
+|Aplicando novamente:|$\quad B^2X_t=X_{t-2}$|$\quad B^2Z_t=Z_{t-2}$|
+|E:|$\quad B^3X_t=X_{t-3}$|$\quad B^3Z_t=Z_{t-3}$|
+|De forma geral:|$\quad B^kX_t=X_{t-k}$|$\quad B^kZ_t=Z_{t-k}$
 
-$$
-BX_t=X_{t-1}
-$$
 
----
-
-Aplicando novamente:
-
-$$
-B^2X_t=X_{t-2}
-$$
-
----
-
-E:
-
-$$
-B^3X_t=X_{t-3}
-$$
-
----
-
-De forma geral:
-
-$$
-B^kX_t=X_{t-k}
-$$
-
----
 
 # 11. Reescrevendo um AR(2)
 
-Considere:
+|Seq.|AR(2)|MA|
+|-|-|-|
+|Considere:|$X_t = \phi_1X_{t-1} + \phi_2X_{t-2} + Z_t$|$X_t = Z_t + \beta_1Z_{t-1} + \beta_2Z_{t-2}$|
+|Usando o operador:|$X_t = \phi_1BX_t + \phi_2B^2X_t + Z_t$|$X_t = Z_t + \beta_1BZ_t + \beta_2B^2Z_t$|
+|Reorganizando a expressão:|$(1-\phi_1B-\phi_2B^2)X_t = Z_t$|$X_t = (1+\beta_1B+\beta_2B^2)Z_t$|
 
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-\phi_2X_{t-2}
-+
-Z_t
-$$
+* **Agora aparece uma estrutura polinomial**.
 
----
 
-Usando o operador:
-
-$$
-X_t
-=
-\phi_1BX_t
-+
-\phi_2B^2X_t
-+
-Z_t
-$$
-
----
-
-Levando tudo para o lado esquerdo:
-
-$$
-(1-\phi_1B-\phi_2B^2)X_t
-=
-Z_t
-$$
-
----
-
-Agora aparece uma estrutura polinomial.
-
----
 
 # 12. O polinômio autoregressivo
 
-Definimos:
+- Definimos: $\quad\phi(B) = 1 - \phi_1B - \phi_2B^2 - \cdots - \phi_pB^p$
 
-$$
-\phi(B)
-=
-1
--
-\phi_1B
--
-\phi_2B^2
--
-\cdots
--
-\phi_pB^p
-$$
-
----
-
-Com isso:
-
-$$
-\phi(B)X_t
-=
-Z_t
-$$
-
----
+- Com isso: $\quad\phi(B)X_t = Z_t$
 
 Toda a parte autoregressiva foi resumida em um único operador.
 
----
 
 # 13. O polinômio de média móvel
 
-De forma análoga definimos:
+- De forma análoga definimos: $\quad\beta(B) = 1 + \beta_1B + \beta_2B^2 + \cdots + \beta_qB^q$
 
-$$
-\beta(B)
-=
-1
-+
-\beta_1B
-+
-\beta_2B^2
-+
-\cdots
-+
-\beta_qB^q
-$$
-
----
-
-Assim:
-
-$$
-X_t
-=
-\beta(B)Z_t
-$$
-
-para um processo MA.
-
----
+- Assim: $\quad X_t = \beta(B)Z_t$  
+  para um processo MA.
 
 Temos agora uma notação extremamente compacta.
 
----
 
 # 14. Forma polinomial do ARMA
 
 Combinando os dois resultados:
 
-obtemos:
+- obtemos: $\quad\boxed{\quad\phi(B)X_t = \beta(B)Z_t \quad}$
 
-$$
-\boxed{
-\phi(B)X_t
-=
-\beta(B)Z_t
-}
-$$
+Essa é a forma polinomial padrão dos modelos ARMA.  
 
----
-
-Essa é a forma polinomial padrão dos modelos ARMA.
-
----
-
-Embora pareça simples,
-
+Embora pareça simples,  
 ela será extremamente poderosa nas próximas seções.
 
----
+
 
 # 15. Por que essa forma é útil?
 
-Porque agora podemos tratar:
+- Porque agora podemos tratar: $\quad\phi(B) \quad \text{ e } \quad\beta(B)$  
+  como polinômios.
 
-$$
-\phi(B)
-$$
+- E podemos utilizar:
 
-e
+  - álgebra;
+  - expansão em séries;
+  - divisão formal de polinômios.
 
-$$
-\beta(B)
-$$
+> Isso **permitirá converter** modelos ARMA em outras representações equivalentes.
 
-como polinômios.
-
----
-
-E podemos utilizar:
-
-- álgebra;
-- expansão em séries;
-- divisão formal de polinômios.
-
----
-
-Isso permitirá converter modelos ARMA em outras representações equivalentes.
-
----
 
 
 # 16. Convertendo um ARMA em um MA infinito
 
 A principal vantagem da forma polinomial é que ela nos permite manipular algebricamente os modelos.
 
----
+|Seq.|Dev|
+|-|-|
+|Partimos de:| $\phi(B)X_t = \beta(B)Z_t$|
+|Nosso objetivo agora é isolar:|$X_t$|
+|Dividindo ambos os lados por:|$\phi(B)$|
+|obtemos:| $$X_t = \frac{\beta(B)} {\phi(B)} Z_t$$|
 
-Partimos de:
 
-$$
-\phi(B)X_t
-=
-\beta(B)Z_t
-$$
+- **Observe que agora aparece uma razão entre polinômios**.
 
----
 
-Nosso objetivo agora é isolar:
-
-$$
-X_t
-$$
-
----
-
-Dividindo ambos os lados por:
-
-$$
-\phi(B)
-$$
-
-obtemos:
-
-$$
-X_t
-=
-\frac{\beta(B)}
-{\phi(B)}
-Z_t
-$$
-
----
-
-Observe que agora aparece uma razão entre polinômios.
-
----
 
 # 17. O problema da divisão
 
 A questão passa a ser:
 
-Como calcular:
+- Como calcular: $$\frac{\beta(B)} {\phi(B)}?$$
 
-$$
-\frac{\beta(B)}
-{\phi(B)}
-?
-$$
 
----
-
-À primeira vista isso parece complicado.
-
----
-
-Mas podemos utilizar exatamente a mesma ideia usada em séries geométricas.
-
----
-
+À primeira vista isso parece complicado.  
+Mas podemos utilizar exatamente a mesma ideia usada em séries geométricas.  
 Esse é um dos pontos centrais da aula.
 
----
+
 
 # 18. Relembrando a série geométrica
 
-Lembre do resultado:
+- Lembre do resultado: $\quad\frac1{1-x} = 1+x+x^2+x^3+\cdots$
 
-$$
-\frac1{1-x}
-=
-1+x+x^2+x^3+\cdots
-$$
+- Sempre que: $\quad |x|<1$  
+  Esse resultado aparecerá repetidamente em séries temporais.
 
----
+  - Esta é a expansão de uma série geométrica infinita.
+  - Ela será extremamente útil quando trabalharmos com operadores de defasagem.
 
-Sempre que:
+- O operador: $\quad B$  
+  pode ser manipulado de forma semelhante.
 
-$$
-|x|<1
-$$
-
----
-
-Esse resultado aparecerá repetidamente em séries temporais.
-
----
-
-O operador:
-
-$$
-B
-$$
-
-pode ser manipulado de forma semelhante.
-
----
 
 # 19. Um exemplo ARMA(1,1)
 
-Considere:
 
-$$
-X_t=
-0.7X_{t-1}
-+
-Z_t
-+
-0.2Z_{t-1}
-$$
 
----
+|Seq.|Dev|
+|-|-|
+|Considere:|$X_t = 0.7X_{t-1} + Z_t + 0.2Z_{t-1}$|
+|Trata-se de um:|$ARMA(1,1)$|
+|Parte AR:|$\phi=0.7$|
+|Parte MA:|$\beta=0.2$|
 
-Trata-se de um:
 
-$$
-ARMA(1,1)
-$$
-
----
-
-Parte AR:
-
-$$
-\phi=0.7
-$$
-
----
-
-Parte MA:
-
-$$
-\beta=0.2
-$$
-
----
 
 # 20. Escrevendo em forma polinomial
 
-Levando o termo autoregressivo para a esquerda:
+Levando o termo autoregressivo para a esquerda: $\quad (1-0.7B)X_t = (1+0.2B)Z_t$
 
-$$
-(1-0.7B)X_t
-=
-(1+0.2B)Z_t
-$$
-
----
-
-Agora o modelo ficou extremamente compacto.
-
----
-
+Agora o modelo ficou extremamente compacto.  
 Todo o comportamento do sistema está representado por dois polinômios.
 
----
+
 
 # 21. Isolando Xₜ
 
-Dividindo por:
+- Dividindo por: $\quad 1-0.7B$
 
-$$
-1-0.7B
-$$
+- temos: $\quad X_t \quad = \quad \frac{1+0.2B} {1-0.7B} Z_t \quad = \quad (1+0.2B) \frac{1}{1-0.7B} Z_t$
 
-temos:
-
-$$
-X_t=
-\frac{1+0.2B}
-     {1-0.7B}
-Z_t
-$$
-
----
-
-O problema torna-se puramente algébrico.
-
----
-
+O problema torna-se puramente algébrico.  
 Precisamos expandir o denominador.
 
----
+
 
 # 22. Aplicando a série geométrica
 
-Utilizando:
+- Utilizando: $\quad\frac1{1-0.7B} = 1 + 0.7B + 0.7^2B^2 + 0.7^3B^3 + \cdots$
 
-$$
-\frac1{1-0.7B}
-=
-1
-+
-0.7B
-+
-0.7^2B^2
-+
-0.7^3B^3
-+
-\cdots
-$$
-
----
-
-obtemos:
-
-$$
-X_t=
-(1+0.2B)
-(1+0.7B+0.49B^2+\cdots)
-Z_t
-$$
-
----
+- obtemos: $\quad X_t = (1+0.2B) (1+0.7B+0.49B^2+\cdots) Z_t$
 
 Agora basta multiplicar os polinômios.
 
----
+
 
 # 23. O resultado
 
-Após a multiplicação:
+- Após a multiplicação:  
+  obtemos uma expansão infinita.
 
-obtemos uma expansão infinita.
+- Ou seja: $\quad \boxed{\quad X_t = \psi_0Z_t + \psi_1Z_{t-1} + \psi_2Z_{t-2} + \cdots\quad}$
 
----
+- Essa é exatamente a forma de um: $\quad MA(\infty)$
 
-Ou seja:
+- Portanto:  
+  **todo ARMA estacionário pode ser interpretado como um processo de média móvel infinita**.
 
-$$
-X_t
-=
-\psi_0Z_t
-+
-\psi_1Z_{t-1}
-+
-\psi_2Z_{t-2}
-+
-\cdots
-$$
-
----
-
-Essa é exatamente a forma de um:
-
-$$
-MA(\infty)
-$$
-
----
-
-Portanto:
-
-todo ARMA estacionário pode ser interpretado como um processo de média móvel infinita.
-
----
 
 # 24. Por que isso é útil?
 
 Isso fornece acesso a resultados teóricos que já conhecemos.
 
----
+- Por exemplo:
+  - autocovariância;
+  - autocorrelação;
+  - propriedades de convergência.
 
-Por exemplo:
+- Muitas demonstrações tornam-se mais simples usando a representação: $\quad MA(\infty)$
 
-- autocovariância;
-- autocorrelação;
-- propriedades de convergência.
 
----
-
-Muitas demonstrações tornam-se mais simples usando a representação:
-
-$$
-MA(\infty)
-$$
-
----
 
 # 25. O caminho inverso
 
 Também podemos fazer a operação oposta.
 
----
+|Seq.|Dev|
+|-|-|
+|Em vez de isolar:|$X_t$|
+|vamos isolar:|$Z_t$|
+|Partindo novamente de:|$\phi(B)X_t = \beta(B)Z_t$|
+|obtemos:|$Z_t = \frac{\phi(B)} {\beta(B)} X_t$|
 
-Em vez de isolar:
-
-$$
-X_t
-$$
-
-vamos isolar:
-
-$$
-Z_t
-$$
-
----
-
-Partindo novamente de:
-
-$$
-\phi(B)X_t
-=
-\beta(B)Z_t
-$$
-
----
-
-obtemos:
-
-$$
-Z_t=
-\frac{\phi(B)}
-     {\beta(B)}
-X_t
-$$
-
----
 
 # 26. Obtendo um AR infinito
 
-Expandindo:
+|Seq.|Dev|
+|-|-|
+|Expandindo:| $\frac1{\beta(B)}$|
+|pela mesma lógica, obtemos:| $Z_t = \pi(B)X_t$|
+|onde: |$\pi(B) = 1 - \pi_1B - \pi_2B^2 - \cdots$|
+|Agora temos:|$AR(\infty)$|
 
-$$
-\frac1{\beta(B)}
-$$
 
-pela mesma lógica,
-
-obtemos:
-
-$$
-Z_t
-=
-\pi(B)X_t
-$$
-
----
-
-onde:
-
-$$
-\pi(B)
-=
-1
--\pi_1B
--\pi_2B^2
--\cdots
-$$
-
----
-
-Agora temos:
-
-$$
-AR(\infty)
-$$
-
----
 
 # 27. Resultado conceitual importante
 
-Um modelo ARMA pode ser visto como:
+- Um modelo ARMA pode ser visto como:
 
-- um MA infinito;
-- ou um AR infinito.
+  - um MA infinito;
+  - ou um AR infinito.
 
----
-
-Dependendo da representação escolhida.
-
----
-
+Dependendo da representação escolhida.  
 Essa flexibilidade é extremamente útil para análise teórica.
 
----
+
 
 # 28. Por que o curso apresenta isso?
 
 O objetivo não é que você realize todas essas manipulações à mão.
 
----
+- Na prática:  
+  o software faz os cálculos.
 
-Na prática:
+- Entretanto é importante compreender:
 
-o software faz os cálculos.
+  - o significado das representações;
+  - por que elas existem;
+  - como os resultados teóricos são obtidos.
 
----
-
-Entretanto é importante compreender:
-
-- o significado das representações;
-- por que elas existem;
-- como os resultados teóricos são obtidos.
-
----
 
 Esse é o verdadeiro objetivo da aula.
 
----
+
 
 # 29. Simulando um ARMA(1,1)
 
-O curso apresenta uma simulação.
-
----
 
 Definimos:
 
-```r
+```{r}
 set.seed(123)
 
-data.ts=
-arima.sim(
- n=10000,
- list(
-  ar=.7,
-  ma=.2
- )
-)
+data.ts = arima.sim(n=10000, list(ar=.7, ma=.2))
 ```
 
----
+- Temos: $ARMA(1,1)$
+- com: $\phi=0.7 \quad\text{e}\quad \beta=0.2$
 
-Temos:
 
-$$
-ARMA(1,1)
-$$
-
----
-
-com:
-
-$$
-\phi=0.7
-$$
-
-e
-
-$$
-\beta=0.2
-$$
-
----
 
 # 30. Produzindo os gráficos
 
 Código:
 
-```r
+```{r}
+#| fig-width: 8
+#| fig-height: 7
+par(mfrow=c(3,1))
+
 plot(data.ts)
-
 acf(data.ts)
-
 pacf(data.ts)
 ```
 
----
-
-Assim como nas aulas anteriores, produzimos:
-
-- série temporal;
-- ACF;
-- PACF.
-
----
+- Assim como nas aulas anteriores, produzimos:
+  - série temporal;
+  - ACF;
+  - PACF.
 
 Esses gráficos ajudarão a entender o comportamento do modelo misto.
 
----
 
 # 31. O que observamos?
 
-A série apresenta:
-
-- dependência temporal;
-- persistência;
-- comportamento claramente diferente de ruído branco.
-
----
+- A série apresenta:
+  - dependência temporal;
+  - persistência;
+  - comportamento claramente diferente de ruído branco.
 
 Esperávamos isso.
 
----
+O modelo possui memória através dos componentes: AR e MA.
 
-O modelo possui memória através dos componentes:
 
-AR
-
-e
-
-MA.
-
----
 
 # 32. Interpretando a ACF
 
-A ACF não apresenta corte abrupto.
-
----
-
+A ACF não apresenta corte abrupto.  
 Ela exibe um decaimento gradual.
 
----
-
-Esse comportamento lembra o observado em processos AR.
-
----
-
+Esse comportamento lembra o observado em processos AR.  
 Mas agora a estrutura é ligeiramente mais complexa.
 
----
+
 
 # 33. Interpretando a PACF
 
-A PACF também apresenta decaimento.
+A PACF também apresenta decaimento.  
 
----
+Não observamos o corte claro visto em: $\quad AR(p)$
 
-Não observamos o corte claro visto em:
+- Portanto:  
+  **identificar modelos ARMA utilizando somente inspeção visual é mais difícil**.
 
-$$
-AR(p)
-$$
+- Essa será uma das motivações para o uso do: AIC  
+  na próxima aula.
 
----
-
-Portanto:
-
-identificar modelos ARMA utilizando somente inspeção visual é mais difícil.
-
----
-
-Essa será uma das motivações para o uso do:
-
-AIC
-
-na próxima aula.
-
----
 
 # 34. O que aprendemos?
 
@@ -1084,36 +470,20 @@ Nesta aula aprendemos:
 - a combinação das partes AR e MA;
 - a notação polinomial;
 - o operador de backshift;
-- como escrever:
-
-$$
-\phi(B)X_t
-=
-\beta(B)Z_t
-$$
-
+- como escrever: $\quad \phi(B)X_t = \beta(B)Z_t$
 - como obter um MA infinito;
 - como obter um AR infinito;
 - por que essas representações são úteis.
 
----
 
-Resultado central:
 
-$$
-\boxed{
-ARMA(p,q)
-=
-\text{Modelo misto}
-}
-$$
+Resultado central: $\quad\boxed{\quad ARMA(p,q) = \text{Modelo misto} \quad}$
 
-que combina:
+- que combina:
+  - dependência temporal dos valores passados;
+  - dependência dos choques passados.
 
-- dependência temporal dos valores passados;
-- dependência dos choques passados.
 
----
 
 # 35. Preparação para a próxima aula
 
