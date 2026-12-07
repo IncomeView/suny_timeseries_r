@@ -27,1252 +27,615 @@ Trecho do curso:
 
 > "We will use all the tools that we have acquired so far."
 
----
 
 # 2. Motivação
 
 Ao longo do curso construímos gradualmente um conjunto de ferramentas.
 
----
+- Aprendemos:
+  - ACF;
+  - PACF;
+  - modelos AR;
+  - modelos MA;
+  - modelos ARMA;
+  - modelos ARIMA;
+  - AIC;
+  - Ljung-Box.
 
-Aprendemos:
-
-- ACF;
-- PACF;
-- modelos AR;
-- modelos MA;
-- modelos ARMA;
-- modelos ARIMA;
-- AIC;
-- Ljung-Box.
-
----
-
-Agora chegou o momento de utilizar tudo isso em um único problema.
-
----
-
+Agora chegou o momento de utilizar tudo isso em um único problema.  
 Esta aula é a culminação prática de todo o módulo.
 
----
 
 # 3. O conjunto de dados
 
-O conjunto utilizado é:
-
-```text
-Daily Female Births in California, 1959
-```
-
----
-
-Temos:
-
-o número diário de nascimentos femininos registrados no estado da Califórnia.
-
----
-
-Período observado:
-
-```text
-01/01/1959
-até
-31/12/1959
-```
-
----
-
-Total:
-
-```text
-365 observações
-```
-
----
+- O conjunto utilizado é: $\quad$ `Daily Female Births in California, 1959`
+- Temos:  
+  o número diário de nascimentos femininos registrados no estado da Califórnia.
+- Período observado: $\quad$ `01/01/1959 até 31/12/1959`
+- Total: $\quad$ `365 observações`
 
 Uma observação por dia.
 
----
+
 
 # 4. Origem dos dados
 
-Os dados foram obtidos da:
-
-```text
-Time Series Data Library (TSDL)
-```
-
----
-
-Biblioteca criada por:
-
-```text
-Rob Hyndman
-```
-
----
-
-Professor de Estatística da:
-
-```text
-Monash University
-```
-
----
+- Os dados foram obtidos da: $\quad$ `Time Series Data Library (TSDL)`
+- Biblioteca criada por: $\quad$ `Rob Hyndman`
+- Professor de Estatística da: $\quad$ `Monash University`
 
 O curso fornece instruções para exportar a série em formato CSV.
 
----
 
 # 5. Estrutura dos dados
 
 Após a exportação temos duas colunas.
 
----
+- Primeira coluna: $\quad$ `Date`
+- Segunda coluna: $\quad$ `Daily female births`
 
-Primeira coluna:
+Ou seja: data e quantidade diária de nascimentos.
 
-```text
-Date
-```
-
----
-
-Segunda coluna:
-
-```text
-Daily female births
-```
-
----
-
-Ou seja:
-
-data e quantidade diária de nascimentos.
-
----
 
 # 6. Lendo os dados no R
 
-Código:
-
-```r
-birth.data =
-read.csv(
- "daily-total-female-births-in-cal.csv"
-)
+```{r}
+birth.data = read.csv("../ipynb_lab/daily-total-female-births-in-cal.csv")
 ```
 
----
+- Agora os dados encontram-se disponíveis em memória.
 
-Agora os dados encontram-se disponíveis em memória.
-
----
 
 # 7. Extraindo a série temporal
 
-Código:
-
-```r
-number_of_births =
-birth.data$
-Daily.total.female.births.in.California..1959
+```{r}
+number_of_births = birth.data$Daily.total.female.births.in.California..1959
 ```
 
----
+- Essa será a variável principal da análise.
 
-Essa será a variável principal da análise.
 
----
 
 # 8. Convertendo as datas
 
-Código:
 
-```r
-birth.data$Date =
-as.Date(
- birth.data$Date,
- "%m/%d/%Y"
-)
+```{r}
+birth.data$Date = as.Date(birth.data$Date, "%Y-%m-%d")
 ```
 
----
+- Esse passo permite trabalhar corretamente com datas.
 
-Esse passo permite trabalhar corretamente com datas.
 
----
 
 # 9. Produzindo o gráfico
 
-Código:
-
-```r
-plot.ts(
- number_of_births,
- main=
- "Daily total female births in California, 1959",
- ylab=
- "Number of births"
-)
+```{r}
+plot.ts(number_of_births, 
+    main="Daily total female births in California, 1959", 
+    ylab="Number of births")
 ```
 
----
+- Agora podemos iniciar nossa análise exploratória.
 
-Agora podemos iniciar nossa análise exploratória.
 
----
 
 # 10. O que observamos?
 
-O professor observa que:
+- O professor observa que:  
+  a série parece apresentar alguma estrutura temporal.
 
-a série parece apresentar alguma estrutura temporal.
+- Além disso:  
+  não parece perfeitamente estacionária.
 
----
+- Visualmente existe uma impressão de tendência ou variação de nível ao longo do tempo.
 
-Além disso:
 
-não parece perfeitamente estacionária.
-
----
-
-Visualmente existe uma impressão de tendência ou variação de nível ao longo do tempo.
-
----
 
 # 11. Primeira pergunta
 
-Antes de construir qualquer modelo devemos responder:
+- Antes de construir qualquer modelo devemos responder:  
+  **Existe autocorrelação**?
 
-Existe autocorrelação?
+- Ou seja:  
+  **vale a pena modelar essa série**?
 
----
-
-Ou seja:
-
-vale a pena modelar essa série?
-
----
 
 # 12. Aplicando Ljung-Box
 
-Código:
-
-```r
-Box.test(
- number_of_births,
- lag=
- log(
-  length(
-   number_of_births
-  )
- )
-)
+```{r}
+Box.test(number_of_births, lag = log(length(number_of_births)))
 ```
 
----
+- Essa é a primeira utilização prática do teste estudado na aula anterior.
 
-Essa é a primeira utilização prática do teste estudado na aula anterior.
 
----
 
 # 13. Resultado do teste
 
 O curso relata que o valor-p obtido é extremamente pequeno.
 
----
+- Muito menor que: $\quad 0.05$
+- Consequentemente: rejeitamos $\quad H_0$
 
-Muito menor que:
-
-$$
-0.05
-$$
-
----
-
-Consequentemente:
-
-rejeitamos
-
-$$
-H_0
-$$
-
----
 
 # 14. Interpretação
 
-Isso significa que:
+- Isso significa que: **existe autocorrelação significativa**.
+- Portanto: a série não se comporta como ruído branco.
+- Existe estrutura temporal relevante para ser modelada.
 
-existe autocorrelação significativa.
-
----
-
-Portanto:
-
-a série não se comporta como ruído branco.
-
----
-
-Existe estrutura temporal relevante para ser modelada.
-
----
-
-Essa é uma excelente notícia para nós.
-
----
-
+Essa é uma excelente notícia para nós.  
 Significa que modelos ARIMA podem ser úteis.
 
----
+
 
 # 15. Próximo passo
 
-Precisamos avaliar se a série é estacionária.
-
----
-
+Precisamos avaliar se a série é estacionária.  
 Lembre da nossa lista de verificação.
 
----
+- Primeiro:
+  - tendência;
+  - variância.
 
-Primeiro:
+- Depois:
+  - diferenciação;
+  - ACF;
+  - PACF.
 
-- tendência;
-- variância.
+- E somente então:
+  - ajuste do modelo.
 
----
 
-Depois:
-
-- diferenciação;
-- ACF;
-- PACF.
-
----
-
-E somente então:
-
-- ajuste do modelo.
-
----
 
 # 16. Aplicando a diferença
 
-Código:
-
-```r
-diff(
- number_of_births
-)
-```
-
----
-
-No notebook a série diferenciada é produzida e analisada graficamente.
-
----
+- `diff(number_of_births)`  
+  No notebook a série diferenciada é produzida e analisada graficamente.
 
 O objetivo é remover possíveis efeitos de tendência.
 
----
+
 
 # 17. Visualizando a série diferenciada
 
-Código:
-
-```r
-plot.ts(
- diff(number_of_births),
- main=
- "Differenced series"
-)
+```{r}
+plot.ts(diff(number_of_births), main="Differenced series")
 ```
 
----
+- Agora estamos observando: $\quad \Delta X_t$  
+  em vez da série original.
 
-Agora estamos observando:
 
-$$
-\Delta X_t
-$$
-
----
-
-em vez da série original.
-
----
 
 
 # 18. Analisando a série diferenciada
 
-Após aplicar:
+- Após aplicar: $\quad$ `diff(number_of_births)`  
+  o curso sugere que a série apresenta comportamento muito mais próximo da estacionariedade.
 
-```r
-diff(
- number_of_births
-)
-```
-
-o curso sugere que a série apresenta comportamento muito mais próximo da estacionariedade.
-
----
-
-Visualmente observamos:
-
-- oscilações em torno de zero;
-- ausência de tendência evidente;
-- variabilidade relativamente estável.
-
----
+- Visualmente observamos:
+  - oscilações em torno de zero;
+  - ausência de tendência evidente;
+  - variabilidade relativamente estável.
 
 Esse é exatamente o resultado que procurávamos.
 
----
 
 # 19. Aplicando novamente Ljung-Box
 
 Agora repetimos o teste:
 
-```r
-Box.test(
- diff(number_of_births),
- lag=
- log(
-  length(
-   diff(number_of_births)
-  )
- )
-)
+```{r}
+Box.test(diff(number_of_births),
+   lag=log(length(diff(number_of_births))))
 ```
 
----
+- A pergunta mudou.
+  - Antes perguntávamos: $\quad$ `A série original possui autocorrelação?`
+  - Agora perguntamos: $\quad$ `A série diferenciada ainda possui autocorrelação?`
 
-A pergunta mudou.
 
----
-
-Antes perguntávamos:
-
-```text
-A série original possui autocorrelação?
-```
-
----
-
-Agora perguntamos:
-
-```text
-A série diferenciada ainda possui autocorrelação?
-```
-
----
 
 # 20. Resultado do teste
 
-O curso relata novamente um valor-p extremamente pequeno.
+- O curso relata novamente um valor-p extremamente pequeno.
+  - Portanto: rejeitamos $\quad H_0$  
+    Mais uma vez.
 
----
-
-Portanto:
-
-rejeitamos:
-
-$$
-H_0
-$$
-
----
-
-Mais uma vez.
-
----
 
 # 21. Interpretação
 
-Isso significa que:
+- Isso significa que:
+  - a diferenciação removeu a não estacionariedade,
+  - mas não removeu a dependência temporal.
 
-a diferenciação removeu a não estacionariedade,
-
-mas não removeu a dependência temporal.
-
----
-
-Essa é uma situação muito comum.
-
----
-
+Essa é uma situação muito comum.  
 Agora temos uma série mais adequada para modelagem ARIMA.
 
----
+
 
 # 22. Produzindo a ACF
 
-Código:
-
-```r
-acf(
- diff(number_of_births),
- main=
- "ACF of differenced data"
-)
+```{r}
+acf(diff(number_of_births), main="ACF of differenced data")
 ```
 
----
+- A função de autocorrelação começa a fornecer pistas sobre: $\quad q$  
+  a ordem da componente MA.
 
-A função de autocorrelação começa a fornecer pistas sobre:
 
-$$
-q
-$$
-
----
-
-a ordem da componente MA.
-
----
 
 # 23. O que observamos?
 
-O professor destaca:
+- O professor destaca:  
+  um lag muito significativo na posição: $\quad 1$  
+  e possivelmente outro pico relevante.
 
-um lag muito significativo na posição:
+- Além disso aparece um pico próximo ao lag: $\quad 21$
 
-```text
-1
-```
-
----
-
-e possivelmente outro pico relevante.
-
----
-
-Além disso aparece um pico próximo ao lag:
-
-```text
-21
-```
-
----
 
 Mas o curso sugere tratá-lo como possível flutuação aleatória.
 
----
+
 
 # 24. Interpretação da ACF
 
-Se ignorarmos esse pico isolado:
-
-a ACF sugere aproximadamente:
-
-$$
-q=1
-$$
-
-ou
-
-$$
-q=2
-$$
-
----
+- Se ignorarmos esse pico isolado:
+  - a ACF sugere aproximadamente: $\quad q=1 \quad\text{ou}\quad q=2$
 
 Esses serão candidatos naturais.
 
----
 
 # 25. Produzindo a PACF
 
-Código:
-
-```r
-pacf(
- diff(number_of_births),
- main=
- "PACF of differenced data"
-)
+```{r}
+pacf(diff(number_of_births), main="PACF of differenced data")
 ```
 
----
+- Agora buscamos pistas sobre: $\quad p$  
+  a ordem autoregressiva.
 
-Agora buscamos pistas sobre:
 
-$$
-p
-$$
-
----
-
-a ordem autoregressiva.
-
----
 
 # 26. O que observamos na PACF?
 
 A PACF apresenta vários picos significativos.
 
----
+- O curso comenta que existem evidências de dependência até aproximadamente: $\quad lag 7$  
+  Isso sugere que devemos considerar modelos com: $\quad p$  
+  razoavelmente grande.
 
-O curso comenta que existem evidências de dependência até aproximadamente:
 
-```text
-lag 7
-```
-
----
-
-Isso sugere que devemos considerar modelos com:
-
-$$
-p
-$$
-
-razoavelmente grande.
-
----
 
 # 27. Construindo modelos candidatos
 
-Com base nos gráficos,
+Com base nos gráficos, o curso escolhe quatro candidatos.
 
-o curso escolhe quatro candidatos.
+- Modelo 1: $\quad ARIMA(0,1,1)$
+- Modelo 2: $\quad ARIMA(0,1,2)$
+- Modelo 3: $\quad ARIMA(7,1,1)$
+- Modelo 4: $\quad ARIMA(7,1,2)$
 
----
-
-Modelo 1:
-
-$$
-ARIMA(0,1,1)
-$$
-
----
-
-Modelo 2:
-
-$$
-ARIMA(0,1,2)
-$$
-
----
-
-Modelo 3:
-
-$$
-ARIMA(7,1,1)
-$$
-
----
-
-Modelo 4:
-
-$$
-ARIMA(7,1,2)
-$$
-
----
 
 # 28. Primeiro modelo
 
-Código:
-
-```r
-model1=
-arima(
- number_of_births,
- order=c(0,1,1)
-)
+```{r}
+model1=arima(number_of_births, order=c(0,1,1))
+cat("aic:",model1$aic)
 ```
 
----
+- Temos:
+  - uma diferenciação;
+  - um termo MA.
 
-Temos:
-
-- uma diferenciação;
-- um termo MA.
-
----
 
 # 29. Obtendo a SSE
 
-Código:
-
-```r
-SSE1=
-sum(
- model1$residuals^2
-)
+```{r}
+SSE1=sum(model1$residuals^2)
+cat("SSE:", SSE1)
 ```
 
----
+- Esse valor mede o erro agregado do modelo.
+  - Quanto menor: melhor o ajuste.
 
-Esse valor mede o erro agregado do modelo.
-
----
-
-Quanto menor:
-
-melhor o ajuste.
-
----
 
 # 30. Aplicando Ljung-Box aos resíduos
 
-Código:
-
-```r
-model1.test=
-Box.test(
- model1$residuals,
- lag=
- log(
-  length(
-   model1$residuals
-  )
- )
-)
+```{r}
+model1.test=Box.test(model1$residuals, lag=log(length(model1$residuals)))
+model1.test
 ```
 
----
+- Agora verificamos se os resíduos ainda possuem autocorrelação.
 
-Agora verificamos se os resíduos ainda possuem autocorrelação.
 
----
 
 # 31. Repetindo para os demais modelos
 
 O mesmo procedimento é repetido para:
 
-```r
-ARIMA(0,1,2)
+
+
+
+
+```{r}
+m1 <- arima(number_of_births, order = c(0,1,1))
+m2 <- arima(number_of_births, order = c(0,1,2))
+m3 <- arima(number_of_births, order = c(7,1,1))
+m4 <- arima(number_of_births, order = c(7,1,2))
+
+sse1 <- sum(m1$residuals^2)
+sse2 <- sum(m2$residuals^2)
+sse3 <- sum(m3$residuals^2)
+sse4 <- sum(m4$residuals^2)
+
+lj1 <- Box.test(m1$residuals, lag = log(length(m1$residuals)))
+lj2 <- Box.test(m2$residuals, lag = log(length(m2$residuals)))
+lj3 <- Box.test(m3$residuals, lag = log(length(m3$residuals)))
+lj4 <- Box.test(m4$residuals, lag = log(length(m4$residuals)))
+
+resultados <- data.frame(
+  Modelo = c("ARIMA(0,1,1)", "ARIMA(0,1,2)", "ARIMA(7,1,1)", "ARIMA(7,1,2)"),
+  AIC = c(m1$aic, m2$aic, m3$aic, m4$aic),
+  SSE = c(sse1, sse2, sse3, sse4),
+  Ljung_Box_pvalue = c(lj1$p.value, lj2$p.value, lj3$p.value, lj4$p.value))
+
+knitr::kable(resultados, digits = 3, caption = "Comparação dos modelos ARIMA")
 ```
 
-```r
-ARIMA(7,1,1)
-```
 
-```r
-ARIMA(7,1,2)
-```
+- Para cada um calculamos:
+  - AIC;
+  - SSE;
+  - valor-p do Ljung-Box.
 
----
 
-Para cada um calculamos:
-
-- AIC;
-- SSE;
-- valor-p do Ljung-Box.
-
----
 
 # 32. Construindo a tabela comparativa
 
-O curso organiza os resultados em uma tabela com:
+- O curso organiza os resultados em uma tabela com:
 
-- AIC;
-- SSE;
-- p-value.
+  - AIC;
+  - SSE;
+  - p-value.
 
----
 
-Essa tabela permitirá escolher o melhor modelo.
-
----
-
+Essa tabela permitirá escolher o melhor modelo.  
 Pela primeira vez todas as ferramentas estudadas aparecem juntas em uma única análise.
 
----
+
 
 # 33. Interpretando os valores-p
 
-O professor observa que:
+- O professor observa que:  
+  todos os modelos apresentam valores-p relativamente altos.
 
-todos os modelos apresentam valores-p relativamente altos.
+- Portanto:  
+  não existe evidência forte de autocorrelação residual.
 
----
+- Esse é um excelente sinal.  
+  Significa que todos os candidatos conseguem capturar boa parte da estrutura temporal da série.
 
-Portanto:
-
-não existe evidência forte de autocorrelação residual.
-
----
-
-Esse é um excelente sinal.
-
----
-
-Significa que todos os candidatos conseguem capturar boa parte da estrutura temporal da série.
-
----
 
 # 34. Comparando os valores de AIC
 
 Chegamos agora ao critério principal de seleção.
 
----
+- Os valores de AIC obtidos pelo curso são aproximadamente:
 
-Os valores de AIC obtidos pelo curso são aproximadamente:
+  - $ARIMA(0,1,1)  \quad\to\quad 2462$
+  - $ARIMA(0,1,2)  \quad\to\quad 2459$
+  - $ARIMA(7,1,1)  \quad\to\quad 2464$
+  - $ARIMA(7,1,2)  \quad\to\quad 2466$
 
-```text
-ARIMA(0,1,1)  → 2462
+- Qual deles possui o menor AIC?  
+  - Resposta: $ARIMA(0,1,2)  \quad\to\quad 2459$
 
-ARIMA(0,1,2)  → 2459
-
-ARIMA(7,1,1)  → 2464
-
-ARIMA(7,1,2)  → 2466
-```
-
----
-
-Qual deles possui o menor AIC?
-
----
-
-Resposta:
-
-```text
-ARIMA(0,1,2)
-```
-
----
 
 # 35. Interpretando o AIC
 
-Lembre:
+- Lembre: $\quad\boxed{\quad\text{Menor AIC} = \text{Melhor equilíbrio}\quad}$
 
-$$
-\boxed{
-\text{Menor AIC}
-=
-\text{Melhor equilíbrio}
-}
-$$
+- O modelo: $\quad ARIMA(0,1,2)$  
+  apresenta o menor valor.
 
----
+- Consequentemente:  
+  **ele se torna o principal candidato**.
 
-O modelo:
 
-$$
-ARIMA(0,1,2)
-$$
-
-apresenta o menor valor.
-
----
-
-Consequentemente:
-
-ele se torna o principal candidato.
-
----
 
 # 36. Comparando a SSE
 
-O curso também analisa:
+- O curso também analisa: `SSE`  
+  Os resultados mostram algo interessante.
 
-```text
-SSE
-```
+O menor erro quadrático total aparece para: $\quad ARIMA(7,1,2)$
 
----
-
-Os resultados mostram algo interessante.
-
----
-
-O menor erro quadrático total aparece para:
-
-$$
-ARIMA(7,1,2)
-$$
-
----
 
 # 37. Uma aparente contradição
 
-Agora temos:
+- Agora temos:
+  - Melhor AIC $\to\quad ARIMA(0,1,2)$
+  - Menor SSE  $\to\quad ARIMA(7,1,2)$
 
-```text
-Melhor AIC  → ARIMA(0,1,2)
-
-Menor SSE  → ARIMA(7,1,2)
-```
-
----
-
-Qual deles devemos escolher?
-
----
-
+Qual deles devemos escolher?  
 Essa é exatamente a situação que motiva o uso do AIC.
 
----
+
 
 # 38. O problema do ARIMA(7,1,2)
 
 Observe sua complexidade.
 
----
+- Possui:
 
-Possui:
+  - 7 coeficientes AR $\quad +$
+  - 2 coeficientes MA $\quad +$
+  - 1 diferenciação
 
-```text
-7 coeficientes AR
 
-+
+- Total: $\quad$ 10 parâmetros estruturais  
+  É um modelo bastante complexo.
 
-2 coeficientes MA
-
-+
-
-1 diferenciação
-```
-
----
-
-Total:
-
-```text
-10 parâmetros estruturais
-```
-
----
-
-É um modelo bastante complexo.
-
----
 
 # 39. O princípio da parcimônia
 
-Embora:
+- Embora: $\quad ARIMA(7,1,2)$
 
-$$
-ARIMA(7,1,2)
-$$
+  - produza um SSE ligeiramente menor,
+  - a melhoria é relativamente pequena.
 
-produza um SSE ligeiramente menor,
+- Por outro lado:  
+  a complexidade aumenta drasticamente.
 
-a melhoria é relativamente pequena.
+**O AIC penaliza exatamente esse excesso de parâmetros**.
 
----
-
-Por outro lado:
-
-a complexidade aumenta drasticamente.
-
----
-
-O AIC penaliza exatamente esse excesso de parâmetros.
-
----
 
 # 40. Conclusão do curso
 
-O professor conclui que:
+- O professor conclui que: $\quad\boxed{\quad ARIMA(0,1,2)\quad}$  
+  é a opção mais razoável.
 
-$$
-\boxed{
-ARIMA(0,1,2)
-}
-$$
+- Porque:
+  - apresenta o menor AIC;
+  - possui poucos parâmetros;
+  - ajusta bem os dados;
+  - produz resíduos aceitáveis.
 
-é a opção mais razoável.
 
----
-
-Porque:
-
-- apresenta o menor AIC;
-- possui poucos parâmetros;
-- ajusta bem os dados;
-- produz resíduos aceitáveis.
-
----
 
 # 41. Ajustando o modelo final
 
-Após escolher:
+- Após escolher: $\quad ARIMA(0,1,2)$
 
-$$
-ARIMA(0,1,2)
-$$
+- o curso utiliza:
 
-o curso utiliza:
-
-```r
+```{r}
 library(astsa)
 ```
 
----
+- e depois:
 
-e depois:
-
-```r
-sarima(
- number_of_births,
- 0,1,2,
- 0,0,0
-)
+```{r}
+sarima(number_of_births, 0,1,2, 0,0,0)
 ```
 
 ---
 
 # 42. O que a função sarima fornece?
 
-A rotina produz:
-
-- coeficientes estimados;
-- erros padrão;
-- resíduos;
-- diagnósticos;
-- gráficos auxiliares.
-
----
+- A rotina produz:
+  - coeficientes estimados;
+  - erros padrão;
+  - resíduos;
+  - diagnósticos;
+  - gráficos auxiliares.
 
 Ela é extremamente útil para análise final do modelo.
 
----
+
 
 # 43. Os coeficientes estimados
 
-O curso obtém aproximadamente:
-
-```text
-ma1 ≈ -0.85
-```
-
----
-
-e
-
-```text
-ma2 ≈ 0.33
-```
-
----
+- O curso obtém aproximadamente:   
+  $\quad ma1 ≈ -0.85 \quad\text{e}\quad ma2 ≈ -0.11$
 
 Esses serão os coeficientes da componente MA.
 
----
+
 
 # 44. Escrevendo o modelo
 
-Começamos de:
+- Começamos de: $\quad ARIMA(0,1,2)$
 
-$$
-ARIMA(0,1,2)
-$$
+- A forma geral é: $\quad(1-B)X_t = c + Z_t + \theta_1Z_{t-1} + \theta_2Z_{t-2}$
 
----
+- *Substituindo os coeficientes estimados: obtemos o modelo final*.
 
-A forma geral é:
-
-$$
-(1-B)X_t
-=
-c
-+
-Z_t
-+
-\theta_1Z_{t-1}
-+
-\theta_2Z_{t-2}
-$$
-
----
-
-Substituindo os coeficientes estimados:
-
-obtemos o modelo final.
-
----
 
 # 45. Interpretando a equação
 
 Observe o significado.
 
----
+- O valor atual depende:
 
-O valor atual depende:
+  - do valor anterior;
+  - do ruído atual;
+  - dos dois ruídos anteriores.
 
-- do valor anterior;
-- do ruído atual;
-- dos dois ruídos anteriores.
+- Isso é consistente com: $\quad ARIMA(0,1,2)$  
+  Não existem componentes autoregressivas.
 
----
+- A dinâmica está concentrada:
+  - na diferença;
+  - nos termos MA.
 
-Isso é consistente com:
 
-$$
-ARIMA(0,1,2)
-$$
-
----
-
-Não existem componentes autoregressivas.
-
----
-
-A dinâmica está concentrada:
-
-- na diferença;
-- nos termos MA.
-
----
 
 # 46. Variância estimada
 
-A rotina SARIMA também fornece:
+- A rotina SARIMA também fornece: $\quad Var(Z_t)$  
+  permitindo caracterizar completamente o processo.
 
-$$
-Var(Z_t)
-$$
-
----
-
-permitindo caracterizar completamente o processo.
-
----
-
-Assim obtemos:
-
-- estrutura;
-- coeficientes;
-- variância.
-
----
+- Assim obtemos:
+  - estrutura;
+  - coeficientes;
+  - variância.
 
 Tudo necessário para descrever o modelo.
 
----
+
 
 # 47. Revisando o fluxo completo
 
 Observe tudo o que realizamos.
 
----
+|Seq.|Dev|
+|-|-|
+|Passo 1:|Ler os dados|
+|Passo 2:|Produzir gráfico da série|
+|Passo 3:|Aplicar Ljung-Box|
+|Passo 4:|Detectar autocorrelação|
+|Passo 5:|Diferenciar a série|
+|Passo 6:|Construir ACF|
+|Passo 7:|Construir PACF|
+|Passo 8:|Escolher candidatos|
+|Passo 9:|Ajustar diversos modelos ARIMA|
+|Passo 10:|**Comparar**: <br>- AIC;<br>- SSE;<br>- Ljung-Box|
+|Passo 11:|Selecionar o modelo mais parcimonioso|
 
-Passo 1:
-
-Ler os dados.
-
----
-
-Passo 2:
-
-Produzir gráfico da série.
-
----
-
-Passo 3:
-
-Aplicar Ljung-Box.
-
----
-
-Passo 4:
-
-Detectar autocorrelação.
-
----
-
-Passo 5:
-
-Diferenciar a série.
-
----
-
-Passo 6:
-
-Construir ACF.
-
----
-
-Passo 7:
-
-Construir PACF.
-
----
-
-Passo 8:
-
-Escolher candidatos.
-
----
-
-Passo 9:
-
-Ajustar diversos modelos ARIMA.
-
----
-
-Passo 10:
-
-Comparar:
-
-- AIC;
-- SSE;
-- Ljung-Box.
-
----
-
-Passo 11:
-
-Selecionar o modelo mais parcimonioso.
-
----
 
 # 48. O que aprendemos?
 
 Esta aula consolidou praticamente todo o conteúdo do curso até aqui.
 
----
-
-Utilizamos simultaneamente:
-
-- diferenciação;
-- ACF;
-- PACF;
-- AIC;
-- SSE;
-- Ljung-Box;
-- ARIMA.
-
----
+- Utilizamos simultaneamente:
+  - diferenciação;
+  - ACF;
+  - PACF;
+  - AIC;
+  - SSE;
+  - Ljung-Box;
+  - ARIMA.
 
 Pela primeira vez todas as ferramentas trabalharam juntas.
 
----
+
 
 # 49. Resultado final
 
-O modelo selecionado foi:
+- O modelo selecionado foi: $\quad\boxed{\quad ARIMA(0,1,2)\quad}$
 
-$$
-\boxed{
-ARIMA(0,1,2)
-}
-$$
+- para a série: $\quad$ `Daily Female Births in California (1959)`
 
----
+- utilizando:
 
-para a série:
+  - identificação via ACF/PACF;
+  - comparação por AIC;
+  - validação via Ljung-Box.
 
-```text
-Daily Female Births in California (1959)
-```
-
----
-
-utilizando:
-
-- identificação via ACF/PACF;
-- comparação por AIC;
-- validação via Ljung-Box.
-
----
 
 # 50. Exercícios guiados
 

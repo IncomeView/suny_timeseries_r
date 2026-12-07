@@ -27,903 +27,390 @@ Trecho do curso:
 
 > "We will use this test on the residuals to see whether there is autocorrelation or not."
 
----
 
 # 2. Motivação
 
-Até agora utilizamos várias ferramentas para modelar séries temporais:
+- Até agora utilizamos várias ferramentas para modelar séries temporais:
 
-- ACF;
-- PACF;
-- AIC;
-- SSE.
+  - ACF;
+  - PACF;
+  - AIC;
+  - SSE.
 
----
+- Essas ferramentas ajudam a responder perguntas como:
 
-Essas ferramentas ajudam a responder perguntas como:
+  - Existe dependência temporal?
+  - Qual deve ser a ordem do modelo?
+  - Qual modelo apresenta melhor ajuste?
 
-- Existe dependência temporal?
-- Qual deve ser a ordem do modelo?
-- Qual modelo apresenta melhor ajuste?
-
----
 
 Entretanto ainda falta responder uma questão fundamental.
 
----
+
 
 # 3. Uma pergunta importante
 
-Depois de ajustar um modelo:
-
-$$
-AR(p)
-$$
-
-ou
-
-$$
-ARMA(p,q)
-$$
-
-ou
-
-$$
-ARIMA(p,d,q)
-$$
-
----
+- Depois de ajustar um modelo:  
+  $\quad AR(p) \quad\text{ou}\quad ARMA(p,q) \quad\text{ou}\quad ARIMA(p,d,q)$
 
 como saber se o modelo capturou toda a estrutura temporal?
 
----
+- Ou seja:  
+  ainda restou autocorrelação nos resíduos?
 
-Ou seja:
 
-ainda restou autocorrelação nos resíduos?
-
----
 
 # 4. O cenário ideal
 
-Após ajustarmos um bom modelo,
+- Após ajustarmos um bom modelo,  
+  o que sobra deve ser apenas: $\quad\boxed{\quad\text{Ruído Branco}\quad}$
 
-o que sobra deve ser apenas:
+- Os resíduos não deveriam conter:
 
-$$
-\boxed{
-\text{Ruído Branco}
-}
-$$
+  - padrão;
+  - memória;
+  - autocorrelação.
 
----
+- Caso contrário:  
+  o modelo está deixando informação não explicada para trás.
 
-Os resíduos não deveriam conter:
 
-- padrão;
-- memória;
-- autocorrelação.
-
----
-
-Caso contrário:
-
-o modelo está deixando informação não explicada para trás.
-
----
 
 # 5. Como verificar isso?
 
-Uma possibilidade é utilizar:
+- Uma possibilidade é utilizar:
 
-- ACF dos resíduos;
-- PACF dos resíduos.
-
----
+  - ACF dos resíduos;
+  - PACF dos resíduos.
 
 Entretanto queremos uma medida numérica objetiva.
 
----
+- É justamente para isso que existe o teste de: $\quad\boxed{\quad\text{Ljung-Box}\quad}$
 
-É justamente para isso que existe o teste de:
-
-$$
-\boxed{
-\text{Ljung-Box}
-}
-$$
-
----
 
 # 6. Origem histórica
 
 O curso menciona dois trabalhos importantes.
 
----
+- Primeiro: `Box e Pierce (1970)`.
+- Depois: `Ljung e Box (1978)`.
 
-Primeiro:
-
-Box e Pierce (1970).
-
----
-
-Depois:
-
-Ljung e Box (1978).
-
----
-
-A segunda versão introduziu melhorias para amostras finitas.
-
----
-
+A segunda versão introduziu melhorias para amostras finitas.  
 Atualmente a estatística de Ljung-Box é a mais utilizada.
 
----
+
 
 # 7. O objetivo do teste
 
-O teste procura responder:
+- O teste procura responder:  
+  Existe autocorrelação significativa na série?
 
-Existe autocorrelação significativa na série?
+- Ou equivalentemente:  
+  As autocorrelações observadas poderiam ser atribuídas apenas ao acaso?
 
----
-
-Ou equivalentemente:
-
-As autocorrelações observadas poderiam ser atribuídas apenas ao acaso?
-
----
 
 # 8. Formulação das hipóteses
 
-Hipótese nula:
+Hipótese nula: $\quad H_0:\rho_1=\rho_2=\cdots=\rho_m=0$
 
-$$
-H_0:
-\rho_1=\rho_2=\cdots=\rho_m=0
-$$
+- Ou seja:  
+  não existe autocorrelação significativa até o lag: $\quad m$
 
----
-
-Ou seja:
-
-não existe autocorrelação significativa até o lag:
-
-$$
-m
-$$
-
----
 
 # 9. Hipótese alternativa
 
-Hipótese alternativa:
+Hipótese alternativa: $\quad H_1:\text{existe pelo menos um } \rho_i \neq 0$
 
-$$
-H_1:
-\text{existe pelo menos um}
-\;
-\rho_i
-\neq
-0
-$$
+- Portanto:  
+  há evidência de dependência temporal.
 
----
 
-Portanto:
-
-há evidência de dependência temporal.
-
----
 
 # 10. Interpretação intuitiva
 
-Sob:
+- Sob: $\quad H_0$  
+  a série se comporta como: **ruído branco**.
 
-$$
-H_0
-$$
+- Sob: $\quad H_1$  
+  a série apresenta alguma estrutura temporal.
 
----
 
-a série se comporta como:
-
-ruído branco.
-
----
-
-Sob:
-
-$$
-H_1
-$$
-
----
-
-a série apresenta alguma estrutura temporal.
-
----
 
 # 11. A estatística de Box-Pierce
 
-Historicamente surgiu primeiro:
+- Historicamente surgiu primeiro: $\quad Q^*(m) = T \sum_{k=1}^{m} r_k^2$  
 
-$$
-Q^*(m)
-=
-T
-\sum_{k=1}^{m}
-r_k^2
-$$
+  - onde:$\quad T$  
+    é o tamanho da amostra.
+  - e:$\quad r_k$  
+    é a autocorrelação amostral.
 
----
 
-onde:
-
-$$
-T
-$$
-
-é o tamanho da amostra.
-
----
-
-e:
-
-$$
-r_k
-$$
-
-é a autocorrelação amostral.
-
----
 
 # 12. A estatística de Ljung-Box
 
-A versão utilizada atualmente é:
+A versão utilizada atualmente é: $\quad Q(m) = T(T+2) \sum_{k=1}^{m} \frac{r_k^2}{T-k}$
 
-$$
-Q(m)
-=
-T(T+2)
-\sum_{k=1}^{m}
-\frac{r_k^2}
-     {T-k}
-$$
-
----
-
-Essa modificação melhora o desempenho em amostras finitas.
-
----
-
+Essa modificação melhora o desempenho em amostras finitas.  
 É exatamente essa estatística que o R utiliza.
 
----
+
 
 # 13. O papel da estatística Q
 
 Observe o que ocorre.
 
----
+- Se as autocorrelações forem pequenas: $\quad r_k \approx 0$
 
-Se as autocorrelações forem pequenas:
+- então: $\quad Q(m)\quad$ também será pequeno.
 
-$$
-r_k
-\approx
-0
-$$
+- Isso favorece: $\quad H_0$
 
----
 
-então:
-
-$$
-Q(m)
-$$
-
-também será pequeno.
-
----
-
-Isso favorece:
-
-$$
-H_0
-$$
-
----
 
 # 14. Quando Q cresce?
 
 Quando existem autocorrelações significativas,
 
-os termos:
+- os termos: $\quad r_k^2 \quad$ crescem.
 
-$$
-r_k^2
-$$
+- Consequentemente: $\quad Q(m) \quad$ também cresce.
 
-crescem.
+- A evidência contra: $\quad H_0 \quad$ fica mais forte.
 
----
-
-Consequentemente:
-
-$$
-Q(m)
-$$
-
-também cresce.
-
----
-
-A evidência contra:
-
-$$
-H_0
-$$
-
-fica mais forte.
-
----
 
 # 15. Distribuição de referência
 
-O resultado teórico importante é:
+- O resultado teórico importante é: $\quad Q(m)\sim\chi^2(m)$  
+  aproximadamente.
 
-$$
-Q(m)
-\sim
-\chi^2(m)
-$$
-
-aproximadamente.
-
----
-
-Ou seja:
-
-a estatística segue uma distribuição Qui-Quadrado com:
-
-$$
-m
-$$
-
-graus de liberdade.
-
----
+- Ou seja:  
+  a estatística segue uma distribuição Qui-Quadrado com: $\quad m \quad$ graus de liberdade.
 
 Essa aproximação permite realizar testes de hipótese.
 
----
 
 
 # 16. Regra de decisão
 
-Em teoria poderíamos comparar:
+- Em teoria poderíamos comparar: $\quad Q(m)$  
+  com um valor crítico da distribuição: $\quad \chi^2$
 
-$$
-Q(m)
-$$
+- Se: $\quad Q(m) > \chi^2_{1-\alpha,m}$  
+  rejeitamos: $\quad H_0$
 
-com um valor crítico da distribuição:
-
-$$
-\chi^2
-$$
-
----
-
-Se:
-
-$$
-Q(m)
->
-\chi^2_{1-\alpha,m}
-$$
-
----
-
-rejeitamos:
-
-$$
-H_0
-$$
-
----
 
 e concluímos que existe autocorrelação significativa.
 
----
+- Entretanto:  
+  na prática raramente fazemos isso manualmente.
 
-Entretanto:
 
-na prática raramente fazemos isso manualmente.
-
----
 
 # 17. O papel do valor-p
 
-Os softwares modernos calculam automaticamente:
-
-- estatística Q;
-- graus de liberdade;
-- valor-p.
-
----
+- Os softwares modernos calculam automaticamente:
+  - estatística Q;
+  - graus de liberdade;
+  - valor-p.
 
 Assim a decisão torna-se muito simples.
 
----
+
 
 # 18. Regra prática com valor-p
 
-Se:
+- Se: $\quad p\text{-valor} < \alpha$  
+  rejeitamos: $\quad H_0$
 
-$$
-p\text{-valor}
-<
-\alpha
-$$
+e concluímos: **Existe autocorrelação significativa**.
 
----
+- Por outro lado:
+  - se $\quad p\text{-valor} > \alpha$  
+    não rejeitamos: $\quad H_0$
 
-rejeitamos:
+e concluímos: **Não há evidência suficiente de autocorrelação**.
 
-$$
-H_0
-$$
 
----
-
-e concluímos:
-
-```text
-Existe autocorrelação significativa.
-```
-
----
-
-Por outro lado:
-
-se
-
-$$
-p\text{-valor}
->
-\alpha
-$$
-
----
-
-não rejeitamos:
-
-$$
-H_0
-$$
-
----
-
-e concluímos:
-
-```text
-Não há evidência suficiente de autocorrelação.
-```
-
----
 
 # 19. Nível de significância
 
-Os valores mais comuns são:
+- Os valores mais comuns são:  
+  $\quad \alpha=0.05 \quad$ ou  
+  $\quad \alpha=0.01$
 
-$$
-\alpha=0.05
-$$
+- Ao longo do curso:  
+  normalmente utilizaremos: $\quad 0.05$
 
-ou
 
-$$
-\alpha=0.01
-$$
-
----
-
-Ao longo do curso:
-
-normalmente utilizaremos:
-
-$$
-0.05
-$$
-
----
 
 # 20. Como escolher m?
 
-Uma pergunta natural é:
+- Uma pergunta natural é:  
+  **Qual valor utilizar para:** $\quad m$ ?
 
-Qual valor utilizar para:
+- Ou seja:  
+  **quantos lags devemos analisar**?
 
-$$
-m
-$$
 
-?
-
----
-
-Ou seja:
-
-quantos lags devemos analisar?
-
----
 
 # 21. Recomendação do curso
 
-O professor sugere:
+- O professor sugere: $\quad m = \ln(T)$  
+  onde: $\quad T$  
+  representa o tamanho da série temporal.
 
-$$
-m
-=
-\ln(T)
-$$
-
----
-
-onde:
-
-$$
-T
-$$
-
-representa o tamanho da série temporal.
-
----
-
-Essa não é a única escolha possível.
-
----
-
+Essa não é a única escolha possível.  
 Mas é uma regra prática bastante utilizada.
 
----
+
 
 # 22. Implementação em R
 
 Felizmente o R realiza todos os cálculos automaticamente.
 
----
+- A função utilizada é: $\quad$ `Box.test()`
 
-A função utilizada é:
-
-```r
-Box.test()
-```
-
----
 
 # 23. Exemplo básico
 
-Suponha uma série:
+Suponha uma série: $\quad$ `x`
 
-```r
-x
-```
+Podemos executar: $\quad$ `Box.test(x, lag = log(length(x)))`
 
----
+- O R retornará:
+  - estatística;
+  - graus de liberdade;
+  - valor-p.
 
-Podemos executar:
 
-```r
-Box.test(
- x,
- lag=
- log(length(x))
-)
-```
-
----
-
-O R retornará:
-
-- estatística;
-- graus de liberdade;
-- valor-p.
-
----
 
 # 24. Interpretando a saída
 
-Uma saída típica possui a forma:
+- Uma saída típica possui a forma:  
+  `Box-Ljung test`  
+  `X-squared = ...`  
+  `df = ...`  
+  `p-value = ...`
 
-```text
-Box-Ljung test
+O elemento mais importante para nós será: $\quad$ `p-value`
 
-X-squared = ...
-
-df = ...
-
-p-value = ...
-```
-
----
-
-O elemento mais importante para nós será:
-
-```text
-p-value
-```
-
----
 
 # 25. Como interpretar o valor-p?
 
-Exemplo:
+- Exemplo: $\quad$ `p-value = 0.72`  
+  Temos: $\quad 0.72>0.05$
 
-```text
-p-value = 0.72
-```
-
----
-
-Temos:
-
-$$
-0.72>0.05
-$$
-
----
-
-Logo:
-
-não rejeitamos
-
-$$
-H_0
-$$
-
----
+- Logo: **não rejeitamos** $\quad H_0$
 
 Não há evidência de autocorrelação.
 
----
+
 
 # 26. Outro exemplo
 
-Agora suponha:
+- Agora suponha: $\quad$ `p-value = 0.0002`  
+  Temos: $\quad 0.0002<0.05$
 
-```text
-p-value = 0.0002
-```
-
----
-
-Temos:
-
-$$
-0.0002<0.05
-$$
-
----
-
-Portanto:
-
-rejeitamos
-
-$$
-H_0
-$$
-
----
+- Portanto: **rejeitamos** $\quad H_0$
 
 Concluímos que existe autocorrelação significativa.
 
----
 
 # 27. Onde o teste será utilizado?
 
 O curso utiliza o teste em dois momentos.
 
----
-
-Primeiro:
-
-para verificar se uma série temporal apresenta dependência temporal.
-
----
-
-Segundo:
-
-para analisar os resíduos de modelos ajustados.
-
----
+- **Primeiro**:  
+  para verificar se uma série temporal apresenta dependência temporal.
+- **Segundo**:  
+  para analisar os resíduos de modelos ajustados.
 
 Essa segunda aplicação é particularmente importante.
 
----
+
 
 # 28. O uso em resíduos
 
-Suponha que ajustamos:
+- Suponha que ajustamos: $\quad ARIMA(1,1,1)$
 
-$$
-ARIMA(1,1,1)
-$$
+  - Obtendo resíduos: $\quad$ `residuals(modelo)`
 
----
+- Pergunta:  
+  os resíduos ainda possuem correlação?
 
-Obtendo resíduos:
+- Resposta:
+  - aplicamos: $\quad$ `Box.test(residuals(modelo))`
 
-```r
-residuals(modelo)
-```
-
----
-
-Pergunta:
-
-os resíduos ainda possuem correlação?
-
----
-
-Resposta:
-
-aplicamos:
-
-```r
-Box.test(
- residuals(modelo)
-)
-```
-
----
 
 # 29. O cenário ideal
 
-Queremos que os resíduos sejam:
+- Queremos que os resíduos sejam: $\quad\boxed{\quad\text{Ruído Branco}\quad}$
 
-$$
-\boxed{
-\text{Ruído Branco}
-}
-$$
+- Portanto:  
+  o resultado desejado é: $\quad$ `Valor-p grande`
 
----
+- Ou seja: não rejeitar $\quad H_0$
 
-Portanto:
 
-o resultado desejado é:
-
-```text
-Valor-p grande
-```
-
----
-
-Ou seja:
-
-não rejeitar
-
-$$
-H_0
-$$
-
----
 
 # 30. Um erro comum
 
-Muitos estudantes interpretam incorretamente o resultado.
-
----
-
-Eles acreditam que um valor-p pequeno é desejável.
-
----
-
+Muitos estudantes interpretam incorretamente o resultado.  
+Eles acreditam que um valor-p pequeno é desejável.  
 Para resíduos isso está errado.
 
----
+- Valor-p pequeno significa: $\quad$ `Ainda existe estrutura temporal`.
 
-Valor-p pequeno significa:
+- Ou seja:  
+  o modelo falhou em capturar parte da dinâmica.
 
-```text
-Ainda existe estrutura temporal.
-```
 
----
-
-Ou seja:
-
-o modelo falhou em capturar parte da dinâmica.
-
----
 
 # 31. Valor-p grande é bom
 
-Quando analisamos resíduos,
+- Quando analisamos resíduos,  
+  queremos: $\quad$ `Valor-p grande`
 
-queremos:
+- Porque isso sugere:
 
-```text
-Valor-p grande
-```
+  - ausência de autocorrelação;
+  - ausência de estrutura restante;
+  - ajuste satisfatório.
 
----
 
-Porque isso sugere:
-
-- ausência de autocorrelação;
-- ausência de estrutura restante;
-- ajuste satisfatório.
-
----
 
 # 32. Conectando todas as ferramentas
 
 Observe como o processo de modelagem está ficando completo.
 
----
+- Primeiro:
 
-Primeiro:
+  - ACF;
+  - PACF.
 
-- ACF;
-- PACF.
+- Depois:
 
----
+  - AIC;
+  - SSE.
 
-Depois:
+- Agora:
 
-- AIC;
-- SSE.
+  - Ljung-Box.
 
----
-
-Agora:
-
-- Ljung-Box.
-
----
 
 Cada ferramenta responde uma pergunta diferente.
 
----
+
 
 # 33. Resumo das ferramentas
 
-PACF:
+- **PACF**: $\quad$ Qual ordem AR?
+- **ACF**: $\quad$ Qual ordem MA?
+- **AIC**: $\quad$ Qual modelo é mais parcimonioso?
+- **Ljung-Box**: $\quad$ Ainda existe autocorrelação?
 
-```text
-Qual ordem AR?
-```
 
----
-
-ACF:
-
-```text
-Qual ordem MA?
-```
-
----
-
-AIC:
-
-```text
-Qual modelo é mais parcimonioso?
-```
-
----
-
-Ljung-Box:
-
-```text
-Ainda existe autocorrelação?
-```
-
----
 
 # 34. O que aprendemos?
 
@@ -936,19 +423,10 @@ Nesta aula aprendemos:
 - como verificar autocorrelação;
 - como validar resíduos de modelos ARIMA.
 
----
 
-Resultado principal:
+Resultado principal:  $\quad\boxed{\quad\text{Bom modelo}\Longrightarrow\text{Resíduos sem autocorrelação}\quad}$
 
-$$
-\boxed{
-\text{Bom modelo}
-\Longrightarrow
-\text{Resíduos sem autocorrelação}
-}
-$$
 
----
 
 # 35. Exercícios guiados
 

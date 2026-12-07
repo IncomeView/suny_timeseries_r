@@ -1,0 +1,1145 @@
+---
+title: "Module 6 — Triple Exponential Smoothing (Holt-Winters): Concepts"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- por que o método de Holt não é suficiente;
+- como modelar sazonalidade explicitamente;
+- os componentes do método Holt-Winters;
+- diferenças entre modelos aditivos e multiplicativos;
+- os conceitos fundamentais do Triple Exponential Smoothing.
+
+<br>
+
+# 2. Revisão da trajetória
+
+Ao longo dos últimos notebooks construímos uma sequência natural.
+
+<br>
+
+Primeiro estudamos:
+
+```text
+Simple Exponential Smoothing
+```
+
+que modela:
+
+```text
+Nível
+```
+
+<br>
+
+Depois estudamos:
+
+```text
+Holt
+```
+
+que modela:
+
+```text
+Nível + Tendência
+```
+
+<br>
+
+# 3. Ainda falta alguma coisa?
+
+Considere a seguinte série:
+
+```text
+Jan   100
+
+Fev   120
+
+Mar   140
+
+Abr   100
+
+Mai   120
+
+Jun   140
+
+Jul   100
+```
+
+<br>
+
+Observe que existe um padrão repetitivo.
+
+<br>
+
+# 4. O problema
+
+Essa série possui:
+
+- nível;
+- sazonalidade.
+
+<br>
+
+Mesmo que a tendência seja corretamente modelada,
+
+o método de Holt não captura essa repetição periódica.
+
+<br>
+
+# 5. O terceiro componente
+
+Precisamos introduzir:
+
+```text
+Sazonalidade
+```
+
+<br>
+
+Agora teremos três componentes:
+
+```text
+Nível
+
++
+
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+# 6. Surge Holt-Winters
+
+A solução clássica é:
+
+```text
+Holt-Winters
+```
+
+<br>
+
+Também conhecido como:
+
+```text
+Triple Exponential Smoothing
+```
+
+<br>
+
+# 7. Por que "Triple"?
+
+Porque o modelo suaviza três componentes distintas.
+
+<br>
+
+Temos:
+
+$$
+L_t
+$$
+
+nível
+
+<br>
+
+$$
+T_t
+$$
+
+tendência
+
+<br>
+
+$$
+S_t
+$$
+
+sazonalidade
+
+<br>
+
+# 8. Comparação dos métodos
+
+| Método | Componentes |
+|----------|----------|
+| SES | Nível |
+| Holt | Nível + Tendência |
+| Holt-Winters | Nível + Tendência + Sazonalidade |
+
+<br>
+
+Essa é a progressão natural da família de suavização exponencial.
+
+<br>
+
+# 9. Exemplos de séries sazonais
+
+Diversos fenômenos apresentam sazonalidade.
+
+<br>
+
+Por exemplo:
+
+- vendas de Natal;
+- turismo;
+- energia elétrica;
+- passageiros aéreos;
+- vendas de varejo.
+
+<br>
+
+# 10. O que é sazonalidade?
+
+Sazonalidade significa:
+
+```text
+Comportamentos que se repetem periodicamente
+```
+
+<br>
+
+Os ciclos podem ocorrer:
+
+- mensalmente;
+- trimestralmente;
+- semanalmente;
+- anualmente.
+
+<br>
+
+# 11. Série mensal
+
+Em uma série mensal normalmente temos:
+
+$$
+s=12
+$$
+
+<br>
+
+pois o padrão tende a repetir-se a cada ano.
+
+<br>
+
+# 12. Série trimestral
+
+Para dados trimestrais:
+
+$$
+s=4
+$$
+
+<br>
+
+porque existem quatro trimestres por ano.
+
+<br>
+
+# 13. A componente sazonal
+
+No Holt-Winters a sazonalidade é explicitamente estimada.
+
+<br>
+
+Cada período recebe um índice sazonal.
+
+<br>
+
+Por exemplo:
+
+| Mês | Índice |
+|--------|--------|
+| Jan | 0.9 |
+| Fev | 1.0 |
+| Mar | 1.2 |
+
+<br>
+
+# 14. Interpretação
+
+O índice sazonal informa se determinado período tende a ficar:
+
+- acima da média;
+- abaixo da média.
+
+<br>
+
+# 15. Dois tipos de sazonalidade
+
+O modelo possui duas versões.
+
+<br>
+
+```text
+Aditiva
+```
+
+e
+
+```text
+Multiplicativa
+```
+
+<br>
+
+# 16. Modelo aditivo
+
+Utilizamos quando a amplitude sazonal é aproximadamente constante.
+
+<br>
+
+Exemplo:
+
+```text
++20
+
+-20
+
++20
+
+-20
+```
+
+independentemente do nível da série.
+
+<br>
+
+# 17. Exemplo visual
+
+Imagine a série:
+
+```text
+100
+
+120
+
+100
+
+120
+
+100
+
+120
+```
+
+<br>
+
+A variação sazonal permanece aproximadamente constante.
+
+<br>
+
+Nesse caso o modelo aditivo é adequado.
+
+<br>
+
+# 18. Modelo multiplicativo
+
+Agora considere:
+
+```text
+100
+
+120
+
+200
+
+240
+
+400
+
+480
+```
+
+<br>
+
+Observe que a amplitude aumenta à medida que a série cresce.
+
+<br>
+
+# 19. Interpretação
+
+A sazonalidade é proporcional ao nível atual.
+
+<br>
+
+Quanto maior a série,
+
+maior a oscilação sazonal.
+
+<br>
+
+# 20. Um exemplo clássico
+
+A série:
+
+```text
+AirPassengers
+```
+
+apresenta exatamente esse comportamento.
+
+<br>
+
+À medida que o número de passageiros cresce,
+
+a amplitude sazonal também aumenta.
+
+<br>
+
+# 21. Como escolher?
+
+Regra prática:
+
+```text
+Amplitude constante
+→ aditivo
+```
+
+<br>
+
+```text
+Amplitude crescente
+→ multiplicativo
+```
+
+<br>
+
+# 22. Os três parâmetros
+
+O método utiliza:
+
+$$
+\alpha
+$$
+
+nível
+
+<br>
+
+$$
+\beta
+$$
+
+tendência
+
+<br>
+
+$$
+\gamma
+$$
+
+sazonalidade
+
+<br>
+
+# 23. Papel de γ
+
+O parâmetro:
+
+$$
+\gamma
+$$
+
+controla a velocidade de atualização da componente sazonal.
+
+<br>
+
+# 24. γ pequeno
+
+Quando:
+
+$$
+\gamma \approx 0
+$$
+
+<br>
+
+a sazonalidade muda lentamente.
+
+<br>
+
+Os padrões históricos recebem muito peso.
+
+<br>
+
+# 25. γ grande
+
+Quando:
+
+$$
+\gamma \approx 1
+$$
+
+<br>
+
+o modelo adapta rapidamente o padrão sazonal.
+
+<br>
+
+Novas observações têm grande influência.
+
+<br>
+
+# 26. Resumo intuitivo
+
+| Parâmetro | Controla |
+|------------|------------|
+| α | Nível |
+| β | Tendência |
+| γ | Sazonalidade |
+
+<br>
+
+# 27. A grande vantagem
+
+O Holt-Winters consegue representar simultaneamente:
+
+```text
+Nível
+
++
+
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+Isso explica sua enorme popularidade em aplicações empresariais.
+
+<br>
+
+# 28. Exemplos de uso
+
+O método é amplamente utilizado em:
+
+- planejamento de vendas;
+- previsão de demanda;
+- controle de estoque;
+- turismo;
+- energia elétrica.
+
+<br>
+
+# 29. Relação com SARIMA
+
+Observe uma conexão interessante.
+
+<br>
+
+Nos exemplos anteriores utilizamos:
+
+```text
+SARIMA
+```
+
+para modelar sazonalidade.
+
+<br>
+
+Agora estamos propondo outra estratégia.
+
+<br>
+
+# 30. Dois caminhos diferentes
+
+Para séries sazonais podemos utilizar:
+
+```text
+SARIMA
+```
+
+ou
+
+```text
+Holt-Winters
+```
+
+<br>
+
+Ambos tentam descrever padrões sazonais,
+
+mas de maneiras diferentes.
+
+<br>
+
+# 31. O que veremos a seguir?
+
+Até aqui estudamos apenas os conceitos.
+
+<br>
+
+No próximo notebook implementaremos:
+
+```text
+Holt-Winters em R
+```
+
+<br>
+
+e construiremos previsões para séries reais.
+
+---
+
+# 32. Implementando Holt-Winters em R
+
+Agora que entendemos os conceitos,
+
+vamos construir um modelo sazonal completo.
+
+<br>
+
+O pacote forecast possui suporte direto para Holt-Winters.
+
+```{r}
+library(forecast)
+
+fit <- hw(
+  AirPassengers,
+  seasonal = "multiplicative",
+  h = 24
+)
+
+fit
+```
+
+<br>
+
+# 33. Por que usar AirPassengers?
+
+A série AirPassengers possui:
+
+- tendência crescente;
+- sazonalidade forte;
+- amplitude sazonal crescente.
+
+<br>
+
+Ela é um exemplo clássico de:
+
+```text
+Sazonalidade multiplicativa
+```
+
+<br>
+
+# 34. Produzindo o gráfico
+
+```{r}
+plot(fit)
+```
+
+<br>
+
+O gráfico apresenta:
+
+- dados históricos;
+- previsões;
+- intervalos de confiança.
+
+<br>
+
+# 35. O que observamos?
+
+Diferentemente do Holt,
+
+agora as previsões exibem:
+
+```text
+Ondulações sazonais
+```
+
+<br>
+
+O modelo aprendeu que determinados períodos tendem a ficar acima ou abaixo da média.
+
+<br>
+
+# 36. Uma comparação interessante
+
+Observe a evolução dos métodos.
+
+<br>
+
+SES produz:
+
+```text
+Linha horizontal
+```
+
+<br>
+
+Holt produz:
+
+```text
+Linha inclinada
+```
+
+<br>
+
+Holt-Winters produz:
+
+```text
+Linha inclinada
++
+Oscilações sazonais
+```
+
+<br>
+
+# 37. O que o modelo está fazendo?
+
+Em cada período,
+
+o método atualiza:
+
+- nível;
+- tendência;
+- sazonalidade.
+
+<br>
+
+As três componentes trabalham simultaneamente.
+
+<br>
+
+# 38. Ajuste automático dos parâmetros
+
+Assim como nas versões anteriores,
+
+não precisamos fornecer:
+
+$$
+\alpha
+$$
+
+$$
+\beta
+$$
+
+$$
+\gamma
+$$
+
+<br>
+
+O software estima automaticamente esses valores.
+
+```{r}
+fit$model
+```
+
+<br>
+
+# 39. Interpretação dos parâmetros
+
+Após o ajuste podemos obter valores como:
+
+```text
+α = 0.81
+
+β = 0.04
+
+γ = 0.25
+```
+
+<br>
+
+(esses valores variam conforme a série utilizada).
+
+<br>
+
+# 40. Como interpretar α?
+
+Se:
+
+$$
+\alpha
+$$
+
+for elevado,
+
+o modelo reage rapidamente a mudanças recentes de nível.
+
+<br>
+
+# 41. Como interpretar β?
+
+Se:
+
+$$
+\beta
+$$
+
+for elevado,
+
+a tendência é atualizada agressivamente.
+
+<br>
+
+O modelo adapta rapidamente a inclinação.
+
+<br>
+
+# 42. Como interpretar γ?
+
+Se:
+
+$$
+\gamma
+$$
+
+for elevado,
+
+o padrão sazonal é atualizado frequentemente.
+
+<br>
+
+Novas observações têm forte influência na sazonalidade estimada.
+
+<br>
+
+# 43. Aditivo ou multiplicativo?
+
+Uma das decisões mais importantes é escolher:
+
+```text
+additive
+```
+
+ou
+
+```text
+multiplicative
+```
+
+<br>
+
+# 44. Modelo aditivo
+
+```{r}
+fit_add <- hw(
+  AirPassengers,
+  seasonal = "additive"
+)
+```
+
+<br>
+
+É adequado quando a amplitude sazonal permanece aproximadamente constante.
+
+<br>
+
+# 45. Modelo multiplicativo
+
+```{r}
+fit_mult <- hw(
+  AirPassengers,
+  seasonal = "multiplicative"
+)
+```
+
+<br>
+
+É adequado quando a amplitude cresce junto com a série.
+
+<br>
+
+# 46. Regra prática
+
+Faça a seguinte pergunta:
+
+```text
+As oscilações aumentam quando a série cresce?
+```
+
+<br>
+
+Se:
+
+```text
+Não
+```
+
+→ aditivo
+
+<br>
+
+Se:
+
+```text
+Sim
+```
+
+→ multiplicativo
+
+<br>
+
+# 47. AirPassengers novamente
+
+Na série AirPassengers observamos:
+
+```text
+Anos iniciais:
+pequenas oscilações
+
+Anos finais:
+grandes oscilações
+```
+
+<br>
+
+Portanto:
+
+```text
+Multiplicativo
+```
+
+é normalmente a escolha mais natural.
+
+<br>
+
+# 48. O que acontece com previsões longas?
+
+À medida que o horizonte aumenta:
+
+```text
+Maior incerteza
+```
+
+<br>
+
+Isso aparece através dos intervalos de confiança.
+
+<br>
+
+# 49. Interpretação dos intervalos
+
+O gráfico normalmente apresenta:
+
+- previsão central;
+- limite inferior;
+- limite superior.
+
+<br>
+
+A largura desses intervalos cresce ao longo do horizonte.
+
+<br>
+
+# 50. Por que isso ocorre?
+
+Porque prever o futuro distante é mais difícil do que prever o futuro próximo.
+
+<br>
+
+Toda previsão possui incerteza.
+
+<br>
+
+# 51. Comparando com SARIMA
+
+Agora podemos comparar duas famílias importantes.
+
+<br>
+
+| Método | Filosofia |
+|----------|----------|
+| SARIMA | Modela autocorrelações |
+| Holt-Winters | Modela componentes |
+| SARIMA | Base estatística forte |
+| Holt-Winters | Simples e intuitivo |
+
+<br>
+
+# 52. Qual é melhor?
+
+Não existe resposta universal.
+
+<br>
+
+Tudo depende dos dados.
+
+<br>
+
+Em algumas séries:
+
+```text
+SARIMA ganha
+```
+
+<br>
+
+Em outras:
+
+```text
+Holt-Winters ganha
+```
+
+<br>
+
+Por isso devemos sempre comparar modelos.
+
+<br>
+
+# 53. Vantagens do Holt-Winters
+
+Entre os principais pontos positivos:
+
+- fácil interpretação;
+- baixo custo computacional;
+- excelente desempenho em aplicações práticas;
+- implementação simples.
+
+<br>
+
+# 54. Limitações
+
+O método também possui limitações.
+
+<br>
+
+Por exemplo:
+
+- mudanças estruturais bruscas;
+- sazonalidades complexas;
+- múltiplos ciclos simultâneos.
+
+<br>
+
+Nesses casos métodos mais sofisticados podem ser necessários.
+
+<br>
+
+# 55. Resumo do módulo de suavização
+
+Chegamos ao fim da evolução da família Exponential Smoothing.
+
+<br>
+
+Primeiro:
+
+```text
+SES
+```
+
+↓
+
+Nível
+
+<br>
+
+Depois:
+
+```text
+Holt
+```
+
+↓
+
+Nível + Tendência
+
+<br>
+
+Finalmente:
+
+```text
+Holt-Winters
+```
+
+↓
+
+Nível + Tendência + Sazonalidade
+
+<br>
+
+# 56. Exercícios guiados
+
+## Exercício 1
+
+Quais componentes são modeladas por Holt-Winters?
+
+### Resolução
+
+- nível;
+- tendência;
+- sazonalidade.
+
+<br>
+
+## Exercício 2
+
+Quando utilizamos a versão multiplicativa?
+
+### Resolução
+
+Quando a amplitude sazonal aumenta junto com o nível da série.
+
+<br>
+
+## Exercício 3
+
+Qual parâmetro controla a sazonalidade?
+
+### Resolução
+
+$$
+\gamma
+$$
+
+<br>
+
+## Exercício 4
+
+Por que AirPassengers normalmente utiliza o modelo multiplicativo?
+
+### Resolução
+
+Porque as oscilações sazonais aumentam conforme o número de passageiros cresce.
+
+<br>
+
+## Exercício 5
+
+Qual é a principal diferença entre Holt e Holt-Winters?
+
+### Resolução
+
+A inclusão explícita da componente sazonal.
+
+<br>
+
+# 57. Encerramento
+
+Com Holt-Winters concluímos a família clássica de suavização exponencial.
+
+---
+
+Agora somos capazes de modelar séries com:
+
+- apenas nível;
+- nível e tendência;
+- nível, tendência e sazonalidade.
+
+---
+
+Essas técnicas estão entre as ferramentas mais utilizadas em previsão de demanda, vendas e planejamento empresarial.

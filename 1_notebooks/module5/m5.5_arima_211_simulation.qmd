@@ -27,808 +27,402 @@ Trecho do curso:
 
 > "Today we will simulate an ARIMA(2,1,1) process."
 
----
 
 # 2. Motivação
 
-Na aula anterior introduzimos:
+- Na aula anterior introduzimos: $\quad ARIMA(p,d,q)$
 
-$$
-ARIMA(p,d,q)
-$$
+- Aprendemos que: $\quad ARIMA(p,d,q) = ARMA(p,q) \text{ aplicado à série diferenciada}$
 
----
+> - Mas até agora discutimos apenas a teoria.  
+    Nesta aula veremos um exemplo completo.
 
-Aprendemos que:
+- O objetivo será:
+  - gerar um ARIMA conhecido;
+  - analisar seus gráficos;
+  - recuperar sua estrutura.
 
-$$
-ARIMA(p,d,q)
-=
-ARMA(p,q)
-\text{ aplicado à série diferenciada}
-$$
 
----
-
-Mas até agora discutimos apenas a teoria.
-
----
-
-Nesta aula veremos um exemplo completo.
-
----
-
-O objetivo será:
-
-- gerar um ARIMA conhecido;
-- analisar seus gráficos;
-- recuperar sua estrutura.
-
----
 
 # 3. O modelo utilizado
 
-O curso simula:
+- O curso simula: $\quad ARIMA(2,1,1)$  
+  Portanto: $\quad p=2, \quad d=1, \quad q=1$
 
-$$
-ARIMA(2,1,1)
-$$
+- Temos:
+  - dois termos AR;
+  - uma diferenciação;
+  - um termo MA.
 
----
 
-Portanto:
-
-$$
-p=2
-$$
-
-$$
-d=1
-$$
-
-$$
-q=1
-$$
-
----
-
-Temos:
-
-- dois termos AR;
-- uma diferenciação;
-- um termo MA.
-
----
 
 # 4. Definindo os parâmetros
 
-Código:
-
-```r
+```{r}
 phi=c(.7,.2)
-
 beta=.5
-
 sigma=3
-
-m=10000
 ```
-
----
 
 Observe os coeficientes.
 
----
+- Parte autoregressiva:
+  - $\phi_1=0.7$
+  - $\phi_2=0.2$
 
-Parte autoregressiva:
-
-$$
-\phi_1=0.7
-$$
-
-$$
-\phi_2=0.2
-$$
-
----
-
-Parte média móvel:
-
-$$
-\beta_1=0.5
-$$
-
----
+- Parte média móvel: $\quad\beta_1=0.5$
 
 Esses serão os parâmetros verdadeiros do modelo.
 
----
+
 
 # 5. Tamanho da amostra
 
-O curso utiliza:
-
-```r
+```{r}
 m=10000
 ```
 
----
+- Ou seja: $\quad n=10000$  
+  observações.
 
-Ou seja:
+> Uma amostra grande facilita a identificação correta da estrutura do processo.
 
-$$
-n=10000
-$$
 
-observações.
-
----
-
-Uma amostra grande facilita a identificação correta da estrutura do processo.
-
----
 
 # 6. Gerando a série
 
-Código:
-
-```r
+```{r}
 set.seed(5)
 
-Simulated.Arima=
-arima.sim(
- n=m,
- list(
-  order=c(2,1,1),
-  ar=phi,
-  ma=beta
- )
-)
+Simulated.Arima = arima.sim(n=m, 
+                            list(order=c(2,1,1), ar=phi, ma=beta))
 ```
 
----
+- A função: $\quad$ `arima.sim()`  
+  gera diretamente um processo ARIMA.
 
-A função:
+- Nesse caso: $\quad ARIMA(2,1,1)$  
+  com os parâmetros definidos anteriormente.
 
-```r
-arima.sim()
-```
-
-gera diretamente um processo ARIMA.
-
----
-
-Nesse caso:
-
-$$
-ARIMA(2,1,1)
-$$
-
----
-
-com os parâmetros definidos anteriormente.
-
----
 
 # 7. Visualizando a série
 
-Código:
-
-```r
-plot(
- Simulated.Arima,
- main=
- 'Simulated time series from ARIMA(2,1,1) process'
-)
+```{r}
+plot(Simulated.Arima, main='Simulated time series from ARIMA(2,1,1) process')
 ```
 
----
+- **O gráfico produzido é bastante diferente dos exemplos AR e ARMA vistos anteriormente**.
 
-O gráfico produzido é bastante diferente dos exemplos AR e ARMA vistos anteriormente.
 
----
 
 # 8. O que observamos?
 
 A série apresenta um comportamento típico de processo integrado.
 
----
+- Visualmente percebemos:
 
-Visualmente percebemos:
+  - mudanças persistentes de nível;
+  - ausência de reversão rápida à média;
+  - comportamento semelhante a uma caminhada aleatória.
 
-- mudanças persistentes de nível;
-- ausência de reversão rápida à média;
-- comportamento semelhante a uma caminhada aleatória.
-
----
-
-Isso ocorre porque:
-
-$$
-d=1
-$$
-
----
+- Isso ocorre porque: $\quad d=1$
 
 Estamos trabalhando com uma série não estacionária.
 
----
 
 # 9. Produzindo a ACF
 
-Código:
-
-```r
-acf(
- Simulated.Arima
-)
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+acf(Simulated.Arima)
 ```
 
----
+- *Esse gráfico fornece uma indicação importante*.
 
-Esse gráfico fornece uma indicação importante.
-
----
 
 # 10. Comportamento da ACF
 
-A ACF apresenta:
+- A ACF apresenta:
+  - autocorrelações elevadas;
+  - decaimento lento;
+  - persistência por muitos lags.
 
-- autocorrelações elevadas;
-- decaimento lento;
-- persistência por muitos lags.
-
----
-
-Esse é um sinal clássico de não estacionariedade.
-
----
-
+Esse é um sinal clássico de não estacionariedade.  
 Exatamente o que discutimos na aula anterior.
 
----
 
 # 11. Conclusão inicial
 
 Neste ponto não devemos tentar ajustar diretamente um modelo ARMA à série original.
 
----
+- Primeiro precisamos remover a integração.  
+  Ou seja:  
+  **precisamos diferenciar a série**.
 
-Primeiro precisamos remover a integração.
 
----
-
-Ou seja:
-
-precisamos diferenciar a série.
-
----
 
 # 12. Aplicando a diferença
 
 Código:
 
-```r
-Diff.Simulated.Arima=
-diff(
- Simulated.Arima
-)
+```{r}
+Diff.Simulated.Arima = diff(Simulated.Arima)
 ```
 
----
+- Agora estamos calculando: $\quad X_t-X_{t-1}$
+- ou seja: $\quad\Delta X_t$
 
-Agora estamos calculando:
-
-$$
-X_t-X_{t-1}
-$$
-
----
-
-ou seja:
-
-$$
-\Delta X_t
-$$
-
----
 
 # 13. O que esperamos?
 
-Como a série original é:
-
-$$
-ARIMA(2,1,1)
-$$
-
----
-
-após uma diferenciação esperamos obter:
-
-$$
-ARMA(2,1)
-$$
-
----
+- Como a série original é: $\quad ARIMA(2,1,1)$  
+  após uma diferenciação esperamos obter: $\quad ARMA(2,1)$
 
 Essa é a principal previsão teórica da aula.
 
----
+
 
 # 14. Visualizando a série diferenciada
 
 Código:
 
-```r
-plot(
- Diff.Simulated.Arima
-)
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+
+plot(Diff.Simulated.Arima)
 ```
 
----
+- Agora a aparência da série muda radicalmente.
 
-Agora a aparência da série muda radicalmente.
-
----
 
 # 15. O efeito da diferenciação
 
 Após aplicarmos:
 
-```r
-Diff.Simulated.Arima=
-diff(
- Simulated.Arima
-)
+```{r}
+Diff.Simulated.Arima = diff(Simulated.Arima)
 ```
 
----
+- esperamos que a série resultante seja estacionária.
 
-esperamos que a série resultante seja estacionária.
-
----
-
-Lembre da teoria:
-
-Se:
-
-$$
-X_t
-\sim
-ARIMA(2,1,1)
-$$
-
-então:
-
-$$
-\Delta X_t
-\sim
-ARMA(2,1)
-$$
-
----
+- Lembre da teoria:
+  - Se: $\quad X_t \sim ARIMA(2,1,1)$
+  - então: $\quad \Delta X_t \sim ARMA(2,1)$
 
 Portanto:
+toda a análise a partir deste ponto será realizada sobre: `Diff.Simulated.Arima`
 
-toda a análise a partir deste ponto será realizada sobre:
-
-```r
-Diff.Simulated.Arima
-```
-
----
 
 # 16. Produzindo a ACF da série diferenciada
 
-Código:
-
-```r
-acf(
- Diff.Simulated.Arima
-)
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+acf(Diff.Simulated.Arima)
 ```
 
----
+- Agora estamos observando a ACF da série estacionária.  
+  Não da série original.
 
-Agora estamos observando a ACF da série estacionária.
+> Essa distinção é extremamente importante.
 
----
 
-Não da série original.
-
----
-
-Essa distinção é extremamente importante.
-
----
 
 # 17. O que observamos na nova ACF?
 
-Comparando com a ACF da série original:
+- Comparando com a ACF da série original:  
+  a mudança é dramática.
 
-a mudança é dramática.
 
----
+- Agora observamos:
 
-Agora observamos:
+  - decaimento relativamente rápido;
+  - ausência daquela persistência extrema;
+  - comportamento compatível com um processo estacionário.
 
-- decaimento relativamente rápido;
-- ausência daquela persistência extrema;
-- comportamento compatível com um processo estacionário.
+> Esse é exatamente o resultado esperado após a diferenciação.
 
----
-
-Esse é exatamente o resultado esperado após a diferenciação.
-
----
 
 # 18. Produzindo a PACF
 
 Código:
 
-```r
-pacf(
- Diff.Simulated.Arima
-)
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+pacf(Diff.Simulated.Arima)
 ```
 
----
-
-Agora temos:
-
-- ACF;
-- PACF;
-
-da série transformada.
-
----
+- Agora temos:
+  - ACF;
+  - PACF;  
+  da série transformada.
 
 As mesmas ferramentas utilizadas ao longo de todo o curso.
 
----
+
 
 # 19. Interpretando os gráficos
 
-Neste ponto devemos pensar:
-
-```text
-Não estamos mais analisando um ARIMA.
-```
-
----
-
-Estamos analisando:
-
-$$
-ARMA(2,1)
-$$
-
----
+- Neste ponto devemos pensar: `Não estamos mais analisando um ARIMA`.  
+  Estamos analisando: $\quad ARMA(2,1)$
 
 porque a diferenciação já foi realizada.
 
----
-
 Essa mudança de perspectiva é fundamental.
 
----
 
 # 20. O que esperamos teoricamente?
 
-Sabemos que o processo verdadeiro é:
+- Sabemos que o processo verdadeiro é: $\quad ARMA(2,1)$  
+  após a diferença.
 
-$$
-ARMA(2,1)
-$$
+- **Logo esperamos**:
 
-após a diferença.
-
----
-
-Logo esperamos:
-
-- ACF sem corte claro;
-- PACF sem corte claro;
-- ambas apresentando comportamento de cauda.
-
----
+  - ACF sem corte claro;
+  - PACF sem corte claro;
+  - ambas apresentando comportamento de cauda.
 
 Exatamente o padrão típico de processos ARMA.
 
----
+
 
 # 21. Por que isso é importante?
 
 Observe a dificuldade.
 
----
+- Se o processo fosse: $\quad AR(2)$  
+  a PACF cortaria após o lag 2.
 
-Se o processo fosse:
+- Se fosse: $\quad MA(1)$  
+  a ACF cortaria após o lag 1.
 
-$$
-AR(2)
-$$
-
-a PACF cortaria após o lag 2.
-
----
-
-Se fosse:
-
-$$
-MA(1)
-$$
-
-a ACF cortaria após o lag 1.
-
----
-
-Mas para:
-
-$$
-ARMA(2,1)
-$$
-
-nenhum desses cortes é perfeitamente visível.
-
----
+- Mas para: $\quad ARMA(2,1)$  
+  nenhum desses cortes é perfeitamente visível.
 
 Isso explica por que os modelos ARMA são mais difíceis de identificar visualmente.
 
----
+
 
 # 22. Ajustando um modelo AR(4)
 
 O curso realiza uma experiência interessante.
 
----
+- Primeiro ajusta:
 
-Primeiro ajusta:
-
-```r
-fit1=
-arima(
- Diff.Simulated.Arima,
- order=c(4,0,0)
-)
+```{r}
+fit1 = arima(Diff.Simulated.Arima, order=c(4,0,0))
+fit1
 ```
 
----
+- Ou seja: $\quad AR(4)$  
+  na série diferenciada.
 
-Ou seja:
 
-$$
-AR(4)
-$$
-
-na série diferenciada.
-
----
 
 # 23. Resultado do AR(4)
 
 O modelo consegue capturar parte da estrutura temporal.
 
----
+- Contudo:  
+  sabemos que esse não é o modelo verdadeiro.
 
-Contudo:
-
-sabemos que esse não é o modelo verdadeiro.
-
----
-
-O processo gerador foi:
-
-$$
-ARMA(2,1)
-$$
-
----
+- O processo gerador foi: $\quad ARMA(2,1)$
 
 Portanto devemos esperar um ajuste imperfeito.
 
----
+
 
 # 24. Ajustando um ARMA(2,1)
 
 Agora ajustamos:
 
-```r
-fit2=
-arima(
- Diff.Simulated.Arima,
- order=c(2,0,1)
-)
+```{r}
+fit2 = arima(Diff.Simulated.Arima, order=c(2,0,1))
+fit2
 ```
 
----
+- Observe: `order=c(2,0,1)`  
+  A diferença já foi aplicada anteriormente.
 
-Observe:
+Por isso: `d=0`
 
-```r
-order=c(2,0,1)
-```
+Estamos ajustando diretamente um: $\quad ARMA(2,1)$
 
----
 
-A diferença já foi aplicada anteriormente.
-
----
-
-Por isso:
-
-```r
-d=0
-```
-
----
-
-Estamos ajustando diretamente um:
-
-$$
-ARMA(2,1)
-$$
-
----
 
 # 25. O modelo correto
 
 Esse é exatamente o modelo utilizado na geração dos dados.
 
----
+- Portanto esperamos:
+  - coeficientes próximos dos verdadeiros;
+  - melhor ajuste;
+  - parâmetros recuperados corretamente.
 
-Portanto esperamos:
-
-- coeficientes próximos dos verdadeiros;
-- melhor ajuste;
-- parâmetros recuperados corretamente.
-
----
 
 # 26. Ajustando diretamente o ARIMA
 
 Por fim o curso faz:
 
-```r
-fit3=
-arima(
- Simulated.Arima,
- order=c(2,1,1)
-)
+```{r}
+fit3 = arima(Simulated.Arima,  order=c(2,1,1))
+fit3
 ```
 
----
+- Agora utilizamos a série original.  
+  Sem realizar diferenciação manual.
 
-Agora utilizamos a série original.
 
----
-
-Sem realizar diferenciação manual.
-
----
 
 # 27. O papel do parâmetro d
 
 Observe a diferença.
 
----
+- No ajuste anterior: `order=c(2,0,1)`  
+  porque já havíamos calculado: `diff()`
 
-No ajuste anterior:
-
-```r
-order=c(2,0,1)
-```
-
----
-
-porque já havíamos calculado:
-
-```r
-diff()
-```
-
----
-
-Agora:
-
-```r
-order=c(2,1,1)
-```
-
----
-
-e o próprio R realiza internamente a diferenciação.
-
----
+- Agora: `order=c(2,1,1)`  
+  e o próprio R realiza internamente a diferenciação.
 
 Ambas as abordagens são equivalentes.
 
----
 
 # 28. O que esperamos de fit3?
 
-Idealmente:
-
-os coeficientes estimados devem ficar próximos dos valores verdadeiros:
-
-$$
-\phi_1=0.7
-$$
-
-$$
-\phi_2=0.2
-$$
-
-$$
-\beta_1=0.5
-$$
-
----
+- Idealmente:  
+  os coeficientes estimados devem ficar próximos dos valores verdadeiros:
+  - $\phi_1=0.7$
+  - $\phi_2=0.2$
+  - $\beta_1=0.5$
 
 porque o modelo foi corretamente especificado.
 
----
+
 
 # 29. O principal objetivo da aula
 
 A aula não está preocupada com os valores numéricos exatos.
 
----
+- O objetivo principal é mostrar que:
+  - a diferenciação remove a integração;
+  - um ARIMA pode ser convertido em um ARMA;
+  - podemos ajustar o modelo correto após a transformação.
 
-O objetivo principal é mostrar que:
 
-- a diferenciação remove a integração;
-- um ARIMA pode ser convertido em um ARMA;
-- podemos ajustar o modelo correto após a transformação.
-
----
 
 # 30. Relação entre teoria e prática
 
 Observe a sequência lógica.
 
----
+- Teoria: $\quad ARIMA(2,1,1)\Longrightarrow ARMA(2,1)\text{ após uma diferença}$
 
-Teoria:
-
-$$
-ARIMA(2,1,1)
-\Longrightarrow
-ARMA(2,1)
-\text{ após uma diferença}
-$$
-
----
-
-Prática:
-
-```r
-diff()
-```
-
-↓
-
-```r
-acf()
-```
-
-↓
-
-```r
-pacf()
-```
-
-↓
-
-```r
-arima(order=c(2,0,1))
-```
-
----
+- Prática: $\quad$ diff() $\quad\to\quad$  acf() $\quad\to\quad$ pacf() $\quad\to\quad$ arima(order=c(2,0,1))
 
 A simulação confirma perfeitamente o resultado teórico.
 
----
 
 # 31. O que aprendemos?
 
@@ -842,20 +436,8 @@ Aprendemos:
 - como ajustar modelos concorrentes;
 - como recuperar a estrutura verdadeira do processo.
 
----
+Resultado principal: $\quad\boxed{\quad ARIMA(2,1,1)\Longrightarrow ARMA(2,1)\text{ após uma diferença}\quad}$
 
-Resultado principal:
-
-$$
-\boxed{
-ARIMA(2,1,1)
-\Longrightarrow
-ARMA(2,1)
-\text{ após uma diferença}
-}
-$$
-
----
 
 # 32. Exercícios guiados
 

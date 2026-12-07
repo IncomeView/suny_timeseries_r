@@ -1,0 +1,607 @@
+---
+title: "Module 6 — Triple Exponential Smoothing (Holt-Winters): Implementation"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- implementar Holt-Winters em R;
+- ajustar modelos aditivos e multiplicativos;
+- interpretar previsões sazonais;
+- comparar diferentes configurações;
+- produzir previsões de longo prazo;
+- concluir o módulo de Forecasting.
+
+<br>
+
+# 2. Revisão rápida
+
+No notebook anterior estudamos a teoria do:
+
+```text
+Triple Exponential Smoothing
+```
+
+ou
+
+```text
+Holt-Winters
+```
+
+<br>
+
+Vimos que o método modela:
+
+```text
+Nível
+
++
+
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+Agora vamos implementar tudo na prática.
+
+<br>
+
+# 3. Escolha da série
+
+Uma das séries mais utilizadas para demonstrar Holt-Winters é:
+
+```text
+AirPassengers
+```
+
+<br>
+
+Ela possui:
+
+- tendência crescente;
+- sazonalidade forte;
+- amplitude sazonal crescente.
+
+<br>
+
+# 4. Visualizando os dados
+
+```{r}
+plot(
+  AirPassengers,
+  main = "AirPassengers"
+)
+```
+
+<br>
+
+# 5. O que observamos?
+
+As oscilações tornam-se maiores com o passar do tempo.
+
+<br>
+
+Isso sugere:
+
+```text
+Sazonalidade multiplicativa
+```
+
+<br>
+
+# 6. Ajustando Holt-Winters Multiplicativo
+
+```{r}
+library(forecast)
+
+fit_mult <- hw(
+  AirPassengers,
+  seasonal = "multiplicative",
+  h = 24
+)
+
+fit_mult
+```
+
+<br>
+
+# 7. Produzindo previsões
+
+```{r}
+plot(fit_mult)
+```
+
+<br>
+
+Observe que as previsões preservam:
+
+- tendência;
+- sazonalidade;
+- crescimento da amplitude.
+
+<br>
+
+# 8. Interpretando o resultado
+
+O modelo entendeu que:
+
+- determinados meses possuem demanda maior;
+- outros possuem demanda menor;
+- esse padrão repete-se anualmente.
+
+<br>
+
+# 9. O horizonte de previsão
+
+Em:
+
+```r
+h = 24
+```
+
+<br>
+
+estamos prevendo:
+
+```text
+24 meses
+```
+
+ou
+
+```text
+2 anos
+```
+
+à frente.
+
+<br>
+
+# 10. Obtendo os valores previstos
+
+```{r}
+fit_mult$mean
+```
+
+<br>
+
+Cada valor representa uma previsão futura da série.
+
+<br>
+
+# 11. Intervalos de confiança
+
+Também podemos visualizar:
+
+```{r}
+fit_mult$lower
+
+fit_mult$upper
+```
+
+<br>
+
+Esses limites representam a incerteza associada à previsão.
+
+<br>
+
+# 12. Por que existem intervalos?
+
+Toda previsão contém incerteza.
+
+<br>
+
+Quanto mais distante o horizonte,
+
+maior tende a ser essa incerteza.
+
+<br>
+
+# 13. Visualizando a incerteza
+
+No gráfico observamos que:
+
+```text
+Os intervalos se alargam
+```
+
+ao longo do tempo.
+
+<br>
+
+Isso é absolutamente esperado.
+
+<br>
+
+# 14. Ajustando o modelo aditivo
+
+Agora vamos testar outra configuração.
+
+```{r}
+fit_add <- hw(
+  AirPassengers,
+  seasonal = "additive",
+  h = 24
+)
+```
+
+<br>
+
+# 15. Comparando os modelos
+
+Temos agora:
+
+```text
+Aditivo
+
+vs
+
+Multiplicativo
+```
+
+<br>
+
+A pergunta passa a ser:
+
+```text
+Qual descreve melhor os dados?
+```
+
+<br>
+
+# 16. Comparação visual
+
+```{r}
+plot(fit_add)
+
+plot(fit_mult)
+```
+
+<br>
+
+# 17. O que normalmente acontece?
+
+Para a série AirPassengers,
+
+o modelo multiplicativo geralmente produz resultados mais realistas.
+
+<br>
+
+Isso ocorre porque a amplitude sazonal aumenta ao longo do tempo.
+
+<br>
+
+# 18. Medidas de erro
+
+Também podemos comparar os modelos numericamente.
+
+```{r}
+accuracy(fit_add)
+
+accuracy(fit_mult)
+```
+
+<br>
+
+# 19. Algumas métricas importantes
+
+Entre as mais utilizadas:
+
+- RMSE;
+- MAE;
+- MAPE.
+
+<br>
+
+Menores valores costumam indicar melhor desempenho.
+
+<br>
+
+# 20. Exemplo de interpretação
+
+Suponha:
+
+```text
+MAPE = 5%
+```
+
+<br>
+
+Isso significa que o erro percentual médio é aproximadamente:
+
+```text
+5%
+```
+
+<br>
+
+# 21. Escolhendo o melhor modelo
+
+Na prática avaliamos conjuntamente:
+
+- interpretação;
+- gráficos;
+- erros;
+- conhecimento do problema.
+
+<br>
+
+Não devemos confiar apenas em uma única métrica.
+
+<br>
+
+# 22. Aplicando a outras séries
+
+O método pode ser utilizado em:
+
+- vendas;
+- demanda;
+- turismo;
+- energia;
+- transporte.
+
+<br>
+
+Sempre que houver:
+
+```text
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+Holt-Winters torna-se um candidato natural.
+
+<br>
+
+# 23. Relação com os modelos SARIMA
+
+Os dois métodos podem resolver problemas semelhantes.
+
+<br>
+
+Por exemplo:
+
+```text
+AirPassengers
+```
+
+poderia ser modelada tanto por:
+
+```text
+SARIMA
+```
+
+quanto por:
+
+```text
+Holt-Winters
+```
+
+<br>
+
+# 24. Diferenças fundamentais
+
+SARIMA trabalha principalmente com:
+
+```text
+Autocorrelações
+```
+
+<br>
+
+Holt-Winters trabalha com:
+
+```text
+Componentes observáveis
+```
+
+<br>
+
+# 25. Qual devemos utilizar?
+
+A resposta depende dos dados.
+
+<br>
+
+Em aplicações reais normalmente testamos ambas as abordagens.
+
+<br>
+
+Depois comparamos:
+
+- erros;
+- previsões;
+- estabilidade.
+
+<br>
+
+# 26. O papel da simplicidade
+
+Um modelo extremamente complexo nem sempre é melhor.
+
+<br>
+
+Muitas vezes:
+
+```text
+Holt-Winters
+```
+
+atinge desempenho semelhante ao SARIMA com implementação mais simples.
+
+<br>
+
+# 27. Resumo da família Exponential Smoothing
+
+Chegamos ao final da evolução.
+
+<br>
+
+### SES
+
+```text
+Nível
+```
+
+<br>
+
+### Holt
+
+```text
+Nível + Tendência
+```
+
+<br>
+
+### Holt-Winters
+
+```text
+Nível + Tendência + Sazonalidade
+```
+
+<br>
+
+# 28. Fluxo completo aprendido
+
+```text
+Identificar padrão
+
+↓
+
+Escolher modelo
+
+↓
+
+Ajustar parâmetros
+
+↓
+
+Avaliar erros
+
+↓
+
+Produzir previsões
+```
+
+<br>
+
+# 29. Exercícios guiados
+
+## Exercício 1
+
+Quando utilizar Holt-Winters?
+
+### Resolução
+
+Quando a série apresenta:
+
+- tendência;
+- sazonalidade.
+
+<br>
+
+## Exercício 2
+
+Qual a diferença entre aditivo e multiplicativo?
+
+### Resolução
+
+Aditivo:
+
+```text
+Amplitude aproximadamente constante
+```
+
+Multiplicativo:
+
+```text
+Amplitude cresce com a série
+```
+
+<br>
+
+## Exercício 3
+
+Por que AirPassengers costuma utilizar o modelo multiplicativo?
+
+### Resolução
+
+Porque as oscilações sazonais aumentam conforme o número de passageiros cresce.
+
+<br>
+
+## Exercício 4
+
+O que representa h=24?
+
+### Resolução
+
+Vinte e quatro períodos futuros.
+
+<br>
+
+## Exercício 5
+
+Quais componentes são modeladas por Holt-Winters?
+
+### Resolução
+
+- nível;
+- tendência;
+- sazonalidade.
+
+<br>
+
+# 30. Encerramento do Módulo 6
+
+Ao longo deste módulo estudamos duas grandes famílias de métodos.
+
+<br>
+
+### Modelos SARIMA
+
+- processos sazonais;
+- identificação;
+- ACF e PACF;
+- aplicações reais.
+
+<br>
+
+### Exponential Smoothing
+
+- SES;
+- Holt;
+- Holt-Winters.
+
+<br>
+
+Agora somos capazes de modelar séries com:
+
+- autocorrelação;
+- tendência;
+- sazonalidade;
+- combinações dessas características.
+
+<br>
+
+Essas técnicas formam a base de boa parte da prática moderna de previsão de séries temporais.
+

@@ -1,0 +1,881 @@
+---
+title: "Module 6 — SARIMA Modeling: Monthly Milk Production"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- aplicar SARIMA em uma série mensal real;
+- identificar sazonalidade anual;
+- utilizar diferenças regulares e sazonais;
+- interpretar ACF e PACF;
+- ajustar modelos candidatos;
+- validar resíduos;
+- produzir previsões.
+
+<br>
+
+# 2. Motivação
+
+Nos notebooks anteriores estudamos:
+
+- processos SARIMA;
+- ACF de modelos sazonais;
+- aplicação aos lucros da Johnson & Johnson.
+
+---
+
+Agora vamos trabalhar com uma série clássica utilizada em inúmeros cursos de séries temporais:
+
+```text
+Monthly Milk Production
+```
+
+<br>
+
+O objetivo é repetir todo o procedimento de modelagem em um novo contexto.
+
+<br>
+
+# 3. O conjunto de dados
+
+O laboratório utiliza o arquivo:
+
+```text
+monthly-milk-production-pounds-p.csv
+```
+
+<br>
+
+Os dados representam:
+
+```text
+Produção mensal de leite medida em libras
+(pounds)
+```
+
+<br>
+
+Temos observações mensais.
+
+Logo:
+
+$$
+s=12
+$$
+
+<br>
+
+# 4. Carregando os dados
+
+```{r}
+milk <- read.csv(
+  "../ipynb_lab/monthly-milk-production-pounds-p.csv"
+)
+
+head(milk)
+```
+
+<br>
+
+Antes de prosseguir,
+
+sempre verificamos a estrutura dos dados.
+
+```{r}
+str(milk)
+
+names(milk)
+```
+
+<br>
+
+# 5. Construindo a série temporal
+
+Após identificar a coluna contendo os valores da série:
+
+```{r}
+milk_ts <- ts(
+  milk[,2],
+  frequency = 12
+)
+```
+
+<br>
+
+# 6. Primeiro gráfico
+
+Como sempre,
+
+começamos observando os dados.
+
+```{r}
+plot(
+  milk_ts,
+  main = "Monthly Milk Production",
+  ylab = "Pounds"
+)
+```
+
+<br>
+
+# 7. O que observamos?
+
+Imediatamente percebemos:
+
+- comportamento cíclico;
+- forte sazonalidade;
+- dependência temporal evidente.
+
+<br>
+
+A série não parece aleatória.
+
+---
+
+Existe uma estrutura clara que se repete ao longo dos anos.
+
+<br>
+
+# 8. Identificando a sazonalidade
+
+Como os dados são mensais,
+
+esperamos naturalmente um ciclo anual.
+
+---
+
+Isso significa:
+
+$$
+s=12
+$$
+
+<br>
+
+Portanto devemos prestar atenção especial aos lags:
+
+```text
+12
+
+24
+
+36
+```
+
+<br>
+
+# 9. Verificando autocorrelação
+
+Podemos utilizar Ljung-Box para verificar se existe dependência temporal.
+
+```{r}
+Box.test(
+  milk_ts,
+  lag = log(length(milk_ts))
+)
+```
+
+<br>
+
+# 10. Hipóteses do teste
+
+Hipótese nula:
+
+$$
+H_0
+$$
+
+```text
+A série é ruído branco
+```
+
+<br>
+
+Hipótese alternativa:
+
+$$
+H_1
+$$
+
+```text
+Existe autocorrelação
+```
+
+<br>
+
+# 11. O que esperamos encontrar?
+
+Observando o gráfico,
+
+seria bastante surpreendente se a série fosse ruído branco.
+
+---
+
+Esperamos rejeitar:
+
+$$
+H_0
+$$
+
+<br>
+
+indicando que existe estrutura temporal para modelar.
+
+<br>
+
+# 12. A série é estacionária?
+
+A próxima pergunta do procedimento Box-Jenkins é:
+
+```text
+A série é estacionária?
+```
+
+<br>
+
+Observando o gráfico,
+
+a resposta parece ser:
+
+```text
+Provavelmente não.
+```
+
+<br>
+
+Existem sinais evidentes de sazonalidade.
+
+<br>
+
+# 13. Aplicando a primeira diferença
+
+Removemos possíveis componentes de tendência.
+
+```{r}
+milk_diff <- diff(milk_ts)
+
+plot(
+  milk_diff,
+  main = "First Difference"
+)
+```
+
+<br>
+
+Matematicamente aplicamos:
+
+$$
+(1-B)
+$$
+
+<br>
+
+ou:
+
+$$
+X_t-X_{t-1}
+$$
+
+<br>
+
+# 14. Resultado da primeira diferença
+
+A série torna-se mais estável.
+
+---
+
+Porém ainda observamos ciclos repetitivos.
+
+<br>
+
+A sazonalidade continua presente.
+
+<br>
+
+Isso indica que precisamos de uma segunda transformação.
+
+<br>
+
+# 15. Aplicando diferença sazonal
+
+Como:
+
+$$
+s=12
+$$
+
+utilizamos:
+
+```{r}
+milk_ds <- diff(
+  milk_diff,
+  lag = 12
+)
+
+plot(
+  milk_ds,
+  main = "Seasonally Differenced Series"
+)
+```
+
+<br>
+
+Estamos aplicando:
+
+$$
+(1-B^{12})
+$$
+
+<br>
+
+# 16. O que esperamos agora?
+
+Se a diferença sazonal for adequada,
+
+a série deverá apresentar:
+
+- média aproximadamente constante;
+- sazonalidade reduzida;
+- comportamento mais próximo da estacionariedade.
+
+<br>
+
+Nesse ponto estaremos prontos para utilizar:
+
+- ACF;
+- PACF;
+
+na identificação dos modelos candidatos.
+
+---
+
+# 17. Produzindo a ACF
+
+Agora investigamos a série diferenciada.
+
+```{r}
+acf(
+  milk_ds,
+  main = "ACF of Monthly Milk Production"
+)
+```
+
+<br>
+
+# 18. O que observamos?
+
+A ACF mostra o comportamento residual após:
+
+- diferença comum;
+- diferença sazonal.
+
+<br>
+
+Nosso objetivo é verificar:
+
+```text
+Quais dependências temporais ainda permanecem?
+```
+
+<br>
+
+# 19. Lags sazonais importantes
+
+Como:
+
+$$
+s=12
+$$
+
+devemos observar cuidadosamente:
+
+```text
+12
+
+24
+
+36
+```
+
+<br>
+
+Esses lags representam:
+
+```text
+1 ano
+
+2 anos
+
+3 anos
+```
+
+de separação temporal.
+
+<br>
+
+# 20. Produzindo a PACF
+
+Agora avaliamos a PACF.
+
+```{r}
+pacf(
+  milk_ds,
+  main = "PACF of Monthly Milk Production"
+)
+```
+
+<br>
+
+# 21. Por que usar ACF e PACF?
+
+A identificação de modelos SARIMA ocorre através da combinação de:
+
+- comportamento da ACF;
+- comportamento da PACF;
+- conhecimento da sazonalidade.
+
+<br>
+
+Nenhum gráfico deve ser analisado isoladamente.
+
+<br>
+
+# 22. Primeiros candidatos
+
+Após analisar os gráficos,
+
+podemos propor alguns modelos simples.
+
+<br>
+
+Por exemplo:
+
+$$
+SARIMA(0,1,1)(0,1,1)_{12}
+$$
+
+<br>
+
+ou
+
+$$
+SARIMA(1,1,0)(0,1,1)_{12}
+$$
+
+<br>
+
+ou ainda
+
+$$
+SARIMA(0,1,1)(1,1,0)_{12}
+$$
+
+<br>
+
+# 23. Ajustando o primeiro modelo
+
+Começamos pelo candidato mais simples.
+
+```{r}
+m1 <- arima(
+  milk_ts,
+  order = c(0,1,1),
+  seasonal = list(
+    order = c(0,1,1),
+    period = 12
+  )
+)
+
+m1
+```
+
+<br>
+
+# 24. Interpretando o modelo
+
+Estamos ajustando:
+
+$$
+SARIMA(0,1,1)(0,1,1)_{12}
+$$
+
+<br>
+
+O modelo possui:
+
+- uma diferença regular;
+- uma diferença sazonal;
+- um componente MA;
+- um componente SMA.
+
+<br>
+
+# 25. Ajustando modelos alternativos
+
+É importante comparar alternativas.
+
+```{r}
+m2 <- arima(
+  milk_ts,
+  order = c(1,1,0),
+  seasonal = list(
+    order = c(0,1,1),
+    period = 12
+  )
+)
+
+m3 <- arima(
+  milk_ts,
+  order = c(0,1,1),
+  seasonal = list(
+    order = c(1,1,0),
+    period = 12
+  )
+)
+```
+
+<br>
+
+# 26. Comparando os resultados
+
+```{r}
+data.frame(
+  Modelo = c(
+    "SARIMA(0,1,1)(0,1,1)[12]",
+    "SARIMA(1,1,0)(0,1,1)[12]",
+    "SARIMA(0,1,1)(1,1,0)[12]"
+  ),
+  AIC = c(
+    m1$aic,
+    m2$aic,
+    m3$aic
+  )
+)
+```
+
+<br>
+
+# 27. Revisão do AIC
+
+Lembre:
+
+```text
+Menor AIC = Melhor modelo candidato
+```
+
+<br>
+
+Mas somente se os resíduos também forem adequados.
+
+<br>
+
+A escolha nunca deve ser baseada apenas no AIC.
+
+<br>
+
+# 28. Extraindo os resíduos
+
+```{r}
+res <- residuals(m1)
+
+plot(
+  res,
+  main = "Model Residuals"
+)
+```
+
+<br>
+
+# 29. O que procuramos?
+
+Queremos resíduos semelhantes a:
+
+```text
+Ruído branco
+```
+
+<br>
+
+Ou seja:
+
+- sem tendência;
+- sem sazonalidade;
+- sem autocorrelação evidente.
+
+<br>
+
+# 30. Produzindo a ACF residual
+
+```{r}
+acf(
+  res,
+  main = "Residual ACF"
+)
+```
+
+<br>
+
+# 31. Mudança de interpretação
+
+No início da análise queríamos encontrar dependência.
+
+<br>
+
+Agora queremos exatamente o contrário.
+
+<br>
+
+Uma boa ACF residual deve parecer:
+
+```text
+Aleatória
+```
+
+<br>
+
+# 32. Teste de Ljung-Box
+
+Podemos formalizar essa avaliação.
+
+```{r}
+Box.test(
+  res,
+  lag = 24
+)
+```
+
+<br>
+
+# 33. Hipóteses
+
+Hipótese nula:
+
+$$
+H_0
+$$
+
+```text
+Os resíduos são independentes
+```
+
+<br>
+
+Hipótese alternativa:
+
+$$
+H_1
+$$
+
+```text
+Ainda existe autocorrelação
+```
+
+<br>
+
+# 34. Resultado desejado
+
+Agora queremos:
+
+```text
+Não rejeitar H₀
+```
+
+<br>
+
+Isso indica que o modelo já capturou a dependência da série.
+
+<br>
+
+# 35. Produzindo previsões
+
+Após a validação,
+
+o modelo pode ser utilizado para prever a produção futura.
+
+```{r}
+library(forecast)
+
+pred <- forecast(
+  m1,
+  h = 24
+)
+
+plot(pred)
+```
+
+<br>
+
+# 36. Interpretando a previsão
+
+O horizonte:
+
+```text
+h = 24
+```
+
+representa:
+
+```text
+24 meses
+```
+
+de previsão.
+
+<br>
+
+Observe que o padrão sazonal continua aparecendo.
+
+---
+
+A sazonalidade não foi removida da realidade.
+
+---
+
+Ela foi incorporada ao modelo.
+
+<br>
+
+# 37. O que aprendemos?
+
+Neste estudo de caso aplicamos novamente o procedimento completo:
+
+```text
+Visualização
+
+↓
+
+Diferença comum
+
+↓
+
+Diferença sazonal
+
+↓
+
+ACF
+
+↓
+
+PACF
+
+↓
+
+SARIMA
+
+↓
+
+AIC
+
+↓
+
+Diagnóstico
+
+↓
+
+Forecast
+```
+
+<br>
+
+# 38. Comparação com Johnson & Johnson
+
+| Johnson & Johnson | Milk Production |
+|---|---|
+| Dados trimestrais | Dados mensais |
+| s = 4 | s = 12 |
+| Lucros | Produção |
+| SARIMA | SARIMA |
+
+<br>
+
+Apesar dos dados serem diferentes,
+
+o fluxo de análise permanece o mesmo.
+
+<br>
+
+# 39. Exercícios guiados
+
+## Exercício 1
+
+Qual o período sazonal da série?
+
+### Resolução
+
+$$
+s=12
+$$
+
+porque os dados são mensais.
+
+<br>
+
+## Exercício 2
+
+Por que aplicamos diferença sazonal?
+
+### Resolução
+
+Para remover a dependência associada ao ciclo anual.
+
+<br>
+
+A transformação utilizada foi:
+
+$$
+(1-B^{12})
+$$
+
+<br>
+
+## Exercício 3
+
+Qual o objetivo da ACF residual?
+
+### Resolução
+
+Verificar se ainda existe estrutura temporal não explicada pelo modelo.
+
+<br>
+
+## Exercício 4
+
+O que significa um valor-p alto no Ljung-Box residual?
+
+### Resolução
+
+Que não existe evidência suficiente para rejeitar a hipótese de independência dos resíduos.
+
+<br>
+
+# 40. Encerramento
+
+A série de produção mensal de leite mostra como modelos SARIMA conseguem capturar padrões sazonais anuais de maneira eficiente.
+
+---
+
+No próximo notebook estudaremos uma série ainda mais desafiadora:
+
+```text
+Monthly Souvenir Shop Sales
+```
+
+---
+
+Ela apresenta simultaneamente:
+
+- forte sazonalidade;
+- tendência crescente;
+- excelente contexto para previsão.
+

@@ -1,0 +1,1405 @@
+---
+title: "Module 6 — ACF of SARIMA Models"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- como a sazonalidade aparece na ACF;
+- como simular processos SARIMA;
+- como interpretar autocorrelações sazonais;
+- a relação entre teoria e simulação;
+- como reconhecer padrões típicos de modelos sazonais.
+
+Trecho central da aula:
+
+> "Seasonal models leave characteristic signatures in the autocorrelation function."
+
+<br>
+
+# 2. Revisão da aula anterior
+
+Na aula anterior introduzimos:
+
+$$
+SARIMA(p,d,q)(P,D,Q)_s
+$$
+
+---
+
+Aprendemos:
+
+- o significado de \(s\);
+- diferenciação sazonal;
+- componentes SAR;
+- componentes SMA.
+
+<br>
+
+Agora queremos responder uma nova pergunta:
+
+```text
+Como identificar esses modelos na prática?
+```
+
+<br>
+
+# 3. A importância da ACF
+
+Nos módulos anteriores utilizamos a ACF para:
+
+- identificar MA(q);
+- auxiliar na identificação de ARIMA;
+- verificar dependência temporal.
+
+---
+
+Os mesmos princípios continuam válidos para modelos sazonais.
+
+<br>
+
+A diferença é que agora surgirão padrões adicionais.
+
+<br>
+
+# 4. O que procuramos?
+
+Quando existe sazonalidade,
+
+não observamos dependência apenas nos primeiros lags.
+
+---
+
+Também podem surgir dependências em:
+
+```text
+s
+
+2s
+
+3s
+
+...
+```
+
+<br>
+
+Esses lags correspondem aos ciclos sazonais.
+
+<br>
+
+# 5. Um exemplo simples
+
+Suponha uma série mensal.
+
+---
+
+Então:
+
+$$
+s=12
+$$
+
+---
+
+Os lags mais importantes podem aparecer em:
+
+```text
+12
+
+24
+
+36
+```
+
+<br>
+
+ou seja:
+
+```text
+1 ano
+
+2 anos
+
+3 anos
+```
+
+<br>
+
+# 6. O modelo estudado
+
+O professor utiliza como exemplo:
+
+$$
+SARIMA(0,0,1)(0,0,1)_{12}
+$$
+
+---
+
+Este é um modelo relativamente simples.
+
+---
+
+Mas já é suficiente para revelar o comportamento da ACF sazonal.
+
+<br>
+
+# 7. Interpretando o modelo
+
+Observe a estrutura.
+
+---
+
+Temos:
+
+- nenhum termo AR;
+- nenhum termo SAR;
+- um MA(1);
+- um SMA(1).
+
+---
+
+A sazonalidade é anual:
+
+$$
+s=12
+$$
+
+<br>
+
+# 8. Forma do modelo
+
+Podemos escrever:
+
+$$
+(1+\theta_1B)
+(1+\Theta_1B^{12})
+Z_t
+$$
+
+---
+
+onde:
+
+$$
+Z_t
+$$
+
+é ruído branco.
+
+<br>
+
+# 9. Expandindo a expressão
+
+Multiplicando os termos:
+
+$$
+X_t=
+(1+\theta_1B+\Theta_1B^{12}
++\theta_1\Theta_1B^{13})Z_t
+$$
+
+---
+
+Aplicando aos ruídos:
+
+$$
+X_t=
+Z_t
++
+\theta_1Z_{t-1}
++
+\Theta_1Z_{t-12}
++
+\theta_1\Theta_1Z_{t-13}
+$$
+
+<br>
+
+# 10. O que isso significa?
+
+O valor atual depende de quatro componentes:
+
+- ruído atual;
+- ruído de um período atrás;
+- ruído de doze períodos atrás;
+- ruído de treze períodos atrás.
+
+---
+
+Todas essas parcelas irão influenciar a forma da ACF.
+
+<br>
+
+# 11. Simulando o processo
+
+O professor gera uma série sintética.
+
+---
+
+Em R podemos utilizar:
+
+```{r}
+library(astsa)
+
+set.seed(123)
+
+x <- arima.sim(
+  model = list(
+    ma = c(0.5),
+    sma = c(0.8),
+    period = 12
+  ),
+  n = 500
+)
+
+plot.ts(x)
+```
+
+<br>
+
+O objetivo não é prever nada.
+
+---
+
+Queremos apenas observar o comportamento do modelo.
+
+<br>
+
+# 12. Produzindo a ACF
+
+Agora calculamos:
+
+```{r}
+acf(x,
+    main = "ACF of Seasonal MA Process")
+```
+
+<br>
+
+Este gráfico será o foco principal desta aula.
+
+<br>
+
+# 13. O que observamos?
+
+A ACF apresenta picos em posições específicas.
+
+---
+
+Além do lag 1,
+
+aparecem autocorrelações associadas à estrutura sazonal.
+
+<br>
+
+Em particular:
+
+```text
+11
+
+12
+
+13
+```
+
+---
+
+passam a ter papel importante.
+
+<br>
+
+# 14. Uma surpresa
+
+Muitos estudantes esperam observar apenas:
+
+```text
+12
+```
+
+---
+
+Mas o modelo gera efeitos também em lags vizinhos.
+
+---
+
+Isso ocorre por causa da interação entre:
+
+- MA(1);
+- SMA(1).
+
+<br>
+
+# 15. O objetivo da teoria
+
+A partir deste ponto o professor começa a responder:
+
+```text
+Por que aparecem picos em 11, 12 e 13?
+```
+
+---
+
+Para isso precisaremos calcular algumas autocovariâncias.
+
+<br>
+
+# 16. Próximo passo
+
+Nas próximas seções vamos calcular:
+
+$$
+\gamma(0)
+$$
+
+$$
+\gamma(1)
+$$
+
+$$
+\gamma(11)
+$$
+
+$$
+\gamma(12)
+$$
+
+$$
+\gamma(13)
+$$
+
+---
+
+e mostrar como essas quantidades explicam exatamente os padrões observados na ACF.
+
+# 17. Calculando a variância
+
+O primeiro passo teórico consiste em calcular:
+
+$$
+\gamma(0)
+=
+Var(X_t)
+$$
+
+---
+
+Lembre que:
+
+$$
+X_t=
+Z_t
++
+\theta Z_{t-1}
++
+\Theta Z_{t-12}
++
+\theta\Theta Z_{t-13}
+$$
+
+---
+
+Como os ruídos são independentes,
+
+a variância é simplesmente a soma das variâncias de cada termo.
+
+---
+
+Assim:
+
+$$
+\gamma(0)
+=
+\sigma^2
+\left(
+1+\theta^2+\Theta^2+\theta^2\Theta^2
+\right)
+$$
+
+<br>
+
+# 18. O que aprendemos com \(\gamma(0)\) ?
+
+Essa quantidade será utilizada para calcular:
+
+$$
+\rho(h)
+=
+\frac{\gamma(h)}
+{\gamma(0)}
+$$
+
+---
+
+ou seja:
+
+a função de autocorrelação.
+
+---
+
+Toda ACF depende inicialmente da variância do processo.
+
+<br>
+
+# 19. Calculando \(\gamma(1)\)
+
+Agora vamos analisar:
+
+$$
+\gamma(1)
+=
+Cov(X_t,X_{t-1})
+$$
+
+---
+
+Esse cálculo revela a autocorrelação entre observações consecutivas.
+
+<br>
+
+Observe os termos presentes:
+
+$$
+X_t=
+Z_t
++
+\theta Z_{t-1}
++
+\Theta Z_{t-12}
++
+\theta\Theta Z_{t-13}
+$$
+
+<br>
+
+e
+
+$$
+X_{t-1}
+=
+Z_{t-1}
++
+\theta Z_{t-2}
++
+\Theta Z_{t-13}
++
+\theta\Theta Z_{t-14}
+$$
+
+<br>
+
+# 20. Identificando os termos comuns
+
+Como os ruídos são independentes,
+
+a covariância surge apenas quando o mesmo ruído aparece em ambos os lados.
+
+---
+
+Os únicos termos coincidentes são:
+
+$$
+Z_{t-1}
+$$
+
+e
+
+$$
+Z_{t-13}
+$$
+
+---
+
+Logo:
+
+$$
+\gamma(1)
+=
+\theta\sigma^2
++
+\theta\Theta^2\sigma^2
+$$
+
+<br>
+
+Colocando o fator comum em evidência:
+
+$$
+\gamma(1)
+=
+\theta
+(1+\Theta^2)
+\sigma^2
+$$
+
+<br>
+
+# 21. Consequência importante
+
+Se:
+
+$$
+\theta\neq0
+$$
+
+---
+
+então:
+
+$$
+\gamma(1)\neq0
+$$
+
+---
+
+Portanto esperamos observar um pico importante em:
+
+```text
+lag = 1
+```
+
+na ACF.
+
+<br>
+
+Isso explica a primeira barra significativa observada no gráfico.
+
+<br>
+
+# 22. Agora vem a parte interessante
+
+O professor passa então a analisar:
+
+$$
+\gamma(11)
+$$
+
+---
+
+Muitos alunos acham estranho encontrar autocorrelação no lag 11.
+
+---
+
+Mas o modelo explica exatamente esse comportamento.
+
+<br>
+
+# 23. Calculando \(\gamma(11)\)
+
+Agora calculamos:
+
+$$
+Cov(X_t,X_{t-11})
+$$
+
+---
+
+Escrevendo:
+
+$$
+X_{t-11}
+=
+Z_{t-11}
++
+\theta Z_{t-12}
++
+\Theta Z_{t-23}
++
+\theta\Theta Z_{t-24}
+$$
+
+---
+
+Observe cuidadosamente.
+
+<br>
+
+# 24. Onde aparece a covariância?
+
+Existe um termo compartilhado:
+
+$$
+Z_{t-12}
+$$
+
+---
+
+Ele aparece em:
+
+$$
+X_t
+\quad\text{e}\quad
+X_{t-11}
+$$
+
+---
+
+portanto surge uma contribuição não nula.
+
+<br>
+
+# 25. Resultado
+
+Após simplificação:
+
+$$
+\gamma(11)
+=
+\theta\Theta\sigma^2
+$$
+
+<br>
+
+Portanto:
+
+$$
+\rho(11)\neq0
+$$
+
+---
+
+mesmo sendo um lag aparentemente distante.
+
+<br>
+
+Essa é uma característica típica dos modelos sazonais.
+
+<br>
+
+# 26. Interpretando o lag 11
+
+É importante perceber que:
+
+```text
+11 = 12 - 1
+```
+
+---
+
+O lag 11 aparece devido à interação entre:
+
+- MA(1);
+- SMA(1).
+
+---
+
+Ele não surge por acaso.
+
+<br>
+
+# 27. Calculando \(\gamma(12)\)
+
+Agora chegamos ao lag sazonal propriamente dito.
+
+---
+
+Queremos:
+
+$$
+\gamma(12)
+=
+Cov(X_t,X_{t-12})
+$$
+
+<br>
+
+# 28. O que esperamos encontrar?
+
+Como existe uma componente sazonal explícita,
+
+esperamos que:
+
+```text
+lag = 12
+```
+
+apresente forte autocorrelação.
+
+<br>
+
+Esse é justamente o comportamento observado na simulação.
+
+<br>
+
+# 29. Resultado do cálculo
+
+O professor mostra que:
+
+$$
+\gamma(12)
+=
+\Theta
+(1+\theta^2)
+\sigma^2
+$$
+
+<br>
+
+Consequentemente:
+
+$$
+\rho(12)\neq0
+$$
+
+---
+
+e normalmente torna-se um dos maiores picos da ACF.
+
+<br>
+
+# 30. Interpretação prática
+
+Quando observamos uma ACF com picos importantes em:
+
+```text
+12
+
+24
+
+36
+```
+
+---
+
+isso pode indicar:
+
+```text
+Estrutura sazonal anual
+```
+
+---
+
+A presença desses picos é um forte indício de sazonalidade.
+
+<br>
+
+# 31. O lag 13
+
+Ainda falta explicar:
+
+$$
+\gamma(13)
+$$
+
+---
+
+ou:
+
+```text
+lag = 13
+```
+
+<br>
+
+Novamente:
+
+```text
+13 = 12 + 1
+```
+
+---
+
+um valor muito próximo do lag sazonal.
+
+<br>
+
+# 32. Resultado
+
+O cálculo fornece:
+
+$$
+\gamma(13)
+=
+\theta\Theta\sigma^2
+$$
+
+<br>
+
+Observe algo interessante.
+
+---
+
+Temos:
+
+$$
+\gamma(11)
+=
+\gamma(13)
+$$
+
+<br>
+
+Logo a ACF tende a apresentar uma estrutura aproximadamente simétrica ao redor do lag sazonal.
+
+<br>
+
+# 33. Resumo dos resultados
+
+Obtivemos:
+
+$$
+\gamma(0)
+=
+\sigma^2
+(1+\theta^2+\Theta^2+\theta^2\Theta^2)
+$$
+
+<br>
+
+$$
+\gamma(1)
+=
+\theta(1+\Theta^2)\sigma^2
+$$
+
+<br>
+
+$$
+\gamma(11)
+=
+\theta\Theta\sigma^2
+$$
+
+<br>
+
+$$
+\gamma(12)
+=
+\Theta(1+\theta^2)\sigma^2
+$$
+
+<br>
+
+$$
+\gamma(13)
+=
+\theta\Theta\sigma^2
+$$
+
+<br>
+
+Essas quantidades explicam completamente os principais picos da ACF.
+
+<br>
+
+# 34. Próximo passo
+
+Agora já sabemos:
+
+```text
+Por que os picos aparecem
+```
+
+---
+
+No restante da aula vamos transformar essa teoria em uma regra prática de identificação para modelos SARIMA.
+
+# 35. Transformando teoria em identificação
+
+Agora podemos conectar os cálculos teóricos ao que observamos na prática.
+
+---
+
+Obtivemos autocorrelações importantes em:
+
+```text
+Lag 1
+
+Lag 11
+
+Lag 12
+
+Lag 13
+```
+
+---
+
+Esses lags não surgiram por acaso.
+
+---
+
+Eles foram produzidos diretamente pela estrutura:
+
+$$
+SARIMA(0,0,1)(0,0,1)_{12}
+$$
+
+<br>
+
+# 36. Uma assinatura sazonal
+
+Todo modelo SARIMA produz uma espécie de:
+
+```text
+assinatura
+```
+
+na ACF.
+
+---
+
+Ao observar os picos,
+
+podemos inferir quais componentes estão presentes no modelo.
+
+<br>
+
+# 37. O papel do lag sazonal
+
+O lag mais importante é:
+
+```text
+12
+```
+
+---
+
+Porque ele coincide exatamente com:
+
+$$
+s=12
+$$
+
+---
+
+Sempre que observamos um pico importante em um lag sazonal,
+
+devemos suspeitar da presença de componentes sazonais.
+
+<br>
+
+# 38. Visualizando o padrão
+
+A estrutura observada pode ser resumida como:
+
+```text
+Lag 1      → MA(1)
+
+Lag 11     → interação
+
+Lag 12     → sazonalidade
+
+Lag 13     → interação
+```
+
+---
+
+Esse padrão aparece repetidamente em modelos contendo MA e SMA.
+
+<br>
+
+# 39. O que aconteceria sem SMA?
+
+Imagine o modelo:
+
+$$
+ARIMA(0,0,1)
+$$
+
+---
+
+Sem componente sazonal.
+
+---
+
+Nesse caso os picos em:
+
+```text
+11
+
+12
+
+13
+```
+
+não apareceriam.
+
+---
+
+Restaria principalmente o efeito do lag 1.
+
+<br>
+
+# 40. A contribuição da SMA
+
+A componente:
+
+$$
+SMA(1)
+$$
+
+é justamente a responsável pela estrutura sazonal observada.
+
+---
+
+Ela introduz dependência em torno do lag sazonal.
+
+<br>
+
+Por isso o gráfico muda drasticamente.
+
+<br>
+
+# 41. Simulando diferentes valores
+
+Podemos observar isso alterando os parâmetros.
+
+```{r}
+set.seed(123)
+
+x1 <- arima.sim(
+  model=list(ma=0.2, sma=0.2, period=12),
+  n=500)
+
+x2 <- arima.sim(
+  model=list(ma=0.8, sma=0.8, period=12),
+  n=500)
+
+acf(x1, main="Parâmetros menores")
+acf(x2, main="Parâmetros maiores")
+```
+
+<br>
+
+# 42. O que observamos?
+
+Quando os coeficientes aumentam,
+
+os picos da ACF tendem a tornar-se mais evidentes.
+
+---
+
+Isso ocorre porque a dependência temporal está mais forte.
+
+<br>
+
+# 43. ACF como ferramenta de diagnóstico
+
+Ao analisar um conjunto de dados reais,
+
+a ACF frequentemente é o primeiro lugar onde a sazonalidade se torna visível.
+
+---
+
+Muitas vezes a série original não mostra claramente o padrão.
+
+---
+
+Mas a ACF revela:
+
+```text
+12
+
+24
+
+36
+```
+
+de forma muito evidente.
+
+<br>
+
+# 44. Ligação com o Box-Jenkins
+
+Lembre do procedimento estudado anteriormente:
+
+```text
+Identificação
+
+↓
+
+Estimação
+
+↓
+
+Diagnóstico
+```
+
+---
+
+A ACF pertence principalmente à etapa de:
+
+```text
+Identificação
+```
+
+<br>
+
+# 45. O que procuramos na identificação?
+
+Ao observar uma ACF sazonal perguntamos:
+
+- Existem picos em múltiplos de \(s\)?
+- Eles decaem rapidamente?
+- Desaparecem após poucos lags?
+- Existe padrão sazonal persistente?
+
+---
+
+As respostas ajudam a selecionar candidatos SARIMA.
+
+<br>
+
+# 46. Um exemplo mensal
+
+Suponha que a ACF apresente:
+
+```text
+1
+
+12
+
+24
+
+36
+```
+
+com grandes autocorrelações.
+
+---
+
+Isso sugere que a série possui forte estrutura sazonal anual.
+
+<br>
+
+# 47. Um exemplo trimestral
+
+Agora considere dados trimestrais.
+
+---
+
+Nesse caso:
+
+$$
+s=4
+$$
+
+---
+
+Picos importantes podem surgir em:
+
+```text
+4
+
+8
+
+12
+
+16
+```
+
+---
+
+O mesmo raciocínio continua válido.
+
+<br>
+
+# 48. O que NÃO devemos fazer?
+
+Um erro comum é observar:
+
+```text
+Lag 12
+```
+
+e imediatamente concluir:
+
+```text
+SMA(1)
+```
+
+---
+
+A identificação nunca deve ser feita com base em apenas um único ponto.
+
+<br>
+
+Também devemos considerar:
+
+- PACF;
+- diferenciação;
+- comportamento geral da série.
+
+<br>
+
+# 49. A mensagem principal da aula
+
+A sazonalidade deixa marcas claras na ACF.
+
+---
+
+Essas marcas podem ser previstas matematicamente.
+
+---
+
+E justamente por isso a ACF é tão útil para identificar modelos sazonais.
+
+<br>
+
+# 50. Revisão dos conceitos principais
+
+Nesta aula estudamos:
+
+- simulação de processos sazonais;
+- interpretação da ACF;
+- significado dos lags sazonais;
+- cálculo de autocovariâncias;
+- identificação de picos em torno de \(s\).
+
+<br>
+
+# 51. Fluxo utilizado na aula
+
+Observe o caminho percorrido.
+
+| Passo | Objetivo |
+|---------|---------|
+| Definir o modelo | Entender a estrutura |
+| Simular a série | Observar o comportamento |
+| Produzir a ACF | Detectar padrões |
+| Calcular \(\gamma(h)\) | Explicar os picos |
+| Interpretar resultados | Identificar sazonalidade |
+
+<br>
+
+# 52. O que aprendemos?
+
+Agora somos capazes de entender por que processos SARIMA produzem padrões específicos na ACF.
+
+---
+
+Já não estamos apenas observando gráficos.
+
+---
+
+Conseguimos explicar matematicamente os picos observados.
+
+<br>
+
+# 53. Exercícios guiados
+
+## Exercício 1
+
+Qual é o lag sazonal para dados mensais?
+
+### Resolução
+
+$$
+s=12
+$$
+
+---
+
+Logo o principal lag sazonal é:
+
+```text
+12
+```
+
+<br>
+
+## Exercício 2
+
+Por que o lag 12 é importante?
+
+### Resolução
+
+Porque representa exatamente um ciclo sazonal completo.
+
+---
+
+Em dados mensais:
+
+```text
+1 ano
+```
+
+<br>
+
+## Exercício 3
+
+Qual componente produz o efeito sazonal no modelo estudado?
+
+### Resolução
+
+A componente:
+
+$$
+SMA(1)
+$$
+
+<br>
+
+## Exercício 4
+
+Qual etapa do Box-Jenkins utiliza a ACF?
+
+### Resolução
+
+A etapa de:
+
+```text
+Identificação
+```
+
+<br>
+
+## Exercício 5
+
+O que significa observar picos importantes em:
+
+```text
+12
+
+24
+
+36
+```
+
+### Resolução
+
+Existe evidência de dependência sazonal associada ao período:
+
+$$
+s=12
+$$
+
+<br>
+
+# 54. Preparação para a próxima aula
+
+Até aqui estudamos apenas modelos simulados.
+
+---
+
+A partir da próxima aula começaremos a trabalhar com:
+
+```text
+Dados reais
+```
+
+---
+
+Utilizando todo o procedimento de identificação SARIMA desenvolvido até agora.
+
+---
+
+O primeiro estudo de caso será baseado nos lucros trimestrais da:
+
+```text
+Johnson & Johnson
+```
+
+---
+
+Chegou o momento de aplicar os modelos sazonais na prática.

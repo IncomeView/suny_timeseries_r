@@ -1,0 +1,850 @@
+---
+title: "Module 6 — Double Exponential Smoothing (Holt's Method)"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- as limitações do SES;
+- como modelar séries com tendência;
+- o método de Holt;
+- os componentes de nível e tendência;
+- previsão em séries crescentes ou decrescentes;
+- interpretação dos parâmetros \(\alpha\) e \(\beta\).
+
+<br>
+
+# 2. Revisão rápida
+
+No notebook anterior estudamos:
+
+```text
+Simple Exponential Smoothing (SES)
+```
+
+<br>
+
+O SES funciona muito bem quando a série apresenta:
+
+- nível aproximadamente constante;
+- ausência de tendência;
+- ausência de sazonalidade.
+
+<br>
+
+Mas existe uma limitação importante.
+
+<br>
+
+# 3. O problema do SES
+
+Considere a seguinte série:
+
+```text
+100
+
+110
+
+120
+
+130
+
+140
+```
+
+<br>
+
+Existe um crescimento claro.
+
+---
+
+Uma tendência positiva está presente.
+
+<br>
+
+# 4. O que o SES faria?
+
+Como o SES estima apenas o nível atual,
+
+as previsões tendem a ser horizontais.
+
+<br>
+
+Visualmente:
+
+```text
+100
+110
+120
+130
+140
+---------
+141
+141
+141
+141
+```
+
+<br>
+
+Isso ignora completamente a tendência observada.
+
+<br>
+
+# 5. Precisamos de um novo modelo
+
+Para séries com tendência,
+
+precisamos acompanhar simultaneamente:
+
+```text
+Nível
+```
+
+e
+
+```text
+Tendência
+```
+
+<br>
+
+Esse é exatamente o objetivo do método de Holt.
+
+<br>
+
+# 6. O que é Holt's Method?
+
+O método de Holt é uma extensão direta do SES.
+
+<br>
+
+Ele adiciona uma segunda componente:
+
+```text
+Tendência
+```
+
+<br>
+
+Por isso também é conhecido como:
+
+```text
+Double Exponential Smoothing
+```
+
+<br>
+
+# 7. Componentes do modelo
+
+O método mantém duas estimativas:
+
+$$
+L_t
+$$
+
+nível
+
+<br>
+
+e
+
+$$
+T_t
+$$
+
+tendência
+
+<br>
+
+# 8. Interpretação do nível
+
+O componente:
+
+$$
+L_t
+$$
+
+responde à pergunta:
+
+```text
+Onde a série está agora?
+```
+
+<br>
+
+Representa o valor atual da série.
+
+<br>
+
+# 9. Interpretação da tendência
+
+O componente:
+
+$$
+T_t
+$$
+
+responde à pergunta:
+
+```text
+Para onde a série está indo?
+```
+
+<br>
+
+Representa a velocidade de crescimento ou queda.
+
+<br>
+
+# 10. Comparando SES e Holt
+
+| Método | Componentes |
+|----------|----------|
+| SES | Nível |
+| Holt | Nível + Tendência |
+
+<br>
+
+Essa diferença aparentemente pequena produz previsões muito mais realistas.
+
+<br>
+
+# 11. Atualização do nível
+
+No método de Holt:
+
+$$
+L_t
+=
+\alpha X_t
++
+(1-\alpha)
+(L_{t-1}+T_{t-1})
+$$
+
+<br>
+
+Não é necessário memorizar a fórmula.
+
+<br>
+
+O importante é entender que ela combina:
+
+- informação nova;
+- nível anterior;
+- tendência anterior.
+
+<br>
+
+# 12. Atualização da tendência
+
+A tendência é atualizada por:
+
+$$
+T_t
+=
+\beta
+(L_t-L_{t-1})
++
+(1-\beta)T_{t-1}
+$$
+
+<br>
+
+Novamente observamos um processo de suavização.
+
+<br>
+
+# 13. O papel de α
+
+O parâmetro:
+
+$$
+\alpha
+$$
+
+controla a atualização do nível.
+
+<br>
+
+Valores altos:
+
+```text
+Reação rápida
+```
+
+<br>
+
+Valores baixos:
+
+```text
+Maior suavização
+```
+
+<br>
+
+# 14. O papel de β
+
+O parâmetro:
+
+$$
+\beta
+$$
+
+controla a atualização da tendência.
+
+<br>
+
+Ele determina quão rapidamente o modelo adapta a inclinação estimada.
+
+<br>
+
+# 15. Construindo previsões
+
+Após estimar:
+
+$$
+L_t
+$$
+
+e
+
+$$
+T_t
+$$
+
+a previsão torna-se:
+
+$$
+\hat X_{t+h}
+=
+L_t
++
+hT_t
+$$
+
+<br>
+
+Observe a diferença em relação ao SES.
+
+<br>
+
+Agora a previsão cresce ou diminui ao longo do horizonte.
+
+<br>
+
+# 16. Exemplo simples
+
+Suponha que:
+
+$$
+L_t=100
+$$
+
+e
+
+$$
+T_t=5
+$$
+
+<br>
+
+As previsões serão:
+
+```text
+1 passo → 105
+
+2 passos → 110
+
+3 passos → 115
+
+4 passos → 120
+```
+
+<br>
+
+Perceba que o crescimento é mantido.
+
+<br>
+
+# 17. Principal vantagem
+
+O método de Holt consegue representar séries que apresentam:
+
+```text
+Tendência
+```
+
+<br>
+
+sem necessidade de utilizar modelos ARIMA.
+
+<br>
+
+# 18. Próximo passo
+
+Agora vamos implementar o método em R e comparar seus resultados com o SES.
+
+---
+
+# 19. Implementando Holt em R
+
+O pacote forecast possui uma implementação direta do método.
+
+```{r}
+library(forecast)
+
+fit <- holt(
+  AirPassengers,
+  h = 12
+)
+
+fit
+```
+
+<br>
+
+# 20. Produzindo o gráfico
+
+```{r}
+plot(fit)
+```
+
+<br>
+
+O gráfico apresenta:
+
+- série observada;
+- previsões;
+- intervalos de confiança.
+
+<br>
+
+# 21. Comparando com SES
+
+Lembre do comportamento do SES.
+
+---
+
+As previsões tornavam-se aproximadamente horizontais.
+
+<br>
+
+Agora observamos algo diferente.
+
+<br>
+
+# 22. A tendência continua
+
+O método de Holt projeta o crescimento observado no passado.
+
+<br>
+
+Se a série cresce,
+
+as previsões continuam crescendo.
+
+<br>
+
+Se a série decresce,
+
+as previsões continuam caindo.
+
+<br>
+
+# 23. Uma interpretação intuitiva
+
+Imagine uma série cuja tendência estimada seja:
+
+```text
++5 unidades por período
+```
+
+<br>
+
+O modelo entende que esse padrão provavelmente continuará no futuro.
+
+<br>
+
+# 24. Por que isso é importante?
+
+Muitas séries reais apresentam tendência.
+
+Por exemplo:
+
+- vendas;
+- faturamento;
+- produção industrial;
+- população;
+- usuários de uma plataforma.
+
+<br>
+
+Nesses casos,
+
+o SES tende a produzir previsões conservadoras demais.
+
+<br>
+
+# 25. Ajuste automático dos parâmetros
+
+Assim como no SES,
+
+não precisamos definir manualmente:
+
+$$
+\alpha
+$$
+
+e
+
+$$
+\beta
+$$
+
+<br>
+
+O software estima os valores automaticamente.
+
+```{r}
+fit <- holt(
+  AirPassengers,
+  h = 12
+)
+
+fit$model
+```
+
+<br>
+
+# 26. O que o algoritmo procura?
+
+O objetivo é minimizar medidas de erro como:
+
+- SSE;
+- RMSE;
+- erro de previsão.
+
+<br>
+
+O processo procura os valores que melhor descrevem os dados observados.
+
+<br>
+
+# 27. Experimento com β pequeno
+
+Suponha:
+
+```text
+β próximo de zero
+```
+
+<br>
+
+Nesse caso,
+
+a tendência muda lentamente.
+
+---
+
+O modelo torna-se mais conservador.
+
+<br>
+
+# 28. Experimento com β grande
+
+Quando:
+
+```text
+β próximo de um
+```
+
+<br>
+
+a estimativa da tendência reage rapidamente a novas observações.
+
+<br>
+
+Mudanças recentes passam a ter enorme influência.
+
+<br>
+
+# 29. O que acontece em séries estáveis?
+
+Se praticamente não existe tendência,
+
+o método de Holt tende a comportar-se de maneira semelhante ao SES.
+
+<br>
+
+A componente de tendência torna-se muito pequena.
+
+<br>
+
+# 30. Vantagens do método
+
+Holt apresenta várias vantagens:
+
+- simples;
+- rápido;
+- fácil de interpretar;
+- adequado para séries com tendência.
+
+<br>
+
+Por isso é extremamente utilizado em aplicações de negócio.
+
+<br>
+
+# 31. Mas ainda existe um problema
+
+Observe a seguinte série:
+
+```text
+100
+130
+160
+100
+130
+160
+100
+130
+160
+```
+
+<br>
+
+Existe um padrão repetitivo.
+
+<br>
+
+Não é apenas tendência.
+
+<br>
+
+# 32. Surge a sazonalidade
+
+Muitas séries apresentam:
+
+```text
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+Exemplos:
+
+- vendas de Natal;
+- turismo;
+- energia elétrica;
+- passagens aéreas.
+
+<br>
+
+# 33. Limitação do método de Holt
+
+O modelo consegue lidar com:
+
+✅ nível
+
+✅ tendência
+
+<br>
+
+Mas não consegue representar:
+
+❌ sazonalidade
+
+<br>
+
+# 34. Um exemplo de falha
+
+Considere vendas mensais.
+
+```text
+Baixas
+
+Médias
+
+Altas
+
+Muito altas
+
+(repetição anual)
+```
+
+<br>
+
+Um modelo apenas com tendência perde essa informação importante.
+
+<br>
+
+# 35. Consequência
+
+As previsões podem apresentar:
+
+- nível correto;
+- tendência correta;
+
+mas padrão sazonal incorreto.
+
+<br>
+
+# 36. Uma nova extensão
+
+Para resolver esse problema,
+
+adicionamos uma terceira componente:
+
+```text
+Sazonalidade
+```
+
+<br>
+
+Passamos então a modelar:
+
+```text
+Nível
+
++
+
+Tendência
+
++
+
+Sazonalidade
+```
+
+<br>
+
+# 37. Surge Holt-Winters
+
+Essa extensão recebe o nome:
+
+```text
+Holt-Winters
+```
+
+ou:
+
+```text
+Triple Exponential Smoothing
+```
+
+<br>
+
+# 38. Comparação completa
+
+| Método | Componentes |
+|----------|----------|
+| SES | Nível |
+| Holt | Nível + Tendência |
+| Holt-Winters | Nível + Tendência + Sazonalidade |
+
+<br>
+
+Cada modelo resolve uma limitação do anterior.
+
+<br>
+
+# 39. Exercícios guiados
+
+## Exercício 1
+
+Qual a principal vantagem do método de Holt?
+
+### Resolução
+
+Modelar explicitamente a tendência da série.
+
+<br>
+
+## Exercício 2
+
+Quais componentes são estimadas?
+
+### Resolução
+
+$$
+L_t
+$$
+
+nível
+
+e
+
+$$
+T_t
+$$
+
+tendência.
+
+<br>
+
+## Exercício 3
+
+O que controla o parâmetro β?
+
+### Resolução
+
+A velocidade de atualização da tendência.
+
+<br>
+
+## Exercício 4
+
+Qual a principal limitação do método?
+
+### Resolução
+
+Não modela sazonalidade.
+
+<br>
+
+## Exercício 5
+
+Quando devemos preferir Holt ao SES?
+
+### Resolução
+
+Quando existe tendência significativa na série.
+
+<br>
+
+# 40. Encerramento
+
+O método de Holt é uma extensão natural do SES.
+
+---
+
+Ao adicionar uma componente de tendência,
+
+ele produz previsões muito mais realistas para séries crescentes ou decrescentes.
+
+---
+
+No próximo notebook estudaremos a última grande extensão da família:
+
+```text
+Holt-Winters
+```
+
+---
+
+que incorpora explicitamente a sazonalidade ao processo de previsão.

@@ -1,0 +1,1206 @@
+---
+title: "Module 6 — Seasonal ARIMA (SARIMA) Processes"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- o que é sazonalidade em séries temporais;
+- por que modelos ARIMA nem sempre são suficientes;
+- como representar ciclos sazonais matematicamente;
+- o conceito de diferenciação sazonal;
+- os componentes SAR e SMA;
+- a estrutura geral dos modelos SARIMA;
+- como interpretar a notação SARIMA.
+
+Trecho central da aula:
+
+> "We extend ARIMA models to account for seasonal behavior."
+
+<br>
+
+# 2. Motivação
+
+Nos módulos anteriores estudamos:
+
+- modelos AR;
+- modelos MA;
+- modelos ARMA;
+- modelos ARIMA.
+
+Esses modelos são capazes de capturar diversos tipos de dependência temporal.
+
+<br>
+
+Porém existe um padrão muito comum em dados reais que ainda não foi tratado explicitamente:
+
+```text
+Sazonalidade
+```
+
+<br>
+
+# 3. O problema da sazonalidade
+
+Muitas séries apresentam comportamentos que se repetem regularmente.
+
+Alguns exemplos:
+
+- vendas no varejo;
+- consumo de energia;
+- produção agrícola;
+- turismo;
+- tráfego aéreo.
+
+<br>
+
+Observe que nesses casos os valores não dependem apenas do passado recente.
+
+Frequentemente existe uma repetição associada a:
+
+```text
+meses
+trimestres
+estações do ano
+dias da semana
+```
+
+<br>
+
+# 4. Exemplos práticos
+
+Imagine uma série de vendas mensais.
+
+É comum observar:
+
+```text
+Dezembro de 2024
+↑
+
+parecido com
+
+Dezembro de 2023
+```
+
+<br>
+
+Ou uma série trimestral:
+
+```text
+1º trimestre de 2024
+↑
+
+parecido com
+
+1º trimestre de 2023
+```
+
+<br>
+
+Esses padrões recorrentes caracterizam a sazonalidade.
+
+<br>
+
+# 5. Limitação do ARIMA tradicional
+
+Considere um modelo ARIMA.
+
+Normalmente estudamos dependências como:
+
+$$
+X_t
+\leftrightarrow
+X_{t-1}
+$$
+
+ou
+
+$$
+X_t
+\leftrightarrow
+X_{t-2}
+$$
+
+<br>
+
+Essas são dependências de curto prazo.
+
+<br>
+
+Mas em séries sazonais também podem existir relações como:
+
+$$
+X_t
+\leftrightarrow
+X_{t-12}
+$$
+
+ou
+
+$$
+X_t
+\leftrightarrow
+X_{t-4}
+$$
+
+<br>
+
+Dependências desse tipo não são representadas naturalmente pelos componentes não sazonais do ARIMA.
+
+<br>
+
+# 6. O período sazonal
+
+Para representar sazonalidade utilizamos o parâmetro:
+
+$$
+s
+$$
+
+<br>
+
+Esse parâmetro representa o comprimento do ciclo sazonal.
+
+<br>
+
+Alguns exemplos:
+
+| Frequência dos dados | Valor de \(s\) |
+|---|---|
+| Mensal | 12 |
+| Trimestral | 4 |
+| Semanal | 52 |
+| Diário com padrão semanal | 7 |
+
+<br>
+
+Antes de construir um modelo sazonal precisamos identificar corretamente esse valor.
+
+<br>
+
+# 7. Revisando o operador de atraso
+
+Lembre do operador backshift:
+
+$$
+BX_t=X_{t-1}
+$$
+
+<br>
+
+Aplicando novamente:
+
+$$
+B^2X_t=X_{t-2}
+$$
+
+<br>
+
+e assim sucessivamente.
+
+<br>
+
+Esse operador será a base para toda a construção dos modelos sazonais.
+
+<br>
+
+# 8. O atraso sazonal
+
+Agora podemos utilizar:
+
+$$
+B^sX_t
+=
+X_{t-s}
+$$
+
+<br>
+
+A interpretação é simples.
+
+Em vez de voltar apenas uma observação,
+
+voltamos um ciclo sazonal completo.
+
+<br>
+
+# 9. Exemplo mensal
+
+Se os dados forem mensais:
+
+$$
+s=12
+$$
+
+<br>
+
+Então:
+
+$$
+B^{12}X_t
+=
+X_{t-12}
+$$
+
+<br>
+
+Estamos comparando o mês atual com o mesmo mês do ano anterior.
+
+<br>
+
+Exemplo:
+
+```text
+Março de 2024
+
+↓
+
+Março de 2023
+```
+
+<br>
+
+# 10. Exemplo trimestral
+
+Se os dados forem trimestrais:
+
+$$
+s=4
+$$
+
+<br>
+
+Então:
+
+$$
+B^4X_t
+=
+X_{t-4}
+$$
+
+<br>
+
+Agora estamos comparando o trimestre atual com o mesmo trimestre do ano anterior.
+
+<br>
+
+Exemplo:
+
+```text
+2º trimestre de 2024
+
+↓
+
+2º trimestre de 2023
+```
+
+<br>
+
+# 11. Próximo passo
+
+Detectar sazonalidade é apenas o começo.
+
+Assim como utilizamos diferenciação comum para remover tendência,
+
+precisaremos de uma ferramenta para remover sazonalidade.
+
+<br>
+
+Essa ferramenta será:
+
+$$
+\boxed{
+(1-B^s)
+}
+$$
+
+<br>
+
+a chamada:
+
+```text
+Diferença sazonal
+```
+
+<br>
+
+# 12. Diferenciação sazonal
+
+Nos módulos anteriores utilizamos a diferença comum:
+
+$$
+(1-B)X_t
+=
+X_t-X_{t-1}
+$$
+
+---
+
+O objetivo era remover tendências da série.
+
+---
+
+Em séries sazonais precisamos de uma ferramenta semelhante.
+
+---
+
+Agora utilizamos:
+
+$$
+(1-B^s)X_t
+$$
+
+---
+
+Essa transformação recebe o nome de:
+
+```text
+Diferença sazonal
+```
+
+<br>
+
+# 13. Como funciona?
+
+Expandindo a expressão:
+
+$$
+(1-B^s)X_t
+=
+X_t-B^sX_t
+$$
+
+---
+
+Como:
+
+$$
+B^sX_t=X_{t-s}
+$$
+
+---
+
+obtemos:
+
+$$
+(1-B^s)X_t
+=
+X_t-X_{t-s}
+$$
+
+---
+
+Ou seja:
+
+subtraímos da observação atual a observação correspondente ao ciclo sazonal anterior.
+
+<br>
+
+# 14. Exemplo mensal
+
+Considere uma série mensal.
+
+---
+
+Temos:
+
+$$
+s=12
+$$
+
+---
+
+Logo:
+
+$$
+(1-B^{12})X_t
+=
+X_t-X_{t-12}
+$$
+
+---
+
+Se estivermos em:
+
+```text
+Junho de 2024
+```
+
+---
+
+a comparação será feita com:
+
+```text
+Junho de 2023
+```
+
+---
+
+e não com maio de 2024.
+
+<br>
+
+# 15. Exemplo trimestral
+
+Agora considere dados trimestrais.
+
+---
+
+Nesse caso:
+
+$$
+s=4
+$$
+
+---
+
+e a diferença sazonal torna-se:
+
+$$
+(1-B^4)X_t
+=
+X_t-X_{t-4}
+$$
+
+---
+
+Estamos comparando o trimestre atual com o mesmo trimestre do ano anterior.
+
+<br>
+
+# 16. Por que isso funciona?
+
+Se a série apresenta sazonalidade regular,
+
+as observações separadas por um ciclo completo tendem a ser parecidas.
+
+---
+
+Ao subtrair essas observações,
+
+grande parte da estrutura sazonal desaparece.
+
+---
+
+O resultado é uma série mais próxima da estacionariedade.
+
+<br>
+
+# 17. Comparando os dois tipos de diferença
+
+| Transformação | Finalidade |
+|---|---|
+| $(1-B)$ | Remover tendência |
+| $(1-B^s)$ | Remover sazonalidade |
+
+---
+
+Em muitas aplicações utilizamos ambas simultaneamente.
+
+<br>
+
+# 18. Diferenciação dupla
+
+É comum encontrar:
+
+$$
+(1-B)(1-B^s)X_t
+$$
+
+---
+
+Primeiro removemos a tendência.
+
+---
+
+Depois removemos a sazonalidade.
+
+---
+
+Essa combinação aparece frequentemente em modelos SARIMA.
+
+<br>
+
+# 19. Introduzindo o componente SAR
+
+Uma vez tratada a sazonalidade,
+
+podemos modelar dependências sazonais diretamente.
+
+---
+
+A primeira extensão é chamada:
+
+```text
+Seasonal Autoregressive
+```
+
+ou simplesmente:
+
+```text
+SAR
+```
+
+<br>
+
+# 20. Ideia do modelo SAR
+
+Nos modelos AR tradicionais temos:
+
+$$
+X_t
+=
+\phi_1X_{t-1}
++
+Z_t
+$$
+
+---
+
+O valor atual depende da observação imediatamente anterior.
+
+<br>
+
+No modelo SAR utilizamos:
+
+$$
+X_t
+=
+\Phi_1X_{t-s}
++
+Z_t
+$$
+
+---
+
+Agora a dependência ocorre em um ciclo sazonal completo.
+
+<br>
+
+# 21. Exemplo de SAR(1)
+
+Suponha dados mensais.
+
+---
+
+Então:
+
+$$
+s=12
+$$
+
+---
+
+e o modelo torna-se:
+
+$$
+X_t
+=
+\Phi_1X_{t-12}
++
+Z_t
+$$
+
+---
+
+O mês atual depende diretamente do mesmo mês do ano anterior.
+
+<br>
+
+# 22. Interpretando o parâmetro sazonal
+
+O coeficiente:
+
+$$
+\Phi_1
+$$
+
+mede a intensidade da dependência sazonal.
+
+---
+
+Se:
+
+$$
+\Phi_1
+=
+0
+$$
+
+---
+
+não existe efeito autoregressivo sazonal.
+
+---
+
+Se:
+
+$$
+\Phi_1
+\neq
+0
+$$
+
+---
+
+existe persistência sazonal.
+
+<br>
+
+# 23. Notação SAR(P)
+
+Utilizamos a letra maiúscula:
+
+$$
+P
+$$
+
+---
+
+para diferenciar componentes sazonais dos componentes usuais.
+
+---
+
+Assim:
+
+| Componente | Significado |
+|---|---|
+| p | Ordem AR |
+| P | Ordem SAR |
+
+<br>
+
+# 24. Próximo passo
+
+O componente autoregressivo sazonal é apenas metade da história.
+
+---
+
+Também podemos construir uma versão sazonal dos modelos MA.
+
+---
+
+Ela será chamada de:
+
+```text
+Seasonal Moving Average
+```
+
+ou simplesmente:
+
+```text
+SMA
+```
+
+---
+
+Esse será o próximo tema da aula.
+
+# 25. O componente SMA
+
+Assim como os modelos AR possuem uma versão sazonal,
+
+os modelos MA também podem ser estendidos.
+
+---
+
+Essa extensão recebe o nome:
+
+```text
+Seasonal Moving Average
+```
+
+ou simplesmente:
+
+```text
+SMA
+```
+
+<br>
+
+# 26. Revisando um MA(1)
+
+Lembre do modelo:
+
+$$
+X_t
+=
+Z_t
++
+\theta_1 Z_{t-1}
+$$
+
+---
+
+O valor atual depende:
+
+- do ruído atual;
+- do ruído imediatamente anterior.
+
+<br>
+
+# 27. Construindo um SMA(1)
+
+No caso sazonal utilizamos:
+
+$$
+X_t
+=
+Z_t
++
+\Theta_1 Z_{t-s}
+$$
+
+---
+
+Observe a diferença.
+
+---
+
+Agora o ruído utilizado está distante exatamente um ciclo sazonal.
+
+<br>
+
+# 28. Exemplo mensal
+
+Para dados mensais:
+
+$$
+s=12
+$$
+
+---
+
+temos:
+
+$$
+X_t
+=
+Z_t
++
+\Theta_1 Z_{t-12}
+$$
+
+---
+
+O mês atual sofre influência do choque ocorrido no mesmo mês do ano anterior.
+
+<br>
+
+# 29. Interpretando o parâmetro sazonal
+
+O coeficiente:
+
+$$
+\Theta_1
+$$
+
+mede a intensidade da dependência sazonal do tipo MA.
+
+---
+
+Se:
+
+$$
+\Theta_1=0
+$$
+
+---
+
+não existe componente SMA.
+
+---
+
+Caso contrário:
+
+existe persistência sazonal associada aos choques passados.
+
+<br>
+
+# 30. Notação SMA(Q)
+
+Mais uma vez utilizamos letras maiúsculas.
+
+---
+
+Assim:
+
+| Componente | Significado |
+|---|---|
+| q | Ordem MA |
+| Q | Ordem SMA |
+
+<br>
+
+# 31. O que aprendemos até agora?
+
+Já conhecemos quatro blocos fundamentais:
+
+| Componente | Função |
+|---|---|
+| AR | Dependência autoregressiva |
+| MA | Dependência de média móvel |
+| SAR | Dependência autoregressiva sazonal |
+| SMA | Dependência sazonal de média móvel |
+
+---
+
+Esses componentes serão combinados no modelo completo.
+
+<br>
+
+# 32. Construindo um modelo sazonal
+
+Suponha que uma série apresente:
+
+- tendência;
+- sazonalidade;
+- dependência autoregressiva;
+- dependência sazonal.
+
+---
+
+Precisamos de um modelo capaz de representar tudo isso simultaneamente.
+
+<br>
+
+Foi exatamente para resolver esse problema que surgiu o:
+
+```text
+SARIMA
+```
+
+<br>
+
+# 33. O que significa SARIMA?
+
+A sigla significa:
+
+```text
+Seasonal AutoRegressive
+Integrated
+Moving Average
+```
+
+---
+
+Ou seja:
+
+uma extensão sazonal dos modelos ARIMA.
+
+<br>
+
+# 34. A notação SARIMA
+
+Um modelo sazonal é escrito como:
+
+$$
+SARIMA(p,d,q)(P,D,Q)_s
+$$
+
+<br>
+
+Essa é a notação que utilizaremos durante todo o restante do curso.
+
+<br>
+
+# 35. Interpretando a primeira parte
+
+A primeira parte:
+
+$$
+(p,d,q)
+$$
+
+representa os componentes tradicionais.
+
+---
+
+Temos:
+
+- \(p\): ordem AR;
+- \(d\): diferenciação comum;
+- \(q\): ordem MA.
+
+<br>
+
+# 36. Interpretando a segunda parte
+
+A segunda parte:
+
+$$
+(P,D,Q)
+$$
+
+representa os componentes sazonais.
+
+---
+
+Temos:
+
+- \(P\): ordem SAR;
+- \(D\): diferenciação sazonal;
+- \(Q\): ordem SMA.
+
+<br>
+
+# 37. Interpretando o valor de s
+
+O parâmetro:
+
+$$
+s
+$$
+
+indica o tamanho do ciclo sazonal.
+
+---
+
+Exemplos:
+
+```text
+s = 12  → mensal
+
+s = 4   → trimestral
+
+s = 7   → semanal
+```
+
+<br>
+
+# 38. Exemplo completo
+
+Considere:
+
+$$
+SARIMA(1,1,1)(1,1,1)_{12}
+$$
+
+<br>
+
+Esse modelo possui:
+
+- AR(1);
+- diferença comum;
+- MA(1);
+- SAR(1);
+- diferença sazonal;
+- SMA(1).
+
+<br>
+
+Além disso:
+
+$$
+s=12
+$$
+
+---
+
+indicando sazonalidade anual em dados mensais.
+
+<br>
+
+# 39. Como interpretar esse modelo?
+
+Em português podemos ler:
+
+```text
+Modelo ARIMA(1,1,1)
+
+com
+
+uma componente autoregressiva sazonal,
+
+uma diferença sazonal
+
+e uma componente sazonal de média móvel.
+```
+
+<br>
+
+# 40. Por que isso é importante?
+
+Porque a maior parte das séries reais apresenta algum tipo de sazonalidade.
+
+---
+
+Exemplos clássicos:
+
+- vendas;
+- indústria;
+- energia;
+- turismo;
+- finanças corporativas.
+
+<br>
+
+Modelos ARIMA tradicionais frequentemente não conseguem capturar toda essa estrutura.
+
+<br>
+
+# 41. O que veremos na próxima aula?
+
+Agora que conhecemos a estrutura do modelo,
+
+precisamos aprender como ele se comporta na prática.
+
+---
+
+A próxima aula estudará:
+
+```text
+ACF de modelos SARIMA
+```
+
+---
+
+Vamos simular processos sazonais e verificar quais padrões aparecem nos gráficos de autocorrelação.
+
+<br>
+
+# 42. O que aprendemos?
+
+Nesta aula aprendemos:
+
+- o conceito de sazonalidade;
+- o significado do período sazonal \(s\);
+- a diferença sazonal;
+- o componente SAR;
+- o componente SMA;
+- a estrutura geral dos modelos SARIMA.
+
+<br>
+
+Agora estamos preparados para interpretar e identificar modelos sazonais.
+
+<br>
+
+# 43. Exercícios guiados
+
+## Exercício 1
+
+Qual o valor de \(s\) para dados trimestrais?
+
+### Resolução
+
+$$
+s=4
+$$
+
+---
+
+Existem quatro trimestres por ano.
+
+<br>
+
+## Exercício 2
+
+Qual é a diferença sazonal para dados mensais?
+
+### Resolução
+
+$$
+(1-B^{12})X_t
+$$
+
+---
+
+ou equivalentemente:
+
+$$
+X_t-X_{t-12}
+$$
+
+<br>
+
+## Exercício 3
+
+O que representa \(P\) em um SARIMA?
+
+### Resolução
+
+A ordem da componente:
+
+```text
+Seasonal AutoRegressive
+```
+
+ou:
+
+```text
+SAR
+```
+
+<br>
+
+## Exercício 4
+
+O que representa \(Q\) em um SARIMA?
+
+### Resolução
+
+A ordem da componente:
+
+```text
+Seasonal Moving Average
+```
+
+ou:
+
+```text
+SMA
+```
+
+<br>
+
+## Exercício 5
+
+Interprete:
+
+$$
+SARIMA(0,1,1)(0,1,1)_{12}
+$$
+
+### Resolução
+
+O modelo possui:
+
+- diferença comum;
+- MA(1);
+- diferença sazonal;
+- SMA(1);
+
+com sazonalidade anual:
+
+$$
+s=12
+$$
+
+<br>
+
+# 44. Encerramento
+
+Os modelos SARIMA representam a principal extensão dos modelos ARIMA para séries sazonais.
+
+---
+
+A partir deste ponto passaremos a estudar:
+
+- comportamento da ACF;
+- identificação de modelos sazonais;
+- ajuste de modelos SARIMA a dados reais.
+
+---
+
+Essas ferramentas serão utilizadas em todos os estudos de caso do restante do módulo.

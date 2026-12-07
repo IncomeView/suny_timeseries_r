@@ -1,0 +1,857 @@
+---
+title: "Module 6 — Forecasting with Simple Exponential Smoothing (SES)"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1. Objetivos da aula
+
+Nesta aula você aprenderá:
+
+- os fundamentos de previsão por suavização exponencial;
+- quando utilizar o método SES;
+- o significado do parâmetro \(\alpha\);
+- como produzir previsões;
+- as diferenças entre médias móveis e suavização exponencial.
+
+<br>
+
+# 2. Mudança de assunto
+
+Até agora trabalhamos principalmente com:
+
+```text
+AR
+
+MA
+
+ARIMA
+
+SARIMA
+```
+
+<br>
+
+Esses modelos descrevem explicitamente a dependência temporal.
+
+---
+
+Agora vamos estudar uma abordagem diferente.
+
+<br>
+
+Essa nova família é conhecida como:
+
+```text
+Exponential Smoothing
+```
+
+<br>
+
+# 3. Ideia central
+
+Suponha que desejamos prever uma série.
+
+---
+
+Uma estratégia natural é dar mais importância às observações recentes.
+
+---
+
+Afinal,
+
+o passado distante geralmente contém menos informação sobre o futuro.
+
+<br>
+
+# 4. O problema das médias simples
+
+Considere a média dos últimos valores:
+
+$$
+\frac{
+X_t+X_{t-1}+X_{t-2}+X_{t-3}
+}{4}
+$$
+
+<br>
+
+Todos os dados recebem exatamente o mesmo peso.
+
+---
+
+Isso nem sempre é desejável.
+
+<br>
+
+# 5. O que gostaríamos?
+
+Idealmente:
+
+- observações recentes deveriam ter mais peso;
+- observações antigas deveriam ter menos peso.
+
+<br>
+
+Mas sem descartar totalmente os dados históricos.
+
+<br>
+
+# 6. Surge o SES
+
+O método mais simples de suavização exponencial é chamado:
+
+```text
+Simple Exponential Smoothing
+```
+
+ou:
+
+```text
+SES
+```
+
+<br>
+
+# 7. Quando utilizar SES?
+
+SES funciona melhor quando a série possui:
+
+- nível aproximadamente constante;
+- ausência de tendência;
+- ausência de sazonalidade.
+
+<br>
+
+Em outras palavras:
+
+```text
+Séries estacionárias em torno de uma média
+```
+
+<br>
+
+# 8. Intuição do método
+
+A previsão é construída pela combinação de:
+
+- informação nova;
+- informação histórica.
+
+<br>
+
+Sempre atribuindo maior peso ao passado mais recente.
+
+<br>
+
+# 9. A fórmula principal
+
+O valor suavizado é dado por:
+
+$$
+S_t
+=
+\alpha X_t
++
+(1-\alpha)S_{t-1}
+$$
+
+<br>
+
+onde:
+
+- \(X_t\) é a observação atual;
+- \(S_t\) é o valor suavizado;
+- \(\alpha\) é o parâmetro de suavização.
+
+<br>
+
+# 10. Interpretando a fórmula
+
+Observe a estrutura:
+
+$$
+\alpha X_t
++
+(1-\alpha)S_{t-1}
+$$
+
+<br>
+
+O modelo mistura:
+
+```text
+Nova informação
+```
+
+com
+
+```text
+Informação passada
+```
+
+<br>
+
+# 11. O parâmetro α
+
+O valor de:
+
+$$
+\alpha
+$$
+
+controle a velocidade de adaptação do método.
+
+<br>
+
+Sempre temos:
+
+$$
+0<\alpha<1
+$$
+
+<br>
+
+# 12. α próximo de 1
+
+Se:
+
+$$
+\alpha=0.90
+$$
+
+---
+
+a observação atual recebe enorme importância.
+
+<br>
+
+O método reage rapidamente às mudanças.
+
+<br>
+
+# 13. α próximo de 0
+
+Se:
+
+$$
+\alpha=0.05
+$$
+
+---
+
+o histórico recebe muito mais peso.
+
+<br>
+
+A série suavizada torna-se bastante estável.
+
+<br>
+
+# 14. Consequência prática
+
+Valores altos de \(\alpha\):
+
+```text
+Maior sensibilidade
+```
+
+<br>
+
+Valores baixos de \(\alpha\):
+
+```text
+Maior suavização
+```
+
+<br>
+
+Existe um equilíbrio entre essas duas características.
+
+<br>
+
+# 15. Por que "exponencial"?
+
+Expandindo a fórmula repetidamente obtemos:
+
+$$
+S_t
+=
+\alpha X_t
++
+\alpha(1-\alpha)X_{t-1}
++
+\alpha(1-\alpha)^2X_{t-2}
++\cdots
+$$
+
+<br>
+
+Observe os pesos:
+
+$$
+\alpha
+$$
+
+$$
+\alpha(1-\alpha)
+$$
+
+$$
+\alpha(1-\alpha)^2
+$$
+
+<br>
+
+Eles decaem exponencialmente.
+
+<br>
+
+Daí o nome:
+
+```text
+Exponential Smoothing
+```
+
+<br>
+
+# 16. Interpretação intuitiva
+
+As observações mais recentes recebem mais peso.
+
+---
+
+As mais antigas continuam influenciando a previsão.
+
+---
+
+Mas sua importância diminui rapidamente.
+
+<br>
+
+# 17. Comparando com média móvel
+
+| Método | Pesos |
+|----------|----------|
+| Média móvel | Iguais |
+| SES | Decrescentes |
+
+<br>
+
+Essa é a principal diferença entre os dois métodos.
+
+<br>
+
+# 18. Próximo passo
+
+Agora que entendemos a lógica do método,
+
+vamos aplicá-lo em séries reais e analisar seu comportamento em diferentes valores de \(\alpha\).
+
+---
+
+# 19. Primeira implementação em R
+
+O pacote forecast possui uma implementação direta do SES.
+
+```{r}
+library(forecast)
+
+fit <- ses(
+  AirPassengers,
+  h = 12
+)
+
+fit
+```
+
+<br>
+
+# 20. O que significa h?
+
+O parâmetro:
+
+```r
+h
+```
+
+define o horizonte de previsão.
+
+<br>
+
+Por exemplo:
+
+```r
+h = 12
+```
+
+significa:
+
+```text
+12 períodos à frente
+```
+
+<br>
+
+# 21. Visualizando as previsões
+
+```{r}
+plot(fit)
+```
+
+<br>
+
+O gráfico apresenta:
+
+- série observada;
+- previsões;
+- intervalos de confiança.
+
+<br>
+
+# 22. Interpretação do gráfico
+
+Observe o comportamento das previsões.
+
+---
+
+Após o último ponto observado,
+
+o método produz uma trajetória aproximadamente horizontal.
+
+<br>
+
+Isso acontece porque o SES não modela tendência.
+
+<br>
+
+# 23. Uma característica importante
+
+Em SES:
+
+todos os horizontes possuem essencialmente a mesma previsão.
+
+<br>
+
+Matematicamente:
+
+$$
+\hat X_{t+1}
+=
+\hat X_{t+2}
+=
+\hat X_{t+3}
+=\cdots
+$$
+
+<br>
+
+# 24. Por que isso ocorre?
+
+Porque o método assume:
+
+```text
+Ausência de tendência
+```
+
+e
+
+```text
+Ausência de sazonalidade
+```
+
+<br>
+
+Assim,
+
+a melhor estimativa futura é simplesmente o nível atual da série.
+
+<br>
+
+# 25. Um exemplo simples
+
+Considere:
+
+```text
+100
+
+102
+
+101
+
+99
+
+100
+```
+
+<br>
+
+Uma previsão razoável seria algo próximo de:
+
+```text
+100
+```
+
+<br>
+
+O SES formaliza exatamente essa ideia.
+
+<br>
+
+# 26. O papel do valor suavizado
+
+O valor:
+
+$$
+S_t
+$$
+
+funciona como uma estimativa do nível atual da série.
+
+<br>
+
+E é justamente esse nível que será utilizado para produzir previsões.
+
+<br>
+
+# 27. Comparando diferentes α
+
+Uma forma interessante de entender o método é variar:
+
+$$
+\alpha
+$$
+
+<br>
+
+# 28. α pequeno
+
+```{r}
+fit1 <- ses(
+  AirPassengers,
+  alpha = 0.1,
+  h = 12
+)
+
+plot(fit1)
+```
+
+<br>
+
+Neste caso:
+
+```text
+Maior suavização
+```
+
+<br>
+
+Mudanças bruscas tendem a ser ignoradas.
+
+<br>
+
+# 29. α grande
+
+```{r}
+fit2 <- ses(
+  AirPassengers,
+  alpha = 0.9,
+  h = 12
+)
+
+plot(fit2)
+```
+
+<br>
+
+Agora o modelo responde rapidamente às observações recentes.
+
+<br>
+
+Pequenas mudanças afetam fortemente a previsão.
+
+<br>
+
+# 30. Comparação visual
+
+| α pequeno | α grande |
+|------------|------------|
+| Mais estável | Mais reativo |
+| Mais suave | Mais sensível |
+| Menor variabilidade | Maior variabilidade |
+
+<br>
+
+# 31. Como escolher α?
+
+Na prática não escolhemos manualmente.
+
+<br>
+
+Normalmente deixamos o software estimar o valor ótimo.
+
+```{r}
+fit <- ses(
+  AirPassengers,
+  h = 12
+)
+```
+
+<br>
+
+O algoritmo procura automaticamente o melhor α.
+
+<br>
+
+# 32. O que significa "melhor"?
+
+O valor escolhido é aquele que minimiza medidas de erro no ajuste.
+
+<br>
+
+Por exemplo:
+
+- SSE;
+- RMSE;
+- erros de previsão.
+
+<br>
+
+# 33. Vantagens do SES
+
+O método apresenta várias qualidades:
+
+- simples;
+- rápido;
+- fácil de interpretar;
+- eficiente para séries estáveis.
+
+<br>
+
+Por isso é extremamente popular em aplicações empresariais.
+
+<br>
+
+# 34. Limitações do SES
+
+O método também possui limitações importantes.
+
+<br>
+
+Ele não lida bem com:
+
+- tendência;
+- sazonalidade.
+
+<br>
+
+Nesses casos as previsões podem ser sistematicamente incorretas.
+
+<br>
+
+# 35. Exemplo de falha
+
+Imagine uma série com crescimento contínuo.
+
+```text
+100
+
+110
+
+120
+
+130
+
+140
+```
+
+<br>
+
+Uma previsão horizontal claramente não é apropriada.
+
+<br>
+
+O método tende a subestimar os valores futuros.
+
+<br>
+
+# 36. Outro exemplo
+
+Agora considere:
+
+```text
+100
+
+150
+
+100
+
+150
+
+100
+
+150
+```
+
+<br>
+
+Existe forte sazonalidade.
+
+<br>
+
+O SES ignora essa estrutura.
+
+<br>
+
+Consequentemente,
+
+as previsões tornam-se pouco realistas.
+
+<br>
+
+# 37. O que aprendemos?
+
+O SES é excelente para:
+
+```text
+Nível constante
+```
+
+<br>
+
+Mas inadequado para:
+
+```text
+Tendência
+```
+
+ou
+
+```text
+Sazonalidade
+```
+
+<br>
+
+# 38. Como resolver esse problema?
+
+Precisamos estender o modelo.
+
+<br>
+
+A primeira extensão incluirá:
+
+```text
+Tendência
+```
+
+<br>
+
+Esse método recebe o nome:
+
+```text
+Double Exponential Smoothing
+```
+
+ou:
+
+```text
+Método de Holt
+```
+
+<br>
+
+# 39. Exercícios guiados
+
+## Exercício 1
+
+Qual é o objetivo do SES?
+
+### Resolução
+
+Estimar o nível atual da série e utilizá-lo para prever observações futuras.
+
+<br>
+
+## Exercício 2
+
+O que representa α?
+
+### Resolução
+
+O parâmetro de suavização.
+
+<br>
+
+Ele controla o peso atribuído às observações mais recentes.
+
+<br>
+
+## Exercício 3
+
+O que acontece quando α aumenta?
+
+### Resolução
+
+O modelo torna-se mais sensível às observações recentes.
+
+<br>
+
+## Exercício 4
+
+Quando devemos utilizar SES?
+
+### Resolução
+
+Quando a série apresenta:
+
+- nível aproximadamente constante;
+- ausência de tendência;
+- ausência de sazonalidade.
+
+<br>
+
+## Exercício 5
+
+Qual é a principal limitação do método?
+
+### Resolução
+
+O SES não modela tendência nem sazonalidade.
+
+<br>
+
+# 40. Encerramento
+
+O Simple Exponential Smoothing é a forma mais básica da família de suavização exponencial.
+
+---
+
+Apesar de simples,
+
+ele introduz os conceitos fundamentais que serão utilizados em todos os métodos posteriores.
+
+---
+
+No próximo notebook estudaremos:
+
+```text
+Double Exponential Smoothing
+```
+
+ou:
+
+```text
+Método de Holt
+```
+
+---
+
+que adiciona explicitamente uma componente de tendência ao processo de previsão.
