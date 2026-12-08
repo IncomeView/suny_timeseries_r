@@ -86,6 +86,7 @@ birth.data = read.csv("../ipynb_lab/daily-total-female-births-in-cal.csv")
 - Agora os dados encontram-se disponíveis em memória.
 
 
+
 # 7. Extraindo a série temporal
 
 ```{r}
@@ -100,7 +101,7 @@ number_of_births = birth.data$Daily.total.female.births.in.California..1959
 
 
 ```{r}
-birth.data$Date = as.Date(birth.data$Date, "%Y-%m-%d")
+birth.data$Date <- as.Date(birth.data$Date, "%m-%d-%y")
 ```
 
 - Esse passo permite trabalhar corretamente com datas.

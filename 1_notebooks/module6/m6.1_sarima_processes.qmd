@@ -42,11 +42,9 @@ Esses modelos são capazes de capturar diversos tipos de dependência temporal.
 
 <br>
 
-Porém existe um padrão muito comum em dados reais que ainda não foi tratado explicitamente:
+- Porém existe um padrão muito comum  
+  em dados reais que ainda não foi tratado explicitamente: $\quad$ **Sazonalidade**
 
-```text
-Sazonalidade
-```
 
 <br>
 
@@ -66,112 +64,50 @@ Alguns exemplos:
 
 Observe que nesses casos os valores não dependem apenas do passado recente.
 
-Frequentemente existe uma repetição associada a:
+- Frequentemente existe uma repetição associada a:
+  -  meses
+  - trimestres
+  - estações do ano
+  - dias da semana
 
-```text
-meses
-trimestres
-estações do ano
-dias da semana
-```
-
-<br>
 
 # 4. Exemplos práticos
 
 Imagine uma série de vendas mensais.
 
-É comum observar:
+- É comum observar:  
+  Dezembro de 2024: $\quad\text{parecido com}\to\quad$ Dezembro de 2023
 
-```text
-Dezembro de 2024
-↑
+- Ou uma série trimestral:  
+1º trimestre de 2024: $\quad\text{parecido com}\to\quad$ 1º trimestre de 2023
 
-parecido com
 
-Dezembro de 2023
-```
+> Esses padrões recorrentes caracterizam a sazonalidade.
 
-<br>
 
-Ou uma série trimestral:
-
-```text
-1º trimestre de 2024
-↑
-
-parecido com
-
-1º trimestre de 2023
-```
-
-<br>
-
-Esses padrões recorrentes caracterizam a sazonalidade.
-
-<br>
 
 # 5. Limitação do ARIMA tradicional
 
 Considere um modelo ARIMA.
 
-Normalmente estudamos dependências como:
+- Normalmente estudamos dependências como:
 
-$$
-X_t
-\leftrightarrow
-X_{t-1}
-$$
+  - $X_t \leftrightarrow X_{t-1} \quad\text{ou}\quad X_t \leftrightarrow X_{t-2}$
+  - Essas são dependências de curto prazo.
 
-ou
+- Mas em séries sazonais também podem existir relações como:
 
-$$
-X_t
-\leftrightarrow
-X_{t-2}
-$$
+  - $X_t \leftrightarrow X_{t-12} \quad\text{ou}\quad X_t \leftrightarrow X_{t-4}$
 
-<br>
 
-Essas são dependências de curto prazo.
+> Dependências desse tipo não são representadas naturalmente pelos componentes não sazonais do ARIMA.
 
-<br>
 
-Mas em séries sazonais também podem existir relações como:
-
-$$
-X_t
-\leftrightarrow
-X_{t-12}
-$$
-
-ou
-
-$$
-X_t
-\leftrightarrow
-X_{t-4}
-$$
-
-<br>
-
-Dependências desse tipo não são representadas naturalmente pelos componentes não sazonais do ARIMA.
-
-<br>
 
 # 6. O período sazonal
 
-Para representar sazonalidade utilizamos o parâmetro:
-
-$$
-s
-$$
-
-<br>
-
-Esse parâmetro representa o comprimento do ciclo sazonal.
-
-<br>
+- Para representar sazonalidade utilizamos o parâmetro: $\quad s$  
+  Esse parâmetro representa o comprimento do ciclo sazonal.
 
 Alguns exemplos:
 
@@ -182,319 +118,129 @@ Alguns exemplos:
 | Semanal | 52 |
 | Diário com padrão semanal | 7 |
 
-<br>
-
 Antes de construir um modelo sazonal precisamos identificar corretamente esse valor.
 
-<br>
+
 
 # 7. Revisando o operador de atraso
 
-Lembre do operador backshift:
+- Lembre do operador backshift: $\quad BX_t=X_{t-1}$
+- Aplicando novamente: $\quad B^2X_t=X_{t-2}$  
+  e assim sucessivamente.
 
-$$
-BX_t=X_{t-1}
-$$
+> **Esse operador será a base para toda a construção dos modelos sazonais**.
 
-<br>
 
-Aplicando novamente:
 
-$$
-B^2X_t=X_{t-2}
-$$
+# 8. O atraso sazonal backshift
 
-<br>
-
-e assim sucessivamente.
-
-<br>
-
-Esse operador será a base para toda a construção dos modelos sazonais.
-
-<br>
-
-# 8. O atraso sazonal
-
-Agora podemos utilizar:
-
-$$
-B^sX_t
-=
-X_{t-s}
-$$
-
-<br>
+- Agora podemos utilizar: $\quad B^sX_t = X_{t-s}$
 
 A interpretação é simples.
 
-Em vez de voltar apenas uma observação,
+  - Em vez de voltar apenas uma observação,
+  - voltamos um ciclo sazonal completo.
 
-voltamos um ciclo sazonal completo.
 
-<br>
 
 # 9. Exemplo mensal
 
-Se os dados forem mensais:
+- Se os dados forem mensais: $\quad s=12$
 
-$$
-s=12
-$$
+  - Então: $\quad B^{12}X_t = X_{t-12}$
 
-<br>
 
-Então:
+- Estamos comparando o mês atual com o mesmo mês do ano anterior.
 
-$$
-B^{12}X_t
-=
-X_{t-12}
-$$
+  - Exemplo: $\quad\text{Março de } 2024 \quad\to\quad\text{Março de } 2023$
 
-<br>
 
-Estamos comparando o mês atual com o mesmo mês do ano anterior.
-
-<br>
-
-Exemplo:
-
-```text
-Março de 2024
-
-↓
-
-Março de 2023
-```
-
-<br>
 
 # 10. Exemplo trimestral
 
-Se os dados forem trimestrais:
+- Se os dados forem trimestrais: $\quad s=4$
 
-$$
-s=4
-$$
+  - Então: $\quad B^4X_t = X_{t-4}$
 
-<br>
+- Agora estamos comparando o trimestre atual com o mesmo trimestre do ano anterior.
 
-Então:
+  - Exemplo: $\quad\text{2º trimestre de } 2024 \quad\to\quad\text{2º trimestre de }2023$
 
-$$
-B^4X_t
-=
-X_{t-4}
-$$
 
-<br>
 
-Agora estamos comparando o trimestre atual com o mesmo trimestre do ano anterior.
-
-<br>
-
-Exemplo:
-
-```text
-2º trimestre de 2024
-
-↓
-
-2º trimestre de 2023
-```
-
-<br>
 
 # 11. Próximo passo
 
-Detectar sazonalidade é apenas o começo.
-
-Assim como utilizamos diferenciação comum para remover tendência,
-
+Detectar sazonalidade é apenas o começo.  
+Assim como utilizamos diferenciação comum para remover tendência,  
 precisaremos de uma ferramenta para remover sazonalidade.
 
-<br>
+- Essa ferramenta será: $\quad\boxed{\quad(1-B^s)\quad}$  
+  
+  - a chamada: $\quad$ **Diferença sazonal**
 
-Essa ferramenta será:
 
-$$
-\boxed{
-(1-B^s)
-}
-$$
-
-<br>
-
-a chamada:
-
-```text
-Diferença sazonal
-```
-
-<br>
 
 # 12. Diferenciação sazonal
 
-Nos módulos anteriores utilizamos a diferença comum:
+- Nos módulos anteriores utilizamos a diferença comum: $\quad (1-B)X_t = X_t-X_{t-1}$  
+  O objetivo era remover tendências da série.
 
-$$
-(1-B)X_t
-=
-X_t-X_{t-1}
-$$
+- Em séries sazonais precisamos de uma ferramenta semelhante.
+  - Agora utilizamos: $\quad (1-B^s)X_t$
+  - Essa transformação recebe o nome de: $\quad$ **Diferença sazonal**
 
----
 
-O objetivo era remover tendências da série.
 
----
-
-Em séries sazonais precisamos de uma ferramenta semelhante.
-
----
-
-Agora utilizamos:
-
-$$
-(1-B^s)X_t
-$$
-
----
-
-Essa transformação recebe o nome de:
-
-```text
-Diferença sazonal
-```
-
-<br>
 
 # 13. Como funciona?
 
-Expandindo a expressão:
+|Seq.|Dev|
+|-|-|
+|Expandindo a expressão:| $(1-B^s)X_t = X_t-B^sX_t$|
+|Como:|$B^sX_t=X_{t-s}$|
+|obtemos:|$(1-B^s)X_t = X_t-X_{t-s}$|
 
-$$
-(1-B^s)X_t
-=
-X_t-B^sX_t
-$$
+- Ou seja:  
+  subtraímos da observação atual a observação correspondente ao ciclo sazonal anterior.
 
----
 
-Como:
-
-$$
-B^sX_t=X_{t-s}
-$$
-
----
-
-obtemos:
-
-$$
-(1-B^s)X_t
-=
-X_t-X_{t-s}
-$$
-
----
-
-Ou seja:
-
-subtraímos da observação atual a observação correspondente ao ciclo sazonal anterior.
-
-<br>
 
 # 14. Exemplo mensal
 
 Considere uma série mensal.
 
----
+- Temos: $\quad s=12$
+- Logo: $\quad (1-B^{12})X_t = X_t-X_{t-12}$
 
-Temos:
+  - Se estivermos em: $\quad \text{Junho de }2024$
+  - a comparação será feita com: $\quad \text{Junho de }2023$
+  - e não com maio de 2024.
 
-$$
-s=12
-$$
 
----
-
-Logo:
-
-$$
-(1-B^{12})X_t
-=
-X_t-X_{t-12}
-$$
-
----
-
-Se estivermos em:
-
-```text
-Junho de 2024
-```
-
----
-
-a comparação será feita com:
-
-```text
-Junho de 2023
-```
-
----
-
-e não com maio de 2024.
-
-<br>
 
 # 15. Exemplo trimestral
 
 Agora considere dados trimestrais.
 
----
-
-Nesse caso:
-
-$$
-s=4
-$$
-
----
-
-e a diferença sazonal torna-se:
-
-$$
-(1-B^4)X_t
-=
-X_t-X_{t-4}
-$$
-
----
+- Nesse caso: $\quad s=4$
+- e a diferença sazonal torna-se: $\quad (1-B^4)X_t = X_t-X_{t-4}$
 
 Estamos comparando o trimestre atual com o mesmo trimestre do ano anterior.
 
-<br>
+
 
 # 16. Por que isso funciona?
 
-Se a série apresenta sazonalidade regular,
-
+Se a série apresenta sazonalidade regular,  
 as observações separadas por um ciclo completo tendem a ser parecidas.
 
----
-
-Ao subtrair essas observações,
-
+Ao subtrair essas observações,  
 grande parte da estrutura sazonal desaparece.
-
----
 
 O resultado é uma série mais próxima da estacionariedade.
 
-<br>
+
 
 # 17. Comparando os dois tipos de diferença
 
@@ -503,69 +249,35 @@ O resultado é uma série mais próxima da estacionariedade.
 | $(1-B)$ | Remover tendência |
 | $(1-B^s)$ | Remover sazonalidade |
 
----
+- Em muitas aplicações utilizamos ambas simultaneamente.
 
-Em muitas aplicações utilizamos ambas simultaneamente.
 
-<br>
 
 # 18. Diferenciação dupla
 
-É comum encontrar:
+- É comum encontrar: $\quad(1-B)(1-B^s)X_t$
 
-$$
-(1-B)(1-B^s)X_t
-$$
-
----
-
-Primeiro removemos a tendência.
-
----
-
-Depois removemos a sazonalidade.
-
----
+  - Primeiro removemos a tendência.
+  - Depois removemos a sazonalidade.
 
 Essa combinação aparece frequentemente em modelos SARIMA.
 
-<br>
+
+
 
 # 19. Introduzindo o componente SAR
 
-Uma vez tratada a sazonalidade,
-
+Uma vez tratada a sazonalidade,  
 podemos modelar dependências sazonais diretamente.
 
----
+- A primeira extensão é chamada: $\quad$ **Seasonal Autoregressive**  
+  ou simplesmente: $\quad$ **SAR**
 
-A primeira extensão é chamada:
 
-```text
-Seasonal Autoregressive
-```
-
-ou simplesmente:
-
-```text
-SAR
-```
-
-<br>
 
 # 20. Ideia do modelo SAR
 
-Nos modelos AR tradicionais temos:
-
-$$
-X_t
-=
-\phi_1X_{t-1}
-+
-Z_t
-$$
-
----
+Nos modelos AR tradicionais temos: $\quad X_t = \phi_1X_{t-1} + Z_t$
 
 O valor atual depende da observação imediatamente anterior.
 
