@@ -277,282 +277,119 @@ podemos modelar dependências sazonais diretamente.
 
 # 20. Ideia do modelo SAR
 
-Nos modelos AR tradicionais temos: $\quad X_t = \phi_1X_{t-1} + Z_t$
+- Nos modelos AR tradicionais temos: $\quad X_t = \phi_1X_{t-1} + Z_t$  
+  O valor atual depende da observação imediatamente anterior.
 
-O valor atual depende da observação imediatamente anterior.
+- No modelo SAR utilizamos: $\quad X_t = \Phi_1X_{t-s} + Z_t$  
+  Agora a dependência ocorre em um ciclo sazonal completo.
 
-<br>
 
-No modelo SAR utilizamos:
-
-$$
-X_t
-=
-\Phi_1X_{t-s}
-+
-Z_t
-$$
-
----
-
-Agora a dependência ocorre em um ciclo sazonal completo.
-
-<br>
 
 # 21. Exemplo de SAR(1)
 
 Suponha dados mensais.
 
----
+- Então: $\quad s=12$
+- e o modelo torna-se: $\quad X_t = \Phi_1X_{t-12} + Z_t$
 
-Então:
-
-$$
-s=12
-$$
-
----
-
-e o modelo torna-se:
-
-$$
-X_t
-=
-\Phi_1X_{t-12}
-+
-Z_t
-$$
-
----
 
 O mês atual depende diretamente do mesmo mês do ano anterior.
 
-<br>
+
 
 # 22. Interpretando o parâmetro sazonal
 
-O coeficiente:
+- O coeficiente: $\quad\Phi_1$  
+  mede a intensidade da dependência sazonal.
 
-$$
-\Phi_1
-$$
+  - Se: $\quad\Phi_1 = 0$  
+    não existe efeito autoregressivo sazonal.
 
-mede a intensidade da dependência sazonal.
+  - Se: $\quad\Phi_1\neq 0$  
+    existe persistência sazonal.
 
----
 
-Se:
-
-$$
-\Phi_1
-=
-0
-$$
-
----
-
-não existe efeito autoregressivo sazonal.
-
----
-
-Se:
-
-$$
-\Phi_1
-\neq
-0
-$$
-
----
-
-existe persistência sazonal.
-
-<br>
 
 # 23. Notação SAR(P)
 
-Utilizamos a letra maiúscula:
-
-$$
-P
-$$
-
----
-
-para diferenciar componentes sazonais dos componentes usuais.
-
----
-
-Assim:
+- Utilizamos a letra maiúscula: $\quad P$  
+  para diferenciar componentes sazonais dos componentes usuais.
 
 | Componente | Significado |
 |---|---|
 | p | Ordem AR |
 | P | Ordem SAR |
 
-<br>
+
 
 # 24. Próximo passo
 
-O componente autoregressivo sazonal é apenas metade da história.
-
----
-
+O componente autoregressivo sazonal é apenas metade da história.  
 Também podemos construir uma versão sazonal dos modelos MA.
 
----
+- Ela será chamada de: $\quad$ **Seasonal Moving Average**  
+  ou simplesmente: $\quad$ **SMA**
 
-Ela será chamada de:
-
-```text
-Seasonal Moving Average
-```
-
-ou simplesmente:
-
-```text
-SMA
-```
-
----
-
-Esse será o próximo tema da aula.
 
 # 25. O componente SMA
 
-Assim como os modelos AR possuem uma versão sazonal,
+- Assim como os modelos AR possuem uma versão sazonal,    
+  os modelos MA também podem ser estendidos.
 
-os modelos MA também podem ser estendidos.
 
----
-
-Essa extensão recebe o nome:
-
-```text
-Seasonal Moving Average
-```
-
-ou simplesmente:
-
-```text
-SMA
-```
-
-<br>
 
 # 26. Revisando um MA(1)
 
-Lembre do modelo:
+- Lembre do modelo: $\quad X_t = Z_t + \theta_1 Z_{t-1}$
 
-$$
-X_t
-=
-Z_t
-+
-\theta_1 Z_{t-1}
-$$
+- O valor atual depende:
+  - do ruído atual;
+  - do ruído imediatamente anterior.
 
----
 
-O valor atual depende:
-
-- do ruído atual;
-- do ruído imediatamente anterior.
-
-<br>
 
 # 27. Construindo um SMA(1)
 
-No caso sazonal utilizamos:
-
-$$
-X_t
-=
-Z_t
-+
-\Theta_1 Z_{t-s}
-$$
-
----
-
-Observe a diferença.
-
----
+- No caso sazonal utilizamos: $\quad X_t = Z_t + \Theta_1 Z_{t-s}$  
+  Observe a diferença.
 
 Agora o ruído utilizado está distante exatamente um ciclo sazonal.
 
-<br>
+
 
 # 28. Exemplo mensal
 
-Para dados mensais:
+Para dados mensais: $\quad s=12$
 
-$$
-s=12
-$$
-
----
-
-temos:
-
-$$
-X_t
-=
-Z_t
-+
-\Theta_1 Z_{t-12}
-$$
-
----
+- temos: $\quad X_t = Z_t + \Theta_1 Z_{t-12}$
 
 O mês atual sofre influência do choque ocorrido no mesmo mês do ano anterior.
 
-<br>
+
 
 # 29. Interpretando o parâmetro sazonal
 
-O coeficiente:
+- O coeficiente: $\quad \Theta_1$  
+  mede a intensidade da dependência sazonal do tipo MA.
 
-$$
-\Theta_1
-$$
+  - Se: $\quad \Theta_1=0$  
+    não existe componente SMA.
 
-mede a intensidade da dependência sazonal do tipo MA.
+- Caso contrário:  
+  existe persistência sazonal associada aos choques passados.
 
----
 
-Se:
-
-$$
-\Theta_1=0
-$$
-
----
-
-não existe componente SMA.
-
----
-
-Caso contrário:
-
-existe persistência sazonal associada aos choques passados.
-
-<br>
 
 # 30. Notação SMA(Q)
 
 Mais uma vez utilizamos letras maiúsculas.
-
----
-
-Assim:
 
 | Componente | Significado |
 |---|---|
 | q | Ordem MA |
 | Q | Ordem SMA |
 
-<br>
+
 
 # 31. O que aprendemos até agora?
 
@@ -565,217 +402,134 @@ Já conhecemos quatro blocos fundamentais:
 | SAR | Dependência autoregressiva sazonal |
 | SMA | Dependência sazonal de média móvel |
 
----
-
 Esses componentes serão combinados no modelo completo.
 
-<br>
+
 
 # 32. Construindo um modelo sazonal
 
-Suponha que uma série apresente:
+- Suponha que uma série apresente:
 
-- tendência;
-- sazonalidade;
-- dependência autoregressiva;
-- dependência sazonal.
-
----
+  - tendência;
+  - sazonalidade;
+  - dependência autoregressiva;
+  - dependência sazonal.
 
 Precisamos de um modelo capaz de representar tudo isso simultaneamente.
 
-<br>
+- Foi exatamente para resolver esse problema que surgiu o: $\quad$ **SARIMA**
 
-Foi exatamente para resolver esse problema que surgiu o:
 
-```text
-SARIMA
-```
-
-<br>
 
 # 33. O que significa SARIMA?
 
-A sigla significa:
+- A sigla significa:
 
-```text
-Seasonal AutoRegressive
-Integrated
-Moving Average
-```
+  - SAR → Seasonal AutoRegressive
+  - I → Integrated
+  - MA → Moving Average
 
----
 
-Ou seja:
+- Ou seja:  
+ uma extensão sazonal dos modelos ARIMA.
 
-uma extensão sazonal dos modelos ARIMA.
-
-<br>
 
 # 34. A notação SARIMA
 
-Um modelo sazonal é escrito como:
-
-$$
-SARIMA(p,d,q)(P,D,Q)_s
-$$
-
-<br>
+Um modelo sazonal é escrito como: $\quad SARIMA(p,d,q)(P,D,Q)_s$
 
 Essa é a notação que utilizaremos durante todo o restante do curso.
 
-<br>
 
 # 35. Interpretando a primeira parte
 
-A primeira parte:
+- A primeira parte: $\quad(p,d,q)$  
+  representa os componentes tradicionais.
 
-$$
-(p,d,q)
-$$
+- Temos:
+  - (p): ordem AR;
+  - (d): diferenciação comum;
+  - (q): ordem MA.
 
-representa os componentes tradicionais.
 
----
-
-Temos:
-
-- \(p\): ordem AR;
-- \(d\): diferenciação comum;
-- \(q\): ordem MA.
-
-<br>
 
 # 36. Interpretando a segunda parte
 
-A segunda parte:
+- A segunda parte: $\quad (P,D,Q)$  
+  representa os componentes sazonais.
 
-$$
-(P,D,Q)
-$$
+- Temos:
+  - (P): ordem SAR;
+  - (D): diferenciação sazonal;
+  - (Q): ordem SMA.
 
-representa os componentes sazonais.
 
----
-
-Temos:
-
-- \(P\): ordem SAR;
-- \(D\): diferenciação sazonal;
-- \(Q\): ordem SMA.
-
-<br>
 
 # 37. Interpretando o valor de s
 
-O parâmetro:
+- O parâmetro: $\quad s$  
+  indica o tamanho do ciclo sazonal.
 
-$$
-s
-$$
 
-indica o tamanho do ciclo sazonal.
+- Exemplos:
 
----
+  - $s = 12 \to\quad$ mensal
+  - $s = 4 \to\quad$ trimestral
+  - $s = 7 \to\quad$ semanal
 
-Exemplos:
 
-```text
-s = 12  → mensal
 
-s = 4   → trimestral
-
-s = 7   → semanal
-```
-
-<br>
 
 # 38. Exemplo completo
 
-Considere:
+Considere: $\quad SARIMA(1,1,1)(1,1,1)_{12}$
 
-$$
-SARIMA(1,1,1)(1,1,1)_{12}
-$$
 
-<br>
+- Esse modelo possui:
 
-Esse modelo possui:
+  - AR(1);
+  - diferença comum;
+  - MA(1);
+  - SAR(1);
+  - diferença sazonal;
+  - SMA(1).
 
-- AR(1);
-- diferença comum;
-- MA(1);
-- SAR(1);
-- diferença sazonal;
-- SMA(1).
 
-<br>
+- Além disso: $\quad s=12$  
+  indicando sazonalidade anual em dados mensais.
 
-Além disso:
 
-$$
-s=12
-$$
-
----
-
-indicando sazonalidade anual em dados mensais.
-
-<br>
 
 # 39. Como interpretar esse modelo?
 
-Em português podemos ler:
+- Em português podemos ler: $\quad$ **Modelo ARIMA(1,1,1)**
+  - com:
+    - uma componente autoregressiva sazonal,
+    - uma diferença sazonal
+    - e uma componente sazonal de média móvel.
 
-```text
-Modelo ARIMA(1,1,1)
-
-com
-
-uma componente autoregressiva sazonal,
-
-uma diferença sazonal
-
-e uma componente sazonal de média móvel.
-```
-
-<br>
 
 # 40. Por que isso é importante?
 
 Porque a maior parte das séries reais apresenta algum tipo de sazonalidade.
 
----
+- Exemplos clássicos:
+  - vendas;
+  - indústria;
+  - energia;
+  - turismo;
+  - finanças corporativas.
 
-Exemplos clássicos:
-
-- vendas;
-- indústria;
-- energia;
-- turismo;
-- finanças corporativas.
-
-<br>
 
 Modelos ARIMA tradicionais frequentemente não conseguem capturar toda essa estrutura.
 
-<br>
 
 # 41. O que veremos na próxima aula?
 
-Agora que conhecemos a estrutura do modelo,
-
+Agora que conhecemos a estrutura do modelo,  
 precisamos aprender como ele se comporta na prática.
 
----
-
-A próxima aula estudará:
-
-```text
-ACF de modelos SARIMA
-```
-
----
+- A próxima aula estudará: $\quad$ **ACF de modelos SARIMA**
 
 Vamos simular processos sazonais e verificar quais padrões aparecem nos gráficos de autocorrelação.
 
