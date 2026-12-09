@@ -28,7 +28,6 @@ Trecho do curso:
 
 > "We will fit SARIMA models to the Johnson & Johnson quarterly earnings data."
 
-<br>
 
 # 2. Motivação
 
@@ -39,57 +38,31 @@ Nos notebooks anteriores estudamos:
 - comportamento da ACF;
 - identificação de componentes sazonais.
 
----
-
-Agora chegou o momento de aplicar esses conceitos em uma série real.
-
----
-
+Agora chegou o momento de aplicar esses conceitos em uma série real.  
 Esta aula desempenha para SARIMA o mesmo papel que o exemplo de Daily Births desempenhou para ARIMA.
 
-<br>
+
 
 # 3. O conjunto de dados
 
-O conjunto analisado pelo professor contém:
+- O conjunto analisado pelo professor contém: **Johnson & Johnson Quarterly Earnings**  
+  A série representa os **lucros trimestrais** por ação da empresa.
+- Temos aproximadamente: **1960 até 1980**  
+  com observações **trimestrais**.
 
-```text
-Johnson & Johnson Quarterly Earnings
-```
-
----
-
-A série representa os lucros trimestrais por ação da empresa.
-
----
-
-Temos aproximadamente:
-
-```text
-1960 até 1980
-```
-
----
-
-com observações trimestrais.
-
-<br>
 
 # 4. Por que este conjunto é interessante?
 
-A série apresenta simultaneamente:
+- A série apresenta simultaneamente:
 
-- tendência;
-- crescimento de variância;
-- sazonalidade trimestral.
+  - tendência;
+  - crescimento de variância;
+  - sazonalidade trimestral.
 
----
-
-Ou seja,
-
+- Ou seja,  
 reúne exatamente os problemas que modelos SARIMA foram criados para resolver.
 
-<br>
+
 
 # 5. Carregando os dados
 
@@ -97,13 +70,10 @@ O curso utiliza uma série já disponível no pacote:
 
 ```{r}
 library(astsa)
-
 data(jj)
-
 jj
 ```
 
-<br>
 
 # 6. Produzindo o gráfico inicial
 
@@ -115,7 +85,6 @@ plot(jj,
      ylab="Earnings")
 ```
 
-<br>
 
 # 7. O que observamos?
 
@@ -125,90 +94,74 @@ Visualmente percebemos:
 - sazonalidade trimestral;
 - aumento da variabilidade ao longo do tempo.
 
----
-
-Os últimos anos apresentam oscilações muito maiores do que os primeiros.
-
-<br>
-
+Os últimos anos apresentam oscilações muito maiores do que os primeiros.  
 Esse é um sinal clássico de variância não constante.
 
-<br>
+
 
 # 8. Primeira conclusão
 
 A série original provavelmente não pode ser modelada diretamente.
 
----
+- Antes de ajustar um SARIMA precisaremos:
+  - estabilizar a variância;
+  - remover a tendência;
+  - remover a sazonalidade.
 
-Antes de ajustar um SARIMA precisaremos:
 
-- estabilizar a variância;
-- remover a tendência;
-- remover a sazonalidade.
-
-<br>
 
 # 9. Aplicando transformação logarítmica
 
-O professor utiliza:
+O professor utiliza: $\quad r_t = \quad \log(X_t) - \log(X_{t-1} = \quad\log(\frac{X_t}{X_{t-1}})$
+
+- Em finanças é chamado de: ***Log-return***
+
 
 ```{r}
 jj_log <- log(jj)
-
-plot(jj_log,
-     main="Log Johnson & Johnson Earnings")
+plot(jj_log, main="Log Johnson & Johnson Earnings")
 ```
 
-<br>
+
 
 # 10. Por que utilizar log?
 
-O logaritmo reduz diferenças de escala.
+- O logaritmo reduz diferenças de escala.  
+- Valores muito grandes são comprimidos. 
+- Valores menores são preservados.
 
----
+→ Na prática isso ajuda a: ***Estabilizar a variância***
 
-Valores muito grandes são comprimidos.
 
----
-
-Valores menores são preservados.
-
-<br>
-
-Na prática isso ajuda a:
-
-```text
-Estabilizar a variância
-```
-
-<br>
 
 # 11. Comparando os gráficos
 
 Após a transformação observamos:
 
-- comportamento mais homogêneo;
-- oscilações mais equilibradas;
-- menor efeito de crescimento da variância.
+  - comportamento mais homogêneo;
+  - oscilações mais equilibradas;
+  - menor efeito de crescimento da variância.
 
----
+→ O resultado parece muito mais adequado para modelagem.
 
-O resultado parece muito mais adequado para modelagem.
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+par(mfrow=c(1,2))
 
-<br>
+plot(jj, main="Johnson&Johnson", ylab="Earnings")
+plot(jj_log, main="Log")
+```
+
 
 # 12. Próxima pergunta
 
-Mesmo após o logaritmo,
-
-a série ainda apresenta tendência?
-
----
+- Mesmo após o logaritmo,  
+  a série ainda apresenta tendência?
 
 Precisamos investigar.
 
-<br>
+
 
 # 13. Aplicando a primeira diferença
 
@@ -217,57 +170,28 @@ Utilizamos:
 ```{r}
 jj_diff <- diff(jj_log)
 
-plot(jj_diff,
-     main="First Difference")
+plot(jj_diff, main="First Difference")
 ```
 
-<br>
+- A operação realizada é: $\quad (1-B)X_t = X_t-X_{t-1}$
 
-A operação realizada é:
 
-$$
-(1-B)X_t
-=
-X_t-X_{t-1}
-$$
-
-<br>
 
 # 14. O que observamos?
 
-Grande parte da tendência desaparece.
-
----
-
-Mas ainda existe um padrão bastante evidente.
-
----
-
+Grande parte da tendência desaparece.  
+Mas ainda existe um padrão bastante evidente.  
 A série continua apresentando comportamento sazonal.
 
-<br>
+
 
 # 15. Identificando a sazonalidade
 
-Lembre que os dados são:
+- Lembre que os dados são: $\quad Trimestrais$
+  - Logo: $\quad s=4$  
+- Existe um ciclo sazonal completo a cada quatro observações.
 
-```text
-Trimestrais
-```
 
----
-
-Logo:
-
-$$
-s=4
-$$
-
----
-
-Existe um ciclo sazonal completo a cada quatro observações.
-
-<br>
 
 # 16. Aplicando diferença sazonal
 
@@ -275,136 +199,64 @@ Agora utilizamos:
 
 ```{r}
 jj_seasonal <- diff(jj_diff, lag = 4)
-
-plot(jj_seasonal,
-     main="Seasonally Differenced Series")
+plot(jj_seasonal, main="Seasonally Differenced Series")
 ```
 
-<br>
+A operação realizada é: $\quad (1-B^4)$
+porque: $\quad s=4$
 
-A operação realizada é:
 
-$$
-(1-B^4)
-$$
-
----
-
-porque:
-
-$$
-s=4
-$$
-
-<br>
 
 # 17. O que observamos agora?
 
 A série parece muito mais estacionária.
 
----
+- Visualmente observamos:
+  - média aproximadamente constante;
+  - ausência de tendência aparente;
+  - sazonalidade muito reduzida.
 
-Visualmente observamos:
+→ Esse é exatamente o resultado que procurávamos.
 
-- média aproximadamente constante;
-- ausência de tendência aparente;
-- sazonalidade muito reduzida.
-
----
-
-Esse é exatamente o resultado que procurávamos.
-
-<br>
 
 # 18. Resumo das transformações
 
-Até este ponto realizamos:
-
-```text
-Série original
-
-↓
-
-Logaritmo
-
-↓
-
-Diferença comum
-
-↓
-
-Diferença sazonal
-```
-
----
+- Até este ponto realizamos:  
+  $\text{Série original} \quad\to\quad \text{Logaritmo} \quad \to\quad \text{Diferença comum} \quad \to\quad \text{Diferença sazonal}$
 
 Agora estamos prontos para utilizar ACF e PACF.
 
-<br>
 
 # 19. Próximo passo
 
-O objetivo agora será responder:
+O objetivo agora será responder: **Qual modelo SARIMA devemos ajustar?**
 
-```text
-Qual modelo SARIMA devemos ajustar?
-```
-
----
-
-Para isso construiremos:
-
-- ACF;
-- PACF;
+- Para isso construiremos:
+  - ACF;
+  - PACF;
 
 da série transformada.
 
----
+
 
 # 20. Produzindo a ACF
 
 Agora calculamos a ACF da série transformada.
 
 ```{r}
-acf(jj_seasonal,
-    main="ACF of Differenced Series")
+acf(jj_seasonal, main="ACF of Differenced Series")
 ```
-
-<br>
 
 # 21. O que observamos?
 
-A ACF apresenta um comportamento interessante.
-
----
-
+A ACF apresenta um comportamento interessante.  
 Existem picos importantes próximos aos lags sazonais.
 
----
+- Lembre que: $\quad s=4$  
+  pois os dados são trimestrais.
 
-Lembre que:
+Portanto prestamos atenção especial aos lags: $\quad 4, 8, 12, 16$
 
-$$
-s=4
-$$
-
-pois os dados são trimestrais.
-
-<br>
-
-Portanto prestamos atenção especial aos lags:
-
-```text
-4
-
-8
-
-12
-
-16
-```
-
-<br>
 
 # 22. Interpretando a ACF
 
@@ -414,93 +266,51 @@ O professor observa que:
 - existem sinais de estrutura sazonal;
 - não parece haver necessidade de ordens muito elevadas.
 
----
-
-Isso é uma boa notícia.
-
----
-
+Isso é uma boa notícia.  
 Modelos simples tendem a ser mais fáceis de interpretar.
 
-<br>
+
 
 # 23. Produzindo a PACF
 
 Agora construímos:
 
 ```{r}
-pacf(jj_seasonal,
-     main="PACF of Differenced Series")
+pacf(jj_seasonal, main="PACF of Differenced Series")
 ```
 
-<br>
+- A PACF ajuda a investigar possíveis componentes autoregressivas.
 
-A PACF ajuda a investigar possíveis componentes autoregressivas.
-
-<br>
 
 # 24. O que observamos na PACF?
 
-Os picos significativos aparecem apenas nos primeiros lags.
-
----
-
+Os picos significativos aparecem apenas nos primeiros lags.  
 Não existe evidência clara de uma estrutura autoregressiva muito complexa.
 
----
+- Mais uma vez surge a ideia de: **Parcimônia**
 
-Mais uma vez surge a ideia de:
-
-```text
-Parcimônia
-```
-
-<br>
 
 # 25. Filosofia da modelagem
 
 O objetivo não é encontrar o modelo mais complicado.
 
----
+- O objetivo é encontrar: **O menor modelo capaz de explicar os dados**
 
-O objetivo é encontrar:
+> → Esse princípio aparecerá várias vezes durante o restante do curso.
 
-```text
-O menor modelo capaz de explicar os dados
-```
 
----
-
-Esse princípio aparecerá várias vezes durante o restante do curso.
-
-<br>
 
 # 26. Construindo modelos candidatos
 
-Com base nos gráficos,
+- Com base nos gráficos,   
+  o professor propõe alguns modelos SARIMA candidatos.
 
-o professor propõe alguns modelos SARIMA candidatos.
+- Todos eles possuem: $\quad d = 1, D = 1, s = 4$
 
----
+- porque já identificamos a necessidade de:
+  - diferença comum;
+  - diferença sazonal.
 
-Todos eles possuem:
-
-```text
-d = 1
-
-D = 1
-
-s = 4
-```
-
----
-
-porque já identificamos a necessidade de:
-
-- diferença comum;
-- diferença sazonal.
-
-<br>
 
 # 27. Primeiro modelo candidato
 
@@ -509,35 +319,21 @@ Um primeiro modelo simples pode ser ajustado como:
 ```{r}
 m1 <- arima(jj_log,
             order = c(0,1,1),
-            seasonal =
-              list(order=c(0,1,1),
-                   period=4))
-
+            seasonal = list(order=c(0,1,1), period=4))
 m1$aic
 ```
 
-<br>
-
 # 28. O que estamos fazendo?
 
-Estamos ajustando:
-
-$$
-SARIMA(0,1,1)(0,1,1)_4
-$$
-
----
+- Estamos ajustando: $\quad SARIMA(0,1,1)(0,1,1)_4$
 
 Esse é um dos modelos sazonais mais utilizados em aplicações reais.
 
-<br>
-
-Ele possui:
-
-- um termo MA;
-- um termo SMA;
-- uma diferença comum;
-- uma diferença sazonal.
+- Ele possui:
+  - um termo MA;
+  - um termo SMA;
+  - uma diferença comum;
+  - uma diferença sazonal.
 
 <br>
 
@@ -548,108 +344,52 @@ Após o ajuste podemos analisar:
 ```{r}
 residuals_m1 <- m1$residuals
 
-plot.ts(residuals_m1,
-        main="Residuals")
+plot.ts(residuals_m1, main="Residuals")
 ```
 
-<br>
+
 
 # 30. Pergunta fundamental
 
-Os resíduos ainda possuem estrutura temporal?
+- Os resíduos ainda possuem estrutura temporal?
 
----
+  - Se a resposta for: **não**  
+    o modelo fez um bom trabalho.
 
-Se a resposta for:
+  - Se a resposta for: **sim**  
+    ainda existe informação não explicada.
 
-```text
-não
-```
-
----
-
-o modelo fez um bom trabalho.
-
-<br>
-
-Se a resposta for:
-
-```text
-sim
-```
-
----
-
-ainda existe informação não explicada.
-
-<br>
 
 # 31. Aplicando Ljung-Box
 
 Novamente utilizamos:
 
 ```{r}
-Box.test(residuals_m1,
-         lag=log(length(residuals_m1)))
+Box.test(residuals_m1, lag=log(length(residuals_m1)))
 ```
 
-<br>
 
 # 32. Interpretando o teste
 
 Lembre das hipóteses.
 
----
+- Hipótese nula: $\quad H_0$  
+  **Os resíduos são ruído branco**
 
-Hipótese nula:
+- Hipótese alternativa: $\quad H_1$  
+  **Ainda existe autocorrelação**
 
-$$
-H_0
-$$
 
-```text
-Os resíduos são ruído branco
-```
-
-<br>
-
-Hipótese alternativa:
-
-$$
-H_1
-$$
-
-```text
-Ainda existe autocorrelação
-```
-
-<br>
 
 # 33. O resultado desejado
 
-Agora queremos exatamente o oposto do que buscávamos antes.
+Agora queremos exatamente o oposto do que buscávamos antes.  
 
----
+- Durante a análise exploratória desejávamos rejeitar: $\quad H_0$
+- Mas para os resíduos queremos: **Não rejeitar H0**
 
-Durante a análise exploratória desejávamos rejeitar:
+→ Isso indica que o modelo já capturou a dependência existente.
 
-$$
-H_0
-$$
-
----
-
-Mas para os resíduos queremos:
-
-```text
-Não rejeitar H0
-```
-
-<br>
-
-Isso indica que o modelo já capturou a dependência existente.
-
-<br>
 
 # 34. Ajustando outros candidatos
 
@@ -658,24 +398,39 @@ O mesmo procedimento é repetido para outros modelos.
 ```{r}
 m2 <- arima(jj_log,
             order=c(1,1,0),
-            seasonal=list(order=c(0,1,1),
-                          period=4))
+            seasonal=list(order=c(0,1,1), period=4))
 
 m3 <- arima(jj_log,
             order=c(0,1,1),
-            seasonal=list(order=c(1,1,0),
-                          period=4))
+            seasonal=list(order=c(1,1,0), period=4))
 ```
 
-<br>
+- Cada candidato produz:
+  - um AIC;
+  - resíduos;
+  - diagnóstico.
 
-Cada candidato produz:
+- o curso cria o looping:
 
-- um AIC;
-- resíduos;
-- diagnóstico.
+```{r}
+library(astsa)
+d=1
+DD=1
+per=4
 
-<br>
+for(p in 1:2){
+  for(q in 1:2){
+    for(i in 1:2){
+      for(j in 1:2){
+        if(p+d+q+i+DD+j<=10){
+          model<-arima(x=log(jj), order = c((p-1),d,(q-1)), seasonal = list(order=c((i-1),DD,(j-1)), period=per))
+          pval<-Box.test(model$residuals, lag=log(length(model$residuals)))
+          sse<-sum(model$residuals^2)
+          cat(p-1,d,q-1,i-1,DD,j-1,per, 'AIC=', model$aic, ' SSE=',sse,' p-VALUE=', pval$p.value,'\n')}}}}}
+```
+
+
+
 
 # 35. Construindo uma tabela comparativa
 
@@ -683,109 +438,65 @@ Organizamos os resultados em uma tabela.
 
 ```{r}
 resultados <- data.frame(
-  Modelo=c(
-    "SARIMA(0,1,1)(0,1,1)4",
-    "SARIMA(1,1,0)(0,1,1)4",
-    "SARIMA(0,1,1)(1,1,0)4"),
-  AIC=c(m1$aic,m2$aic,m3$aic)
-)
-
+  Modelo=c("SARIMA(0,1,1)(0,1,1)4", "SARIMA(1,1,0)(0,1,1)4", "SARIMA(0,1,1)(1,1,0)4"),
+  AIC=c(m1$aic,m2$aic,m3$aic))
 knitr::kable(resultados)
 ```
 
-<br>
 
 # 36. Critério principal
 
-Assim como no Módulo 5,
+- Assim como no Módulo 5,  
+  o principal critério de seleção será: $\quad AIC$
 
-o principal critério de seleção será:
+- Lembre: $\quad\boxed{\quad Menor\ AIC = Melhor\ equilíbrio \quad}$  
+  ***entre qualidade de ajuste e complexidade***.
 
-$$
-AIC
-$$
 
-<br>
-
-Lembre:
-
-$$
-\boxed{
-Menor\ AIC
-=
-Melhor\ equilíbrio
-}
-$$
-
----
-
-entre qualidade de ajuste e complexidade.
-
-<br>
 
 # 37. Uma observação importante
 
 O menor erro nem sempre corresponde ao melhor modelo.
 
----
+- Modelos extremamente complexos podem produzir:
+  - SSE menor;
+  - mais parâmetros;
+  - pior capacidade de generalização.
 
-Modelos extremamente complexos podem produzir:
+→ Foi exatamente para lidar com esse problema que estudamos o AIC.
 
-- SSE menor;
-- mais parâmetros;
-- pior capacidade de generalização.
-
-<br>
-
-Foi exatamente para lidar com esse problema que estudamos o AIC.
-
-<br>
 
 # 38. Escolhendo o modelo final
 
 Após comparar os candidatos,
 
-o professor seleciona o modelo que apresenta:
+- o professor seleciona o modelo que apresenta:
+  - baixo AIC;
+  - resíduos adequados;
+  - estrutura simples.
 
-- baixo AIC;
-- resíduos adequados;
-- estrutura simples.
+→ O **princípio da parcimônia** continua sendo fundamental.
 
----
 
-O princípio da parcimônia continua sendo fundamental.
-
-<br>
 
 # 39. Próximo passo
 
 Depois da escolha do modelo final,
 
-precisamos responder a última pergunta:
+- precisamos responder a última pergunta:  
+  ***Os resíduos realmente se comportam como ruído branco***?
 
-```text
-Os resíduos realmente se comportam como ruído branco?
-```
+→ A etapa seguinte será dedicada ao diagnóstico final e à construção das previsões.
 
----
-
-A etapa seguinte será dedicada ao diagnóstico final e à construção das previsões.
 
 # 40. Diagnóstico do modelo final
 
-Após selecionar o modelo vencedor,
+- Após selecionar o modelo vencedor,  
+  a análise ainda não terminou.
 
-a análise ainda não terminou.
+- Precisamos verificar se os resíduos se comportam como: **Ruído branco**
 
----
 
-Precisamos verificar se os resíduos se comportam como:
-
-```text
-Ruído branco
-```
-
-<br>
 
 # 41. Produzindo gráficos de diagnóstico
 
@@ -793,203 +504,125 @@ O curso utiliza a rotina:
 
 ```{r}
 library(astsa)
-
-sarima(jj_log,
-       0,1,1,
-       0,1,1,
-       4)
+sarima(jj_log, 0,1,1, 1,1,0, 4)
 ```
 
-<br>
+
+```{r}
+library(astsa)
+
+model<-sarima(USAccDeaths, 0,1,1,0,1,1,12)
+model$ttable
+
+```
 
 # 42. O que a função sarima fornece?
 
-A rotina produz automaticamente:
-
-- parâmetros estimados;
-- erros padrão;
-- resíduos;
-- ACF dos resíduos;
-- diagnósticos adicionais.
-
----
+- A rotina produz automaticamente:
+  - parâmetros estimados;
+  - erros padrão;
+  - resíduos;
+  - ACF dos resíduos;
+  - diagnósticos adicionais.
 
 É uma ferramenta extremamente útil para avaliação final.
 
-<br>
+
 
 # 43. O gráfico dos resíduos
 
-A primeira saída importante é:
+A primeira saída importante é: ***Série dos resíduos***
 
-```text
-Série dos resíduos
-```
-
----
-
-Queremos observar:
-
-- comportamento aleatório;
-- ausência de tendência;
-- ausência de sazonalidade.
-
-<br>
+- Queremos observar:
+  - comportamento aleatório;
+  - ausência de tendência;
+  - ausência de sazonalidade.
 
 # 44. O que observamos?
 
 Os resíduos não apresentam padrões visíveis.
 
----
-
-Não existem:
-
-- tendências persistentes;
-- ciclos aparentes;
-- mudanças estruturais evidentes.
-
----
+- Não existem:
+  - tendências persistentes;
+  - ciclos aparentes;
+  - mudanças estruturais evidentes.
 
 Esse é um excelente sinal.
 
-<br>
+
 
 # 45. ACF dos resíduos
 
-O próximo gráfico mostra:
+- O próximo gráfico mostra: ***ACF dos resíduos***
+- Agora a pergunta é: ***Ainda existe autocorrelação***?
 
-```text
-ACF dos resíduos
-```
-
----
-
-Agora a pergunta é:
-
-```text
-Ainda existe autocorrelação?
-```
-
-<br>
 
 # 46. Resultado desejado
 
-Idealmente todos os coeficientes devem permanecer dentro das bandas de confiança.
-
----
-
-Quando isso acontece,
-
+Idealmente todos os coeficientes devem permanecer dentro das bandas de confiança.  
+Quando isso acontece,  
 o modelo explicou adequadamente a estrutura dos dados.
 
-<br>
 
 # 47. Interpretação
 
-O professor conclui que:
-
-```text
-Não existe autocorrelação residual relevante.
-```
-
----
-
+O professor conclui que: ***Não existe autocorrelação residual relevante***.  
 Portanto o modelo parece adequado.
 
-<br>
 
 # 48. Confirmando com Ljung-Box
 
 A interpretação visual pode ser complementada por:
 
 ```{r}
-Box.test(
-  residuals(m1),
-  lag = 8
-)
+Box.test(residuals(m1), lag = 8)
+Box.test(residuals(m3), lag = 8)
 ```
 
-<br>
+- Mais uma vez buscamos: ***Não rejeitar H0***
 
-Mais uma vez buscamos:
-
-```text
-Não rejeitar H0
-```
-
-<br>
 
 # 49. O significado dessa conclusão
 
-Se os resíduos são ruído branco,
-
-então:
-
-```text
-A estrutura identificável da série foi capturada pelo modelo.
-```
-
----
+- Se os resíduos são ruído branco,  
+  então:
+  **A estrutura identificável da série foi capturada pelo modelo**.
 
 É exatamente o objetivo final do procedimento Box-Jenkins.
 
-<br>
-
 # 50. O modelo final
 
-Após todas as etapas,
-
+Após todas as etapas,  
 o curso escolhe um modelo SARIMA simples e parcimonioso.
 
----
+- Ele consegue:
+  - representar a tendência;
+  - representar a sazonalidade;
+  - produzir resíduos adequados.
 
-Ele consegue:
 
-- representar a tendência;
-- representar a sazonalidade;
-- produzir resíduos adequados.
-
-<br>
 
 # 51. Por que não utilizar modelos maiores?
 
-Modelos mais complexos podem produzir:
-
-- mais parâmetros;
-- mais risco de overfitting;
-- interpretação mais difícil.
-
----
+- Modelos mais complexos podem produzir:
+  - mais parâmetros;
+  - mais risco de overfitting;
+  - interpretação mais difícil.
 
 Nem sempre uma redução mínima no erro justifica um aumento significativo da complexidade.
 
-<br>
 
 # 52. O princípio da parcimônia
 
-Lembre da regra:
+- Lembre da regra: $\quad \boxed{\quad Modelo\ mais\ simples \quad+\quad bom\ ajuste \quad}$  
+  Esse é normalmente o melhor compromisso.
 
-$$
-\boxed{
-Modelo\ mais\ simples
-\quad+\quad
-bom\ ajuste
-}
-$$
-
----
-
-Esse é normalmente o melhor compromisso.
-
-<br>
 
 # 53. Agora podemos prever
 
-Uma vez validado o modelo,
+- Uma vez validado o modelo,  
+  ele pode ser utilizado para construir previsões futuras.
 
-ele pode ser utilizado para construir previsões futuras.
-
-<br>
 
 # 54. Produzindo previsões
 
@@ -998,45 +631,47 @@ Uma abordagem possível é:
 ```{r}
 library(forecast)
 
-fit <- Arima(
-  jj_log,
-  order=c(0,1,1),
-  seasonal=c(0,1,1)
-)
-
-forecast(fit)
+fit <- Arima(jj_log,
+              order=c(0,1,1),
+              seasonal=c(1,1,0))
+pred <- forecast(fit)
+pred
+plot(pred)
 ```
 
-<br>
+
+```{r}
+library(forecast)
+
+fit <- Arima(
+  USAccDeaths,
+  order = c(0,1,1),
+  seasonal = c(0,1,1)
+)
+
+fc <- forecast(fit, h = 3)
+
+fc
+```
 
 # 55. Objetivo da previsão
 
-A previsão busca estimar:
+- A previsão busca estimar: ***Lucros futuros da Johnson & Johnson***  
+  utilizando toda a estrutura temporal aprendida pelo modelo.
 
-```text
-Lucros futuros da Johnson & Johnson
-```
-
----
-
-utilizando toda a estrutura temporal aprendida pelo modelo.
-
-<br>
 
 # 56. O que aprendemos nesta aplicação?
 
-Pela primeira vez utilizamos todas as ferramentas do módulo sazonal:
+-  Pela primeira vez utilizamos todas as ferramentas do módulo sazonal:
+  - logaritmo;
+  - diferenciação;
+  - diferenciação sazonal;
+  - ACF;
+  - PACF;
+  - AIC;
+  - Ljung-Box;
+  - SARIMA.
 
-- logaritmo;
-- diferenciação;
-- diferenciação sazonal;
-- ACF;
-- PACF;
-- AIC;
-- Ljung-Box;
-- SARIMA.
-
-<br>
 
 # 57. Revisando o fluxo completo
 
@@ -1053,23 +688,20 @@ Pela primeira vez utilizamos todas as ferramentas do módulo sazonal:
 | Ljung-Box | Diagnóstico |
 | Forecast | Previsão |
 
-<br>
+
 
 # 58. O que aprendemos?
 
 Esta aula representa a primeira aplicação completa de SARIMA a dados reais.
 
----
+- Agora somos capazes de:
+  - preparar séries sazonais;
+  - identificar modelos candidatos;
+  - comparar alternativas;
+  - validar resíduos;
+  - produzir previsões.
 
-Agora somos capazes de:
 
-- preparar séries sazonais;
-- identificar modelos candidatos;
-- comparar alternativas;
-- validar resíduos;
-- produzir previsões.
-
-<br>
 
 # 59. Exercícios guiados
 

@@ -22,679 +22,388 @@ Nesta aula você aprenderá:
 - validar previsões;
 - consolidar o procedimento Box-Jenkins.
 
-<br>
 
 # 2. Motivação
 
-Este será o terceiro grande estudo de caso do módulo.
+- Este será o terceiro grande estudo de caso do módulo.
 
----
+- Já analisamos:
 
-Já analisamos:
+  - Johnson & Johnson;
+  - Milk Production.
 
-- Johnson & Johnson;
-- Milk Production.
+Agora vamos trabalhar com uma série clássica de vendas: ***Monthly Souvenir Shop Sales***
 
-<br>
-
-Agora vamos trabalhar com uma série clássica de vendas:
-
-```text
-Monthly Souvenir Shop Sales
-```
-
-<br>
 
 # 3. Por que essa série é importante?
 
-A série apresenta características muito comuns em negócios reais:
+- A série apresenta características muito comuns em negócios reais:
 
-- vendas crescentes;
-- forte sazonalidade;
-- aumento de variabilidade ao longo do tempo.
+  - vendas crescentes;
+  - forte sazonalidade;
+  - aumento de variabilidade ao longo do tempo.
 
-<br>
+- Ou seja,  
+  ***ela contém praticamente todos os desafios encontrados em aplicações de previsão***.
 
-Ou seja,
 
-ela contém praticamente todos os desafios encontrados em aplicações de previsão.
-
-<br>
 
 # 4. O conjunto de dados
 
-O laboratório utiliza a série:
+- O laboratório utiliza a série: ***Monthly Souvenir Shop Sales***  
+  Trata-se de uma ***série mensal***.
+  - Logo: $\quad s=12$
+- Existe um ciclo sazonal completo a cada ano.
 
-```text
-Monthly Souvenir Shop Sales
-```
 
-<br>
-
-Trata-se de uma série mensal.
-
-Logo:
-
-$$
-s=12
-$$
-
-<br>
-
-Existe um ciclo sazonal completo a cada ano.
-
-<br>
 
 # 5. Carregando os dados
 
 ```{r}
-sales <- read.csv(
-  "../ipynb_lab/monthly-sales-for-a-souvenir-sho.csv"
-)
-
+sales <- read.csv("../ipynb_lab/monthly-sales-for-a-souvenir-sho.csv")
 head(sales)
 ```
 
-<br>
-
-Antes de prosseguir,
-
-é sempre recomendável verificar a estrutura do conjunto.
+- Antes de prosseguir,  
+  é sempre recomendável verificar a estrutura do conjunto.
 
 ```{r}
 str(sales)
-
 names(sales)
 ```
 
-<br>
+
 
 # 6. Construindo a série temporal
 
 ```{r}
-sales_ts <- ts(
-  sales[,2],
-  frequency = 12
-)
+sales_ts <- ts(sales[,2], frequency = 12)
 ```
 
-<br>
 
 # 7. Produzindo o gráfico inicial
 
 ```{r}
-plot(
-  sales_ts,
-  main = "Monthly Souvenir Shop Sales"
-)
+plot(sales_ts,
+      main = "Monthly Souvenir Shop Sales")
 ```
 
-<br>
 
 # 8. O que observamos?
 
-O gráfico revela imediatamente:
+- O gráfico revela imediatamente:
+  - tendência crescente;
+  - sazonalidade anual;
+  - variabilidade crescente.
 
-- tendência crescente;
-- sazonalidade anual;
-- variabilidade crescente.
+- A série não parece estacionária.
+- Na verdade,  
+  viola vários dos pressupostos necessários para modelagem direta.
 
-<br>
 
-A série não parece estacionária.
-
----
-
-Na verdade,
-
-viola vários dos pressupostos necessários para modelagem direta.
-
-<br>
 
 # 9. Crescimento da variância
 
-Observe que as oscilações nos últimos anos tornam-se muito maiores.
+- Observe que as oscilações nos últimos anos tornam-se muito maiores.  
+  Isso sugere que a variância está aumentando ao longo do tempo.  
+  Esse comportamento já apareceu em Johnson & Johnson.
 
----
 
-Isso sugere que a variância está aumentando ao longo do tempo.
-
-<br>
-
-Esse comportamento já apareceu em Johnson & Johnson.
-
-<br>
 
 # 10. Primeira conclusão
 
-Será necessário:
+- Será necessário: ***Estabilizar a variância***  
+  antes da modelagem.
 
-```text
-Estabilizar a variância
-```
 
-antes da modelagem.
-
-<br>
 
 # 11. Aplicando transformação logarítmica
 
 ```{r}
 log_sales <- log(sales_ts)
-
-plot(
-  log_sales,
-  main = "Log Sales"
-)
+plot(log_sales,
+      main = "Log Sales")
 ```
 
-<br>
+```{r}
+#| fig-width: 8
+#| fig-height: 4
+par(mfrow=c(1,2))
+plot(sales_ts, main = "Monthly Souvenir Shop Sales")
+plot(log_sales, main = "Log Sales")
+```
 
 # 12. Por que utilizar log?
 
-O logaritmo reduz diferenças de escala.
+- O logaritmo reduz diferenças de escala.  
+- Valores muito grandes são comprimidos,
+- produzindo uma série mais homogênea.
 
----
-
-Valores muito grandes são comprimidos,
-
-produzindo uma série mais homogênea.
-
-<br>
 
 # 13. Resultado da transformação
 
-Após o logaritmo observamos:
+- Após o logaritmo observamos:
+  - menor crescimento da variabilidade;
+  - comportamento mais uniforme;
+  - série mais adequada para modelagem.
+- Mas ainda existe um problema.
 
-- menor crescimento da variabilidade;
-- comportamento mais uniforme;
-- série mais adequada para modelagem.
-
-<br>
-
-Mas ainda existe um problema.
-
-<br>
 
 # 14. Tendência
 
-Mesmo após a transformação,
+- Mesmo após a transformação,  
+  a tendência permanece visível.
+- Portanto ainda precisamos aplicar diferenciação.
 
-a tendência permanece visível.
 
-<br>
-
-Portanto ainda precisamos aplicar diferenciação.
-
-<br>
 
 # 15. Primeira diferença
 
 ```{r}
 sales_diff <- diff(log_sales)
-
-plot(
-  sales_diff,
-  main = "First Difference"
-)
+plot(sales_diff,
+      main = "First Difference")
 ```
 
-<br>
+- Aplicamos: $\quad (1-B) \quad\text{ou}\quad X_t-X_{t-1}$
 
-Aplicamos:
-
-$$
-(1-B)
-$$
-
-<br>
-
-ou:
-
-$$
-X_t-X_{t-1}
-$$
-
-<br>
 
 # 16. O que aconteceu?
 
-Grande parte da tendência desapareceu.
+- Grande parte da tendência desapareceu.
+- Entretanto,  
+  os ciclos sazonais ainda permanecem bastante evidentes.
 
----
 
-Entretanto,
-
-os ciclos sazonais ainda permanecem bastante evidentes.
-
-<br>
 
 # 17. Identificando a sazonalidade
 
-Lembre que:
+- Lembre que: $\quad s=12$
+- Portanto uma diferença sazonal ainda será necessária.
 
-$$
-s=12
-$$
 
-<br>
-
-Portanto uma diferença sazonal ainda será necessária.
-
-<br>
 
 # 18. Aplicando diferença sazonal
 
 ```{r}
-sales_ds <- diff(
-  sales_diff,
-  lag = 12
-)
-
-plot(
-  sales_ds,
-  main = "Seasonally Differenced Series"
-)
+sales_ds <- diff(sales_diff, lag = 12)
+plot(sales_ds,
+      main = "Seasonally Differenced Series")
 ```
 
-<br>
+- Estamos aplicando: $\quad (1-B^{12})$
 
-Estamos aplicando:
 
-$$
-(1-B^{12})
-$$
-
-<br>
 
 # 19. Objetivo da transformação
 
-Queremos produzir uma série que apresente:
+- Queremos produzir uma série que apresente:
 
-- média aproximadamente constante;
-- variância estável;
-- pouca ou nenhuma sazonalidade residual.
+  - média aproximadamente constante;
+  - variância estável;
+  - pouca ou nenhuma sazonalidade residual.
 
-<br>
 
 # 20. Próximo passo
 
-Agora que realizamos:
+- Agora que realizamos:  
+  $Logaritmo \quad\to\quad Diferença \ comum \quad\to\quad Diferença \ sazonal$
 
-```text
-Logaritmo
-
-↓
-
-Diferença comum
-
-↓
-
-Diferença sazonal
-```
-
----
-
-estamos prontos para construir:
-
-- ACF;
-- PACF;
+- estamos prontos para construir:
+  - ACF;
+  - PACF;
 
 e identificar os modelos SARIMA candidatos.
 
----
+
 
 # 21. Produzindo a ACF
 
 Agora investigamos a série transformada.
 
 ```{r}
-acf(
-  sales_ds,
-  main = "ACF of Souvenir Sales"
-)
+acf(as.numeric(sales_ds), lag.max = 50,
+    main = "ACF of Souvenir Sales")
 ```
 
-<br>
 
 # 22. O que observamos?
 
-A ACF mostra o comportamento restante após:
+- A ACF mostra o comportamento restante após:
 
-- transformação logarítmica;
-- diferença comum;
-- diferença sazonal.
-
-<br>
+  - transformação logarítmica;
+  - diferença comum;
+  - diferença sazonal.
 
 Nosso objetivo é identificar quais dependências ainda permanecem.
 
-<br>
 
 # 23. Atenção aos lags sazonais
 
-Como:
+- Como: $\quad s=12$
+- devemos analisar cuidadosamente os lags:$\quad 12, 24, 36$
+- Se ainda existirem picos nesses pontos,  
+  isso sugere dependência sazonal residual.
 
-$$
-s=12
-$$
-
-devemos analisar cuidadosamente os lags:
-
-```text
-12
-
-24
-
-36
-```
-
-<br>
-
-Se ainda existirem picos nesses pontos,
-
-isso sugere dependência sazonal residual.
-
-<br>
 
 # 24. Produzindo a PACF
 
-Também avaliamos:
+- Também avaliamos:
 
 ```{r}
-pacf(
-  sales_ds,
-  main = "PACF of Souvenir Sales"
-)
+pacf(as.numeric(sales_ds), lag.max = 50,
+      main = "PACF of Souvenir Sales")
 ```
 
-<br>
+- A PACF auxilia na identificação de possíveis componentes autoregressivas.
 
-A PACF auxilia na identificação de possíveis componentes autoregressivas.
-
-<br>
 
 # 25. Construindo candidatos
 
-A partir dos gráficos,
+- A partir dos gráficos,  
+  podemos propor modelos iniciais.
 
-podemos propor modelos iniciais.
+|Modelo|Dev|
+|-|-|
+|m1|$\quad SARIMA(0,1,1)(0,1,1)_{12}$|
+|m2|$\quad SARIMA(1,1,0)(0,1,1)_{12}$|
+|m3|$\quad SARIMA(0,1,1)(1,1,0)_{12}$Z
 
-<br>
-
-Por exemplo:
-
-$$
-SARIMA(0,1,1)(0,1,1)_{12}
-$$
-
-<br>
-
-ou
-
-$$
-SARIMA(1,1,0)(0,1,1)_{12}
-$$
-
-<br>
-
-ou
-
-$$
-SARIMA(0,1,1)(1,1,0)_{12}
-$$
-
-<br>
 
 # 26. Ajustando o primeiro modelo
 
 ```{r}
-m1 <- arima(
-  log_sales,
-  order = c(0,1,1),
-  seasonal = list(
-    order = c(0,1,1),
-    period = 12
-  )
-)
-
+m1 <- arima(log_sales,
+            order = c(0,1,1),
+            seasonal = list(order = c(0,1,1), period = 12))
 m1
 ```
 
-<br>
 
 # 27. Interpretando o modelo
 
-Estamos ajustando:
+- Estamos ajustando: $\quad SARIMA(0,1,1)(0,1,1)_{12}$
 
-$$
-SARIMA(0,1,1)(0,1,1)_{12}
-$$
+- Esse modelo possui:
+  - MA(1);
+  - SMA(1);
+  - diferença regular;
+  - diferença sazonal.
 
-<br>
+- Além disso: $\quad s=12$  
+  representa a sazonalidade anual.
 
-Esse modelo possui:
 
-- MA(1);
-- SMA(1);
-- diferença regular;
-- diferença sazonal.
-
-<br>
-
-Além disso:
-
-$$
-s=12
-$$
-
-representa a sazonalidade anual.
-
-<br>
 
 # 28. Ajustando modelos alternativos
 
 ```{r}
-m2 <- arima(
-  log_sales,
-  order = c(1,1,0),
-  seasonal = list(
-    order = c(0,1,1),
-    period = 12
-  )
-)
+m2 <- arima(log_sales,
+            order = c(1,1,0),
+            seasonal = list(order = c(0,1,1), period = 12))
 
-m3 <- arima(
-  log_sales,
-  order = c(0,1,1),
-  seasonal = list(
-    order = c(1,1,0),
-    period = 12
-  )
-)
+m3 <- arima(log_sales,
+            order = c(0,1,1),
+            seasonal = list(order = c(1,1,0), period = 12))
 ```
 
-<br>
 
 # 29. Comparando os AICs
 
 ```{r}
 data.frame(
   Modelo = c(
-    "SARIMA(0,1,1)(0,1,1)[12]",
-    "SARIMA(1,1,0)(0,1,1)[12]",
-    "SARIMA(0,1,1)(1,1,0)[12]"
-  ),
-  AIC = c(
-    m1$aic,
-    m2$aic,
-    m3$aic
-  )
-)
+              "SARIMA(0,1,1)(0,1,1)[12]",
+              "SARIMA(1,1,0)(0,1,1)[12]",
+              "SARIMA(0,1,1)(1,1,0)[12]"),
+  AIC = c(m1$aic, m2$aic, m3$aic))
 ```
 
-<br>
 
 # 30. Revisão do AIC
 
-Lembre:
-
-```text
-Menor AIC → Melhor compromisso
-```
-
-entre:
-
-- qualidade do ajuste;
-- complexidade do modelo.
-
-<br>
+- Lembre: ***Menor AIC → Melhor compromisso***
+- entre:
+  - qualidade do ajuste;
+  - complexidade do modelo.
 
 O menor AIC sozinho não encerra a análise.
 
-<br>
 
 # 31. Verificando os resíduos
 
 ```{r}
-res <- residuals(m1)
+res <- residuals(m2)
 
-plot(
-  res,
-  main = "Model Residuals"
-)
+plot(res,
+      main = "Model Residuals")
 ```
 
-<br>
 
 # 32. O que esperamos?
 
-Queremos resíduos semelhantes a:
+- Queremos resíduos semelhantes a: ***Ruído branco***
+- Ou seja:
+  - sem tendência;
+  - sem sazonalidade;
+  - sem autocorrelação evidente.
 
-```text
-Ruído branco
-```
 
-<br>
-
-Ou seja:
-
-- sem tendência;
-- sem sazonalidade;
-- sem autocorrelação evidente.
-
-<br>
 
 # 33. ACF dos resíduos
 
 ```{r}
-acf(
-  res,
-  main = "Residual ACF"
-)
+acf(res,
+    main = "Residual ACF")
 ```
 
-<br>
+- Agora a interpretação muda completamente.  
+  No início da análise buscávamos dependências.  
+  ***Agora desejamos que elas desapareçam***.
 
-Agora a interpretação muda completamente.
 
-<br>
-
-No início da análise buscávamos dependências.
-
----
-
-Agora desejamos que elas desapareçam.
-
-<br>
 
 # 34. Aplicando Ljung-Box
 
 ```{r}
-Box.test(
-  res,
-  lag = 24
-)
+Box.test(res, lag = 24)
 ```
 
-<br>
 
 # 35. Hipóteses
 
-Hipótese nula:
+- Hipótese nula: $\quad H_0$  
+  ***Os resíduos são independentes***
 
-$$
-H_0
-$$
+- Hipótese alternativa: $\quad H_1$  
+  ***Ainda existe autocorrelação***
 
-```text
-Os resíduos são independentes
-```
-
-<br>
-
-Hipótese alternativa:
-
-$$
-H_1
-$$
-
-```text
-Ainda existe autocorrelação
-```
-
-<br>
 
 # 36. Resultado desejado
 
-Desejamos:
+- Desejamos: ***Não rejeitar H₀***  
+  Isso indica que o modelo já capturou adequadamente a estrutura temporal da série.
 
-```text
-Não rejeitar H₀
-```
 
-<br>
-
-Isso indica que o modelo já capturou adequadamente a estrutura temporal da série.
-
-<br>
 
 # 37. Construindo previsões
 
-Após a validação,
-
-podemos produzir previsões.
+- Após a validação,  
+  podemos produzir previsões.
 
 ```{r}
 library(forecast)
-
-pred <- forecast(
-  m1,
-  h = 24
-)
-
+pred <- forecast(m1, h = 36)
 plot(pred)
 ```
 
-<br>
+
 
 # 38. Interpretando as previsões
 
-O horizonte:
-
-```text
-24 meses
-```
-
-corresponde a:
-
-```text
-2 anos
-```
-
-de previsões.
-
-<br>
+- O horizonte: $\quad$ ***36 meses***
+- corresponde a: $\quad$ ***3 anos***  
+  de previsões.
 
 Observe que o modelo preserva:
 
@@ -702,69 +411,36 @@ Observe que o modelo preserva:
 - sazonalidade;
 - intervalos de confiança.
 
-<br>
+
 
 # 39. O que aprendemos neste estudo?
 
 A série de vendas de souvenirs representa um cenário muito próximo de aplicações reais.
 
-<br>
+- Ela combina:
 
-Ela combina:
-
-- crescimento;
-- sazonalidade;
-- aumento de variabilidade.
-
-<br>
+  - crescimento;
+  - sazonalidade;
+  - aumento de variabilidade.
 
 Exatamente o tipo de problema para o qual SARIMA foi desenvolvido.
 
-<br>
 
 # 40. Revisão do fluxo completo
 
-```text
-Série original
+|seq.|
+|-|
+|$\Downarrow\quad$ Série original|
+|$\Downarrow\quad$ Logaritmo|
+|$\Downarrow\quad$ Diferença comum|
+|$\Downarrow\quad$ Diferença sazonal|
+|$\Downarrow\quad$ ACF|
+|$\Downarrow\quad$ PACF|
+|$\Downarrow\quad$ Modelos candidatos|
+|$\Downarrow\quad$ AIC|
+|$\Downarrow\quad$ Diagnóstico|
+|$\Downarrow\quad$ Forecast|
 
-↓
-
-Logaritmo
-
-↓
-
-Diferença comum
-
-↓
-
-Diferença sazonal
-
-↓
-
-ACF
-
-↓
-
-PACF
-
-↓
-
-Modelos candidatos
-
-↓
-
-AIC
-
-↓
-
-Diagnóstico
-
-↓
-
-Forecast
-```
-
-<br>
 
 # 41. Exercícios guiados
 
