@@ -17,261 +17,131 @@ Nesta aula você aprenderá:
 
 - os fundamentos de previsão por suavização exponencial;
 - quando utilizar o método SES;
-- o significado do parâmetro \(\alpha\);
+- o significado do parâmetro $\quad\alpha$;
 - como produzir previsões;
 - as diferenças entre médias móveis e suavização exponencial.
 
-<br>
+
 
 # 2. Mudança de assunto
 
-Até agora trabalhamos principalmente com:
+- Até agora trabalhamos principalmente com: $\quad AR, MA, ARIMA, SARIMA$  
+  Esses modelos descrevem explicitamente a dependência temporal.
 
-```text
-AR
+- Agora vamos estudar uma abordagem diferente.  
+  Essa nova família é conhecida como: ***Exponential Smoothing***
 
-MA
-
-ARIMA
-
-SARIMA
-```
-
-<br>
-
-Esses modelos descrevem explicitamente a dependência temporal.
-
----
-
-Agora vamos estudar uma abordagem diferente.
-
-<br>
-
-Essa nova família é conhecida como:
-
-```text
-Exponential Smoothing
-```
-
-<br>
 
 # 3. Ideia central
 
-Suponha que desejamos prever uma série.
+- Suponha que desejamos prever uma série.  
+  Uma estratégia natural é ***dar mais importância às observações recentes***.
 
----
+- Afinal,  
+  ***o passado distante geralmente contém menos informação sobre o futuro***.
 
-Uma estratégia natural é dar mais importância às observações recentes.
 
----
-
-Afinal,
-
-o passado distante geralmente contém menos informação sobre o futuro.
-
-<br>
 
 # 4. O problema das médias simples
 
-Considere a média dos últimos valores:
+|seq.|Dev|
+|-|-|
+|Considere a média dos últimos valores:| $\quad\frac{X_t+X_{t-1}+X_{t-2}+X_{t-3}}{4}$|
 
-$$
-\frac{
-X_t+X_{t-1}+X_{t-2}+X_{t-3}
-}{4}
-$$
+- Todos os dados recebem exatamente o mesmo peso.
+- Isso nem sempre é desejável.
 
-<br>
 
-Todos os dados recebem exatamente o mesmo peso.
-
----
-
-Isso nem sempre é desejável.
-
-<br>
 
 # 5. O que gostaríamos?
 
-Idealmente:
-
-- observações recentes deveriam ter mais peso;
-- observações antigas deveriam ter menos peso.
-
-<br>
+- Idealmente:
+  - observações recentes deveriam ter mais peso;
+  - observações antigas deveriam ter menos peso.
 
 Mas sem descartar totalmente os dados históricos.
 
-<br>
+
 
 # 6. Surge o SES
 
-O método mais simples de suavização exponencial é chamado:
+- O método mais simples de  
+  suavização exponencial é chamado: ***Simple Exponential Smoothing***  
+  ou: $\quad$ ***SES***
 
-```text
-Simple Exponential Smoothing
-```
 
-ou:
-
-```text
-SES
-```
-
-<br>
 
 # 7. Quando utilizar SES?
 
-SES funciona melhor quando a série possui:
+- SES funciona melhor quando a série possui:
 
-- nível aproximadamente constante;
-- ausência de tendência;
-- ausência de sazonalidade.
+  - nível aproximadamente constante;
+  - ausência de tendência;
+  - ausência de sazonalidade.
 
-<br>
+Em outras palavras: $\quad$ ***Séries estacionárias em torno de uma média***
 
-Em outras palavras:
-
-```text
-Séries estacionárias em torno de uma média
-```
-
-<br>
 
 # 8. Intuição do método
 
-A previsão é construída pela combinação de:
+- A previsão é construída pela combinação de:
 
-- informação nova;
-- informação histórica.
-
-<br>
+  - informação nova;
+  - informação histórica.
 
 Sempre atribuindo maior peso ao passado mais recente.
 
-<br>
 
 # 9. A fórmula principal
 
-O valor suavizado é dado por:
+- O valor suavizado é dado por: $\quad S_t = \alpha X_t + (1-\alpha)S_{t-1}$
 
-$$
-S_t
-=
-\alpha X_t
-+
-(1-\alpha)S_{t-1}
-$$
+- onde:
 
-<br>
+- $X_t$ é a observação atual;
+- $S_t$ é o valor suavizado;
+- $\alpha$ é o parâmetro de suavização.
 
-onde:
 
-- \(X_t\) é a observação atual;
-- \(S_t\) é o valor suavizado;
-- \(\alpha\) é o parâmetro de suavização.
-
-<br>
 
 # 10. Interpretando a fórmula
 
-Observe a estrutura:
+- Observe a estrutura: $\quad\alpha X_t + (1-\alpha)S_{t-1}$
 
-$$
-\alpha X_t
-+
-(1-\alpha)S_{t-1}
-$$
+  - O modelo mistura: $\quad Nova \ informação \quad com \quad Informação \ passada$
 
-<br>
-
-O modelo mistura:
-
-```text
-Nova informação
-```
-
-com
-
-```text
-Informação passada
-```
-
-<br>
 
 # 11. O parâmetro α
 
-O valor de:
+- O valor de: $\quad \alpha$  
+  controla a velocidade de adaptação do método.
 
-$$
-\alpha
-$$
+- Sempre temos: $\quad 0<\alpha<1$
 
-controle a velocidade de adaptação do método.
-
-<br>
-
-Sempre temos:
-
-$$
-0<\alpha<1
-$$
-
-<br>
 
 # 12. α próximo de 1
 
-Se:
+- Se: $\quad \alpha=0.90$  
+  a observação atual recebe enorme importância.
 
-$$
-\alpha=0.90
-$$
+  - ***O método reage rapidamente às mudanças***.
 
----
-
-a observação atual recebe enorme importância.
-
-<br>
-
-O método reage rapidamente às mudanças.
-
-<br>
 
 # 13. α próximo de 0
 
-Se:
+- Se: $\quad \alpha=0.05$  
+  o histórico recebe muito mais peso.
+  
+  - ***A série suavizada torna-se bastante estável***.
 
-$$
-\alpha=0.05
-$$
 
----
-
-o histórico recebe muito mais peso.
-
-<br>
-
-A série suavizada torna-se bastante estável.
-
-<br>
 
 # 14. Consequência prática
 
-Valores altos de \(\alpha\):
+- Valores ***altos*** de $\quad \alpha:\quad$ ***Maior sensibilidade***
 
-```text
-Maior sensibilidade
-```
+- Valores ***baixos*** de $\quad\alpha:\quad$ ***Maior suavização***
 
-<br>
-
-Valores baixos de \(\alpha\):
-
-```text
-Maior suavização
-```
-
-<br>
 
 Existe um equilíbrio entre essas duas características.
 
@@ -279,62 +149,24 @@ Existe um equilíbrio entre essas duas características.
 
 # 15. Por que "exponencial"?
 
-Expandindo a fórmula repetidamente obtemos:
+- Expandindo a fórmula repetidamente obtemos:  
+  $\quad S_t = \alpha X_t + \alpha(1-\alpha)X_{t-1} + \alpha(1-\alpha)^2X_{t-2} + \cdots$
 
-$$
-S_t
-=
-\alpha X_t
-+
-\alpha(1-\alpha)X_{t-1}
-+
-\alpha(1-\alpha)^2X_{t-2}
-+\cdots
-$$
+- Observe os pesos: $\quad\alpha \quad \to\quad\alpha(1-\alpha) \quad\to\quad\alpha(1-\alpha)^2$  
+  Eles decaem exponencialmente.
 
-<br>
+Daí o nome: $\quad$ ***Exponential Smoothing***
 
-Observe os pesos:
 
-$$
-\alpha
-$$
 
-$$
-\alpha(1-\alpha)
-$$
-
-$$
-\alpha(1-\alpha)^2
-$$
-
-<br>
-
-Eles decaem exponencialmente.
-
-<br>
-
-Daí o nome:
-
-```text
-Exponential Smoothing
-```
-
-<br>
 
 # 16. Interpretação intuitiva
 
-As observações mais recentes recebem mais peso.
+- As observações mais recentes recebem mais peso.  
+- As mais antigas continuam influenciando a previsão.
+- Mas sua importância diminui rapidamente.
 
----
 
-As mais antigas continuam influenciando a previsão.
-
----
-
-Mas sua importância diminui rapidamente.
-
-<br>
 
 # 17. Comparando com média móvel
 
@@ -343,19 +175,15 @@ Mas sua importância diminui rapidamente.
 | Média móvel | Iguais |
 | SES | Decrescentes |
 
-<br>
+- Essa é a principal diferença entre os dois métodos.
 
-Essa é a principal diferença entre os dois métodos.
-
-<br>
 
 # 18. Próximo passo
 
-Agora que entendemos a lógica do método,
+- Agora que entendemos a lógica do método,  
+  ***vamos aplicá-lo em séries reais*** e analisar seu comportamento em diferentes valores de $\quad\alpha$.
 
-vamos aplicá-lo em séries reais e analisar seu comportamento em diferentes valores de \(\alpha\).
 
----
 
 # 19. Primeira implementação em R
 
@@ -363,42 +191,20 @@ O pacote forecast possui uma implementação direta do SES.
 
 ```{r}
 library(forecast)
-
-fit <- ses(
-  AirPassengers,
-  h = 12
-)
-
+fit <- ses(AirPassengers, h = 12)
 fit
 ```
 
-<br>
+
 
 # 20. O que significa h?
 
-O parâmetro:
+- O parâmetro: $\quad$ ***h***  
+  define o horizonte de previsão.
 
-```r
-h
-```
+- Por exemplo: $\quad h = 12$  
+  significa: $\quad$ ***12 períodos à frente***
 
-define o horizonte de previsão.
-
-<br>
-
-Por exemplo:
-
-```r
-h = 12
-```
-
-significa:
-
-```text
-12 períodos à frente
-```
-
-<br>
 
 # 21. Visualizando as previsões
 
@@ -406,178 +212,90 @@ significa:
 plot(fit)
 ```
 
-<br>
+- O gráfico apresenta:
 
-O gráfico apresenta:
+  - série observada;
+  - previsões;
+  - intervalos de confiança.
 
-- série observada;
-- previsões;
-- intervalos de confiança.
-
-<br>
 
 # 22. Interpretação do gráfico
 
-Observe o comportamento das previsões.
+- Observe o comportamento das previsões.  
 
----
+  - Após o último ponto observado,  
+    o método produz uma ***trajetória aproximadamente horizontal***.
 
-Após o último ponto observado,
+- ***→ Isso acontece porque o SES não modela tendência***.
 
-o método produz uma trajetória aproximadamente horizontal.
 
-<br>
-
-Isso acontece porque o SES não modela tendência.
-
-<br>
 
 # 23. Uma característica importante
 
-Em SES:
+- Em ***SES***:  
+  todos os horizontes possuem essencialmente a mesma previsão.
 
-todos os horizontes possuem essencialmente a mesma previsão.
+- Matematicamente: $\quad\hat X_{t+1} = \hat X_{t+2} = \hat X_{t+3} = \cdots$
 
-<br>
-
-Matematicamente:
-
-$$
-\hat X_{t+1}
-=
-\hat X_{t+2}
-=
-\hat X_{t+3}
-=\cdots
-$$
-
-<br>
 
 # 24. Por que isso ocorre?
 
-Porque o método assume:
+- Porque o método assume: 
+  - ***Ausência de tendência*** $\quad$ e
+  -  ***Ausência de sazonalidade***
 
-```text
-Ausência de tendência
-```
+- Assim,  
+  a melhor estimativa futura é simplesmente o nível atual da série.
 
-e
 
-```text
-Ausência de sazonalidade
-```
-
-<br>
-
-Assim,
-
-a melhor estimativa futura é simplesmente o nível atual da série.
-
-<br>
 
 # 25. Um exemplo simples
 
-Considere:
+- Considere: $\quad 100, 102, 101, 99, 100$  
+  - Uma previsão razoável seria algo próximo de: $\quad 100$
 
-```text
-100
+- O SES formaliza exatamente essa ideia.
 
-102
 
-101
-
-99
-
-100
-```
-
-<br>
-
-Uma previsão razoável seria algo próximo de:
-
-```text
-100
-```
-
-<br>
-
-O SES formaliza exatamente essa ideia.
-
-<br>
 
 # 26. O papel do valor suavizado
 
-O valor:
+- O valor: $\quad S_t$  
+  funciona como ***uma estimativa do nível atual da série***.
 
-$$
-S_t
-$$
+- E é justamente esse nível que será utilizado para produzir previsões.
 
-funciona como uma estimativa do nível atual da série.
 
-<br>
-
-E é justamente esse nível que será utilizado para produzir previsões.
-
-<br>
 
 # 27. Comparando diferentes α
 
-Uma forma interessante de entender o método é variar:
+***Uma forma interessante de entender o método é variar***: $\quad\alpha$
 
-$$
-\alpha
-$$
-
-<br>
 
 # 28. α pequeno
 
 ```{r}
-fit1 <- ses(
-  AirPassengers,
-  alpha = 0.1,
-  h = 12
-)
-
+fit1 <- ses(AirPassengers, alpha = 0.1, h = 12)
 plot(fit1)
 ```
 
-<br>
+- Neste caso: $\quad$ ***Maior suavização***
+- Mudanças bruscas tendem a ser ignoradas.
 
-Neste caso:
 
-```text
-Maior suavização
-```
-
-<br>
-
-Mudanças bruscas tendem a ser ignoradas.
-
-<br>
 
 # 29. α grande
 
 ```{r}
-fit2 <- ses(
-  AirPassengers,
-  alpha = 0.9,
-  h = 12
-)
-
+fit2 <- ses(AirPassengers, alpha = 0.9, h = 12)
 plot(fit2)
 ```
 
-<br>
+- Neste caso: $\quad$ ***Maior sensibilidade***
+- Agora o modelo responde rapidamente às observações recentes.  
+  Pequenas mudanças afetam fortemente a previsão.
 
-Agora o modelo responde rapidamente às observações recentes.
 
-<br>
-
-Pequenas mudanças afetam fortemente a previsão.
-
-<br>
 
 # 30. Comparação visual
 
@@ -587,186 +305,93 @@ Pequenas mudanças afetam fortemente a previsão.
 | Mais suave | Mais sensível |
 | Menor variabilidade | Maior variabilidade |
 
-<br>
+
 
 # 31. Como escolher α?
 
-Na prática não escolhemos manualmente.
-
-<br>
-
-Normalmente deixamos o software estimar o valor ótimo.
+- Na prática não escolhemos manualmente.  
+  Normalmente deixamos o software estimar o valor ótimo.
 
 ```{r}
-fit <- ses(
-  AirPassengers,
-  h = 12
-)
+fit <- ses(AirPassengers, h = 12)
 ```
 
-<br>
+- O algoritmo procura automaticamente o melhor $\quad\alpha$.
 
-O algoritmo procura automaticamente o melhor α.
 
-<br>
 
 # 32. O que significa "melhor"?
 
-O valor escolhido é aquele que minimiza medidas de erro no ajuste.
+- O valor escolhido é aquele que minimiza medidas de erro no ajuste.  
 
-<br>
+- Por exemplo:
+  - SSE;
+  - RMSE;
+  - erros de previsão.
 
-Por exemplo:
 
-- SSE;
-- RMSE;
-- erros de previsão.
-
-<br>
 
 # 33. Vantagens do SES
 
-O método apresenta várias qualidades:
+- O método apresenta várias qualidades:
 
-- simples;
-- rápido;
-- fácil de interpretar;
-- eficiente para séries estáveis.
-
-<br>
+  - simples;
+  - rápido;
+  - fácil de interpretar;
+  - eficiente para séries estáveis.
 
 Por isso é extremamente popular em aplicações empresariais.
 
-<br>
+
 
 # 34. Limitações do SES
 
-O método também possui limitações importantes.
+- O método também possui limitações importantes.
 
-<br>
-
-Ele não lida bem com:
-
-- tendência;
-- sazonalidade.
-
-<br>
+  - Ele não lida bem com:
+    - tendência;
+    - sazonalidade.
 
 Nesses casos as previsões podem ser sistematicamente incorretas.
 
-<br>
 
 # 35. Exemplo de falha
 
-Imagine uma série com crescimento contínuo.
+- Imagine uma série com crescimento contínuo. $\quad 100, 110, 120, 130, 140$
 
-```text
-100
+- Uma previsão horizontal claramente não é apropriada.  
+  O método tende a subestimar os valores futuros.
 
-110
 
-120
-
-130
-
-140
-```
-
-<br>
-
-Uma previsão horizontal claramente não é apropriada.
-
-<br>
-
-O método tende a subestimar os valores futuros.
-
-<br>
 
 # 36. Outro exemplo
 
-Agora considere:
+- Agora considere: $\quad 100, 150, 100, 150, 100, 150$  
+  Existe forte sazonalidade.
 
-```text
-100
+  - O SES ignora essa estrutura.
+  - Consequentemente,  
+    as previsões tornam-se pouco realistas.
 
-150
 
-100
-
-150
-
-100
-
-150
-```
-
-<br>
-
-Existe forte sazonalidade.
-
-<br>
-
-O SES ignora essa estrutura.
-
-<br>
-
-Consequentemente,
-
-as previsões tornam-se pouco realistas.
-
-<br>
 
 # 37. O que aprendemos?
 
-O SES é excelente para:
+- O SES é ***excelente*** para: $\quad$ ***Nível constante***
 
-```text
-Nível constante
-```
+- Mas ***inadequado*** para: $\quad$ ***Tendência*** $\quad ou \quad$ ***Sazonalidade***
 
-<br>
 
-Mas inadequado para:
-
-```text
-Tendência
-```
-
-ou
-
-```text
-Sazonalidade
-```
-
-<br>
 
 # 38. Como resolver esse problema?
 
-Precisamos estender o modelo.
+- Precisamos estender o modelo.  
 
-<br>
+  - A primeira extensão incluirá: $\quad$ ***Tendência***
+  - Esse método recebe o nome: 
+    - ***Double Exponential Smoothing*** $\quad$ ou:
+    - ***Método de Holt***
 
-A primeira extensão incluirá:
-
-```text
-Tendência
-```
-
-<br>
-
-Esse método recebe o nome:
-
-```text
-Double Exponential Smoothing
-```
-
-ou:
-
-```text
-Método de Holt
-```
-
-<br>
 
 # 39. Exercícios guiados
 
