@@ -29,3 +29,7 @@ __pycache__/
 *.deb
 quarto-linux-amd64.deb
 1_notebooks/ipynb_lab
+2_projects/forecasting/config/
+2_projects/forecasting/notebooks
+2_projects/forecasting/src
+2_projects/forecasting/README.md
